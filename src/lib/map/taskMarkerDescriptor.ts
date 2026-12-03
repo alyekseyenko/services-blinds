@@ -4,29 +4,9 @@ import { mapPinAlertColor } from "@/lib/map/pinAlert";
 import { buildMapMarkerHoverTitle } from "@/lib/map/mapMarkerTitle";
 import type { MarkerStatusBadge } from "@/lib/map/serviceMarkerArt";
 import { resolveVisitMarkerStatus } from "@/lib/map/visitMarkerStatus";
-import { isUnassignedTechnicianName } from "@/lib/map/legendTechnicians";
+import { getTechnicianColor, UNASSIGNED_TECHNICIAN_COLOR } from "@/lib/map/technicianPalette";
 
-const technicianColors = [
-  "#3B82F6",
-  "#10B981",
-  "#F59E0B",
-  "#EF4444",
-  "#8B5CF6",
-  "#EC4899",
-  "#06B6D4",
-  "#84CC16",
-];
-
-/** Bolinha verde no canto superior esquerdo = visita sem técnico. */
-export const UNASSIGNED_TECHNICIAN_COLOR = "#10B981";
-
-export function getTechnicianColor(technicianName: string | null): string {
-  if (isUnassignedTechnicianName(technicianName) || !technicianName) {
-    return UNASSIGNED_TECHNICIAN_COLOR;
-  }
-  const hash = technicianName.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0);
-  return technicianColors[hash % technicianColors.length];
-}
+export { getTechnicianColor, UNASSIGNED_TECHNICIAN_COLOR };
 
 export type TaskMarkerDescriptor = {
   isLate: boolean;

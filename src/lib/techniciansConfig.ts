@@ -1,4 +1,5 @@
 import { deriveWorkflowMarkerKey } from "@/lib/crm/contract";
+import { getTechnicianColor as technicianColorFromRoster } from "@/lib/map/technicianPalette";
 import { readDesignToken } from "@/lib/design/cssVar";
 import {
   buildTeardropMarkerSvg,
@@ -17,12 +18,7 @@ const TECHNICIAN_PALETTE_VARS = [
 ] as const;
 
 export function getTechnicianColor(technicianId: string | null | undefined): string {
-  if (!technicianId) return readDesignToken("--technician-default");
-  const index =
-    Math.abs(
-      technicianId.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0)
-    ) % TECHNICIAN_PALETTE_VARS.length;
-  return readDesignToken(TECHNICIAN_PALETTE_VARS[index]);
+  return technicianColorFromRoster(technicianId);
 }
 
 export interface ServiceTypeColorInfo {

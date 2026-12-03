@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { collectLegendTechnicianNames } from "@/lib/map/legendTechnicians";
+import { syncTechnicianColorRoster } from "@/lib/map/technicianPalette";
 
 export function useLegendTechnicianNames(input: {
   tasks: Array<{ technician?: string | null }>;
@@ -15,17 +16,17 @@ export function useLegendTechnicianNames(input: {
     techniciansLocations,
     knownTechnicianNames = [],
   } = input;
-  return useMemo(
-    () =>
-      collectLegendTechnicianNames({
-        taskTechnicians: [
-          ...knownTechnicianNames,
-          ...tasks.map((task) => task.technician),
-          ...allOpportunities.map((opp) => opp.technician),
-          ...dayHistoryOpportunities.map((opp) => opp.technician),
-        ],
-        liveTechnicianNames: techniciansLocations.map((tech) => tech.technicianName),
-      }),
-    [tasks, allOpportunities, dayHistoryOpportunities, techniciansLocations, knownTechnicianNames]
-  );
+  return useMemo(() => {
+    const names = collectLegendTechnicianNames({
+      taskTechnicians: [
+        ...knownTechnicianNames,
+        ...tasks.map((task) => task.technician),
+        ...allOpportunities.map((opp) => opp.technician),
+        ...dayHistoryOpportunities.map((opp) => opp.technician),
+      ],
+      liveTechnicianNames: techniciansLocations.map((tech) => tech.technicianName),
+    });
+    syncTechnicianColorRoster(names);
+    return names;
+  }, [tasks, allOpportunities, dayHistoryOpportunities, techniciansLocations, knownTechnicianNames]);
 }

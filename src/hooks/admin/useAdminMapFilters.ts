@@ -16,6 +16,7 @@ import { countOpportunitiesPendingTechnicianClosure } from "@/lib/visitPendingCl
 import type { MapCategoryFilter, MapStallFilter, Opportunity, WorkspaceMember } from "@/types/admin";
 import type { TechnicianLocation } from "@/hooks/useTechnicianLocations";
 import type { AdminMapDisplayMode } from "@/lib/admin/mapDisplayMode";
+import { syncTechnicianColorRoster } from "@/lib/map/technicianPalette";
 
 export function useAdminMapFilters(params: {
   opportunities: Opportunity[];
@@ -50,15 +51,15 @@ export function useAdminMapFilters(params: {
     [mapHistoryPage]
   );
 
-  const technicians = useMemo(
-    () =>
-      buildAdminTechnicianRoster({
-        workspaceMembers,
-        opportunities,
-        techniciansLocations,
-      }),
-    [workspaceMembers, opportunities, techniciansLocations]
-  );
+  const technicians = useMemo(() => {
+    const roster = buildAdminTechnicianRoster({
+      workspaceMembers,
+      opportunities,
+      techniciansLocations,
+    });
+    syncTechnicianColorRoster(roster);
+    return roster;
+  }, [workspaceMembers, opportunities, techniciansLocations]);
 
   const mapTechnicianOptions = useMemo(
     () =>

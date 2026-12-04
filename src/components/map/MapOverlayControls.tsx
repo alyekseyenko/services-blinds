@@ -53,7 +53,7 @@ export function MapOverlayControls({
 
   const bottomClass =
     variant === "technician"
-      ? "bottom-[max(5.5rem,calc(env(safe-area-inset-bottom)+4.5rem))]"
+      ? "bottom-[calc(var(--tech-bottom-nav-h)+env(safe-area-inset-bottom,0px)+0.5rem)]"
       : "bottom-[max(1rem,calc(env(safe-area-inset-bottom)+0.75rem))] lg:bottom-[max(1rem,calc(env(safe-area-inset-bottom)+0.75rem))]";
 
   const btnClass = MAP_BRUTAL_FLOAT_BTN;

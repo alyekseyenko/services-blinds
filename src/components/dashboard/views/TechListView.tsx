@@ -62,7 +62,7 @@ export function TechListView({
           />
         ) : (
           <>
-            <div className="mb-5 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+            <div className="mb-3 flex flex-col items-start justify-between gap-2 sm:mb-4 sm:flex-row sm:items-center sm:gap-3">
               <div>
                 <DisplayHeading as="h2" lines={["Agenda"]} className="text-lg md:text-xl" />
                 <p className="text-xs font-semibold text-muted-foreground" suppressHydrationWarning>
@@ -86,7 +86,7 @@ export function TechListView({
                     Hoje
                   </button>
                 ) : null}
-                <div className="flex w-full touch-manipulation items-center justify-between gap-2 rounded-xl border-2 border-border-strong bg-card p-1.5">
+                <div className="flex w-full min-w-0 touch-manipulation items-center justify-between gap-1 rounded-xl border-2 border-border-strong bg-card p-1.5">
                   <button
                     type="button"
                     onClick={() => shiftCalendarDay(-1)}
@@ -95,7 +95,7 @@ export function TechListView({
                     Voltar
                   </button>
                   <div
-                    className="min-w-[120px] px-4 text-center text-xs font-black uppercase tracking-widest text-foreground"
+                    className="min-w-0 flex-1 truncate px-2 text-center text-xs font-black uppercase tracking-widest text-foreground sm:min-w-[120px] sm:flex-none sm:px-4"
                     suppressHydrationWarning
                   >
                     {formatPtDate(clientHydrated, calendarDate, {
@@ -143,7 +143,7 @@ export function TechListView({
                 </div>
               </div>
             ) : (
-              <div className="space-y-5 md:grid md:grid-cols-2 lg:gap-5 lg:space-y-0">
+              <div className="space-y-5 md:grid md:grid-cols-2 md:gap-5 md:space-y-0 lg:gap-5">
                 {dayTasks.map((task) => (
                   <TaskCard key={task.id} task={task} setSelectedTask={setSelectedTask} />
                 ))}

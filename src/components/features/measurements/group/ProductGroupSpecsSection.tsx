@@ -124,7 +124,7 @@ export function ProductGroupSpecsSection({
 
         <MeasurementGroupSpecExtras
           group={group}
-          isAdmin={specLocked}
+          readOnly={specLocked}
           onUpdateGroupDetails={onUpdateGroupDetails}
         />
 

@@ -6,9 +6,12 @@ import type { MeasurementGroupRow, MeasurementLineRow, MeasurementSheetRow } fro
 
 export function sheetRowsToMeasurementsPayload(
   groups: MeasurementGroupRow[],
-  linesByGroup: Map<string, MeasurementLineRow[]>
+  linesByGroup: Map<string, MeasurementLineRow[]>,
+  generalNotes?: string | null
 ): MeasurementsPayload {
+  const notes = generalNotes?.trim();
   return {
+    ...(notes ? { generalNotes: notes } : {}),
     groups: groups.map((g) => {
       const lines = linesByGroup.get(g.id) ?? [];
       return {

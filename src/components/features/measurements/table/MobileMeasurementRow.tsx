@@ -298,7 +298,7 @@ export function MobileMeasurementRow({
                 <label className="px-1 text-sm font-bold text-muted-foreground">
                   Preço (€)
                 </label>
-                {isAdmin ? (
+                {!fieldsLocked ? (
                   <input
                     type="text"
                     inputMode="decimal"

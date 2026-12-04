@@ -63,6 +63,7 @@ export const E2E_COVERS_BY_CHECK_ID: Record<string, string[]> = {
   "public-cancel-token": ["system:public-portals"],
   "public-evaluation-token": ["system:public-portals"],
   "evaluation-link-api": ["system:public-portals", "api:/api/public-links/evaluation"],
+  "changelog-digest-api": ["system:n8n-reports", "api:/api/changelog/digest"],
   "env-scheduling-webhook": ["system:n8n-scheduling"],
   "n8n-webhook-routing": ["system:n8n-scheduling"],
   "geocoder-live": ["system:geocoder"],

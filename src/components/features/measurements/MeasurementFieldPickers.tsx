@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ChevronDown } from "lucide-react";
 import type { ProductType } from "@/types";
 import {
@@ -47,6 +48,12 @@ export function MeasurementDivisionPicker({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [listOpensAbove, setListOpensAbove] = useState(false);
+  const [listRect, setListRect] = useState<{
+    left: number;
+    width: number;
+    top?: number;
+    bottom?: number;
+  } | null>(null);
 
   const options = useMemo(() => divisionsForProductType(productType), [productType]);
   const filtered = useMemo(
@@ -64,14 +71,20 @@ export function MeasurementDivisionPicker({
   useEffect(() => {
     if (!open) return;
     const onDoc = (e: MouseEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+      const target = e.target as Node;
+      if (rootRef.current?.contains(target)) return;
+      if (listRef.current?.contains(target)) return;
+      setOpen(false);
     };
     document.addEventListener("mousedown", onDoc);
     return () => document.removeEventListener("mousedown", onDoc);
   }, [open]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setListRect(null);
+      return;
+    }
 
     const updatePlacement = () => {
       const input = inputRef.current;
@@ -82,7 +95,13 @@ export function MeasurementDivisionPicker({
       const visibleBottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
       const spaceBelow = visibleBottom - rect.bottom;
       const spaceAbove = rect.top - visibleTop;
-      setListOpensAbove(spaceBelow < DIVISION_LIST_MAX_PX && spaceAbove > spaceBelow);
+      const opensAbove = spaceBelow < DIVISION_LIST_MAX_PX && spaceAbove > spaceBelow;
+      setListOpensAbove(opensAbove);
+      setListRect({
+        left: rect.left,
+        width: rect.width,
+        ...(opensAbove ? { bottom: window.innerHeight - rect.top + 4 } : { top: rect.bottom + 4 }),
+      });
     };
 
     updatePlacement();
@@ -171,39 +190,47 @@ export function MeasurementDivisionPicker({
           <ChevronDown className={cn("h-4 w-4 transition-transform", open && "rotate-180")} />
         </button>
 
-        {open ? (
-          <ul
-            ref={listRef}
-            id={listId}
-            role="listbox"
-            className={cn(
-              "absolute z-[220] max-h-52 w-full overflow-y-auto overscroll-contain rounded-xl border-2 border-border-strong bg-card py-1 shadow-lg",
-              listOpensAbove ? "bottom-full mb-1" : "mt-1"
-            )}
-          >
-            {filtered.length === 0 ? (
-              <li className="px-3 py-2 text-xs font-semibold text-muted-foreground">
-                Nenhuma divisão encontrada.
-              </li>
-            ) : (
-              filtered.map((opt) => (
-                <li key={opt.value} role="option" aria-selected={divisionCode === opt.value}>
-                  <button
-                    type="button"
-                    className={cn(
-                      "flex min-h-12 w-full px-3 py-2 text-left text-xs font-bold transition-colors hover:bg-muted",
-                      divisionCode === opt.value && "bg-primary/10 text-foreground"
-                    )}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => pick(opt.value)}
-                  >
-                    {opt.label}
-                  </button>
-                </li>
-              ))
-            )}
-          </ul>
-        ) : null}
+        {open && listRect && typeof document !== "undefined"
+          ? createPortal(
+              <ul
+                ref={listRef}
+                id={listId}
+                role="listbox"
+                style={{
+                  position: "fixed",
+                  left: listRect.left,
+                  width: listRect.width,
+                  top: listRect.top,
+                  bottom: listRect.bottom,
+                  zIndex: 220,
+                }}
+                className="max-h-52 overflow-y-auto overscroll-contain rounded-xl border-2 border-border-strong bg-card py-1 shadow-lg"
+              >
+                {filtered.length === 0 ? (
+                  <li className="px-3 py-2 text-xs font-semibold text-muted-foreground">
+                    Nenhuma divisão encontrada.
+                  </li>
+                ) : (
+                  filtered.map((opt) => (
+                    <li key={opt.value} role="option" aria-selected={divisionCode === opt.value}>
+                      <button
+                        type="button"
+                        className={cn(
+                          "flex min-h-12 w-full px-3 py-2 text-left text-xs font-bold transition-colors hover:bg-muted",
+                          divisionCode === opt.value && "bg-primary/10 text-foreground"
+                        )}
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => pick(opt.value)}
+                      >
+                        {opt.label}
+                      </button>
+                    </li>
+                  ))
+                )}
+              </ul>,
+              document.body
+            )
+          : null}
       </div>
 
       {divisionCode === "OUTROS" ? (

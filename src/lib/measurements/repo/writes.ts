@@ -99,13 +99,13 @@ export async function deleteMeasurementSheetsForOpportunity(
     return { success: false, error: "Base de dados de medições indisponível." };
   }
   try {
-    return await withMeasurementsTransaction(async (client) => {
+    const result = await withMeasurementsTransaction(async (client) => {
       const lines = await getLatestSheetLinesForLock(client, opportunityId);
       if (opportunityHasWarehouseLock(lines)) {
         throw new Error(WAREHOUSE_LOCK_ERROR_MESSAGE);
       }
-      const meta = await client.query<{ client_name: string; version: number }>(
-        `SELECT client_name, version
+      const meta = await client.query<{ id: string; client_name: string; version: number }>(
+        `SELECT id, client_name, version
          FROM measurement_sheet
          WHERE opportunity_id = $1 AND deleted_at IS NULL
          ORDER BY version DESC`,
@@ -114,12 +114,14 @@ export async function deleteMeasurementSheetsForOpportunity(
       if (meta.rows.length === 0) {
         throw new Error("Não há medições para apagar nesta obra.");
       }
+      const latestSheetId = meta.rows[0].id;
       await client.query(
         `UPDATE measurement_sheet
          SET deleted_at = NOW(), deleted_by_name = $2
          WHERE opportunity_id = $1 AND deleted_at IS NULL`,
         [opportunityId, deletedByName]
       );
+      await enqueueQuotingIngestOnly(client, latestSheetId, `delete-${latestSheetId.slice(0, 8)}`);
       return {
         success: true as const,
         versions: meta.rows.length,
@@ -127,6 +129,9 @@ export async function deleteMeasurementSheetsForOpportunity(
         latestVersion: meta.rows[0].version,
       };
     });
+    const { processMeasurementsOutboxBatch } = await import("@/lib/measurements/processOutbox");
+    void processMeasurementsOutboxBatch().catch(() => undefined);
+    return result;
   } catch (error) {
     const message = error instanceof Error ? error.message : "Não foi possível apagar as medições.";
     return { success: false, error: message };
@@ -142,22 +147,40 @@ export async function restoreMeasurementSheetsForOpportunity(
   if (!isMeasurementsDbConfigured()) {
     return { success: false, error: "Base de dados de medições indisponível." };
   }
-  const rows = await measurementsQuery<{ client_name: string; version: number }>(
+  const rows = await measurementsQuery<{ id: string; client_name: string; version: number }>(
     `UPDATE measurement_sheet
      SET deleted_at = NULL, deleted_by_name = NULL
      WHERE opportunity_id = $1 AND deleted_at IS NOT NULL
-     RETURNING client_name, version`,
+     RETURNING id, client_name, version`,
     [opportunityId]
   );
   if (rows.length === 0) {
     return { success: false, error: "Não há medições para recuperar." };
   }
+  const latest = rows.reduce((a, b) => (b.version > a.version ? b : a));
+  await withMeasurementsTransaction(async (client) => {
+    await enqueueQuotingIngestOnly(client, latest.id, `restore-${latest.id.slice(0, 8)}`);
+  });
+  const { processMeasurementsOutboxBatch } = await import("@/lib/measurements/processOutbox");
+  void processMeasurementsOutboxBatch().catch(() => undefined);
   return {
     success: true,
     versions: rows.length,
     clientName: rows[0].client_name,
     latestVersion: Math.max(...rows.map((row) => row.version)),
   };
+}
+
+export async function enqueueQuotingIngestForSheet(sheetId: string): Promise<{ ok: boolean }> {
+  if (!isMeasurementsDbConfigured()) {
+    return { ok: false };
+  }
+  await withMeasurementsTransaction(async (client) => {
+    await enqueueQuotingIngestOnly(client, sheetId, `manual-${sheetId.slice(0, 8)}-${Date.now()}`);
+  });
+  const { processMeasurementsOutboxBatch } = await import("@/lib/measurements/processOutbox");
+  void processMeasurementsOutboxBatch().catch(() => undefined);
+  return { ok: true };
 }
 
 function parseRowNumber(value: unknown): number {
@@ -286,6 +309,24 @@ async function insertPayloadGroupsAndLines(
   }
 }
 
+async function enqueueQuotingIngestOnly(
+  client: PoolClient,
+  sheetId: string,
+  clientRequestId: string | null
+): Promise<void> {
+  await client.query(
+    `INSERT INTO measurements_outbox (id, sheet_id, event_type, payload, client_request_id)
+     VALUES ($1,$2,'quoting_sheet_ingest',$3::jsonb,$4)
+     ON CONFLICT (event_type, sheet_id, client_request_id) DO NOTHING`,
+    [
+      randomUUID(),
+      sheetId,
+      JSON.stringify({ sheetId }),
+      clientRequestId ?? `quoting-sync-${sheetId.slice(0, 8)}`,
+    ]
+  );
+}
+
 async function enqueueSheetProjectionOutbox(
   client: PoolClient,
   sheetId: string,
@@ -295,7 +336,8 @@ async function enqueueSheetProjectionOutbox(
   await client.query(
     `INSERT INTO measurements_outbox (id, sheet_id, event_type, payload, client_request_id)
      VALUES ($1,$2,'project_twenty_produtos',$3::jsonb,$4),
-            ($5,$2,'n8n_measurements_report',$3::jsonb,$4)
+            ($5,$2,'n8n_measurements_report',$3::jsonb,$4),
+            ($6,$2,'quoting_sheet_ingest',$7::jsonb,$4)
      ON CONFLICT (event_type, sheet_id, client_request_id) DO NOTHING`,
     [
       randomUUID(),
@@ -303,6 +345,8 @@ async function enqueueSheetProjectionOutbox(
       JSON.stringify(outboxPayload),
       clientRequestId,
       randomUUID(),
+      randomUUID(),
+      JSON.stringify({ sheetId }),
     ]
   );
 }
@@ -378,7 +422,8 @@ export async function saveSubmittedSheet(
              address = $9,
              service_label = $10,
              visit_at = $11,
-             client_request_id = $12
+             client_request_id = $12,
+             general_notes = $13
            WHERE id = $1`,
           [
             sheetId,
@@ -393,6 +438,7 @@ export async function saveSubmittedSheet(
             input.serviceLabel ?? null,
             input.visitAt ?? null,
             clientRequestId,
+            input.payload.generalNotes?.trim() || null,
           ]
         );
 
@@ -415,8 +461,8 @@ export async function saveSubmittedSheet(
         `INSERT INTO measurement_sheet (
           id, opportunity_id, task_id, version, status, client_request_id,
           technician_name, technician_user_id, client_name, client_nif, client_phone, client_email,
-          nsi, address, service_label, visit_at, edited_by_name
-        ) VALUES ($1,$2,$3,$4,'submitted',$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`,
+          nsi, address, service_label, visit_at, edited_by_name, general_notes
+        ) VALUES ($1,$2,$3,$4,'submitted',$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)`,
         [
           sheetId,
           input.opportunityId,
@@ -434,6 +480,7 @@ export async function saveSubmittedSheet(
           input.serviceLabel ?? null,
           input.visitAt ?? null,
           input.editedByName?.trim() || null,
+          input.payload.generalNotes?.trim() || null,
         ]
       );
 

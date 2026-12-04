@@ -20,7 +20,7 @@ const tabs: { id: CeoTab; label: string; shortLabel: string; icon: typeof BarCha
 export default function CeoTabNav({ activeTab, onTabChange }: CeoTabNavProps) {
   return (
     <div
-      className="safe-top sticky top-0 z-20 w-full rounded-2xl border-2 border-border-strong bg-card p-2"
+      className="sticky top-0 z-20 w-full rounded-2xl border-2 border-border-strong bg-card p-2"
       data-tour="ceo-tabs"
     >
       <div className="flex gap-2 overflow-x-auto snap-x snap-mandatory custom-scrollbar md:flex-row md:overflow-visible">

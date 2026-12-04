@@ -6,6 +6,7 @@ import {
 import {
   applyOpportunityStageTransition,
   OpportunityStageConflictError,
+  preflightOpportunityStageTransition,
 } from "@/lib/crm/pipelineTransitions";
 import { triggerNotification } from "@/lib/crm/notifications";
 import { createTechnicalVisit, type CreateTechnicalVisitInput } from "@/lib/crm/tasks";
@@ -149,6 +150,18 @@ export async function scheduleVisitCore(
     plan.notifyClient && (input.notifyClient !== undefined ? input.notifyClient : true);
 
   const taskBody = buildTaskBody(notes, routeStopLabel, urgent);
+
+  if (plan.nextStage) {
+    const preflight = await preflightOpportunityStageTransition(
+      opportunityId,
+      plan.nextStage,
+      "schedule_visit",
+      { currentStage }
+    );
+    if (preflight.status === "conflict") {
+      throw new OpportunityStageConflictError(preflight);
+    }
+  }
 
   const task = await createTechnicalVisit({
     title,

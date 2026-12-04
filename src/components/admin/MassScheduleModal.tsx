@@ -210,21 +210,6 @@ export default function MassScheduleModal({
           {sameTimeWarning} Pode agendar na mesma.
         </p>
       )}
-      {conflicts.length > 0 && (
-        <div className="rounded-lg border border-warning-border bg-warning-surface px-2.5 py-2 text-xs font-medium text-warning-fg">
-          {conflicts.slice(0, 2).map((conflict, index) => (
-            <p key={`${conflict.stopTitle}-${index}`}>
-              «{conflict.stopTitle}» ↔ «{conflict.conflictingTitle}» (
-              {conflict.conflictingTime.toLocaleTimeString("pt-PT", {
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
-              )
-            </p>
-          ))}
-          <p className="mt-1 font-semibold">Sobreposição na agenda deste técnico. Pode agendar na mesma.</p>
-        </div>
-      )}
     </>
   );
 

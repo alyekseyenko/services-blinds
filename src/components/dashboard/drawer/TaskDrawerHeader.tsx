@@ -65,6 +65,7 @@ export function TaskDrawerHeader(props: {
   return (
     <>
       {!measurementsFullscreen && mobileDrawerExpanded ? (
+        <div className="safe-top shrink-0 pt-1">
         <button
           ref={drawerHandleRef}
           type="button"
@@ -74,6 +75,7 @@ export function TaskDrawerHeader(props: {
         >
           <span className="h-1.5 w-16 rounded-full bg-border" aria-hidden />
         </button>
+        </div>
       ) : null}
 
       {measurementsFullscreen ? (
@@ -84,7 +86,7 @@ export function TaskDrawerHeader(props: {
           <h2 id="task-drawer-title" className="sr-only">
             Medições da visita
           </h2>
-          <div className="relative flex items-center gap-1">
+          <div className="flex items-center gap-1">
             <button
               type="button"
               data-tour="tech-drawer-tab-info"
@@ -94,13 +96,9 @@ export function TaskDrawerHeader(props: {
               <ChevronLeft className="h-5 w-5" aria-hidden />
               Detalhes
             </button>
-            <p
-              className="pointer-events-none absolute inset-x-12 top-1/2 -translate-y-1/2 truncate text-center text-xs font-black uppercase tracking-wide text-foreground"
-              aria-hidden
-            >
+            <p className="min-w-0 flex-1 truncate text-center text-xs font-black uppercase tracking-wide text-foreground">
               Medições
             </p>
-            <div className="min-w-0 flex-1" aria-hidden />
             {isTaskActive(selectedTask.status) ? (
               <button
                 type="button"
@@ -109,7 +107,7 @@ export function TaskDrawerHeader(props: {
                 className="flex min-h-12 min-w-12 shrink-0 items-center justify-center rounded-xl bg-ink text-ink-foreground active:scale-95"
                 aria-label="Novo produto"
               >
-                <Plus className="h-5 w-5 text-primary" aria-hidden />
+                <Plus className="h-5 w-5 text-neon" aria-hidden />
               </button>
             ) : (
               <span className="min-w-12" aria-hidden />
@@ -128,13 +126,13 @@ export function TaskDrawerHeader(props: {
             <MeasurementsFocusStatusBar className="mt-2" {...measurementsFocusedStatus} />
           ) : null}
           {measurementServices.length > 1 ? (
-            <div className="-mx-1 mt-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5 custom-scrollbar">
+            <div className="-mx-1 mb-3 mt-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5 custom-scrollbar">
               {measurementServices.map((svc) => (
                 <button
                   key={svc.opportunityId}
                   type="button"
                   onClick={() => setMeasurementOppId(svc.opportunityId)}
-                  className={`shrink-0 rounded-lg px-3 py-2 text-xs font-black uppercase ${
+                  className={`min-h-12 shrink-0 rounded-lg px-3 py-2 text-xs font-black uppercase md:min-h-10 ${
                     measurementOppId === svc.opportunityId
                       ? "bg-primary text-primary-foreground border-2 border-border-strong"
                       : "bg-muted text-muted-foreground"

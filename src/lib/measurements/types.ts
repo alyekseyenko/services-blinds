@@ -21,6 +21,7 @@ export type MeasurementSheetRow = {
   created_at: Date;
   printed_at?: Date | null;
   printed_by_name?: string | null;
+  general_notes?: string | null;
 };
 
 export type MeasurementGroupRow = {
@@ -80,4 +81,9 @@ export type MeasurementSheetListEntry = {
   deletedByName?: string | null;
   printedAt?: string | null;
   printedByName?: string | null;
+  quoteBudgetId?: string | null;
+  quoteBudgetNumber?: string | null;
+  quoteBudgetStatus?: string | null;
+  quoteBudgetUrl?: string | null;
+  quoteSheetVersion?: number | null;
 };

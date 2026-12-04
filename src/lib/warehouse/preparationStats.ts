@@ -14,12 +14,33 @@ export function filterWarehouseServices(
   const q = searchQuery.toLowerCase();
   if (!q.trim()) return services;
 
-  return services.filter(
-    (s) =>
+  return services.filter((s) => {
+    if (
       s.title?.toLowerCase().includes(q) ||
       s.nsi?.toLowerCase().includes(q) ||
-      s.client?.toLowerCase().includes(q)
-  );
+      s.client?.toLowerCase().includes(q) ||
+      s.serviceNumber?.toLowerCase().includes(q)
+    ) {
+      return true;
+    }
+    const groups = s.measurements?.groups ?? [];
+    return groups.some((g) => {
+      const details = g.details;
+      const detailHaystack = [
+        g.type,
+        details?.material,
+        details?.model,
+        details?.ral,
+        details?.fabric,
+        details?.reference,
+        details?.observations,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return detailHaystack.includes(q);
+    });
+  });
 }
 
 export function computeWarehouseStats(services: WarehouseService[]): WarehouseStats {

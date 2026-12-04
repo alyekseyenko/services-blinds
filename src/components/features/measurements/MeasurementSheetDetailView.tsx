@@ -211,9 +211,9 @@ export default function MeasurementSheetDetailView({
 
   return (
     <div
-      className={`${embedded ? "flex w-full flex-col gap-5" : adminFullBleedShell.content} ${
-        priceDirty && showPriceBar ? "pb-28" : ""
-      }`}
+      className={`mx-auto w-full max-w-7xl ${
+        embedded ? "flex flex-col gap-5" : adminFullBleedShell.content
+      } ${priceDirty && showPriceBar ? "pb-28" : ""}`}
     >
       <Panel className="overflow-hidden p-0">
         <button
@@ -275,6 +275,12 @@ export default function MeasurementSheetDetailView({
                   <div className="sm:col-span-2">
                     <dt className="ds-kicker">Medidas Retificadas</dt>
                     <dd className="text-sm font-bold">{sheet.remeasureLabel}</dd>
+                  </div>
+                ) : null}
+                {sheet.generalNotes?.trim() ? (
+                  <div className="sm:col-span-2">
+                    <dt className="ds-kicker">Notas gerais da obra</dt>
+                    <dd className="whitespace-pre-wrap text-sm font-bold">{sheet.generalNotes}</dd>
                   </div>
                 ) : null}
                 {sheet.version ? (
@@ -391,6 +397,15 @@ export default function MeasurementSheetDetailView({
             PDF vertical
           </button>
         </div>
+      )}
+
+      {editingMeasurements || !sheet.generalNotes?.trim() ? null : (
+        <Panel className="p-4">
+          <p className="mb-2 text-xs font-black uppercase tracking-wider text-muted-foreground">
+            Notas gerais da obra
+          </p>
+          <p className="whitespace-pre-wrap text-sm font-bold text-foreground">{sheet.generalNotes}</p>
+        </Panel>
       )}
 
       {editingMeasurements ? null : (

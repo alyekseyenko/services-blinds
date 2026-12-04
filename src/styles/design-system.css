@@ -43,6 +43,7 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
+  --tech-bottom-nav-h: 5.25rem;
 
   --tone-success-solid: #16a34a;
   --tone-success-surface: #ecfdf5;
@@ -306,13 +307,14 @@ html[data-field-contrast="high"] .brutal-grid-bg {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 1.125rem;
-  height: 1.125rem;
+  min-width: 1.25rem;
+  min-height: 1.25rem;
   border-radius: 9999px;
   border-width: 2px;
   border-color: var(--card);
   background-color: var(--tone-danger-solid);
   padding-inline: 0.25rem;
+  padding-block: 0.125rem;
   font-size: var(--text-floor);
   font-weight: 800;
   line-height: 1;
@@ -467,18 +469,26 @@ html[data-field-contrast="high"] .brutal-grid-bg {
   right: -0.35rem;
 }
 
-.brutal-panel {
-  border-radius: 1rem;
-  border: 2px solid var(--border-strong);
-  background: var(--card);
-  color: var(--card-foreground);
+@layer components {
+  .brutal-panel {
+    border-radius: 1rem;
+    border: 2px solid var(--border-strong);
+    background: var(--card);
+    color: var(--card-foreground);
+  }
+
+  .brutal-panel-dark {
+    border-radius: 1rem;
+    border: 2px solid var(--border-strong);
+    background: var(--ink);
+    color: var(--ink-foreground);
+  }
 }
 
-.brutal-panel-dark {
-  border-radius: 1rem;
-  border: 2px solid var(--border-strong);
-  background: var(--ink);
-  color: var(--ink-foreground);
+@media (max-width: 768px) and (orientation: landscape) {
+  :root {
+    --tech-bottom-nav-h: 4.25rem;
+  }
 }
 
 @keyframes brutal-marquee {

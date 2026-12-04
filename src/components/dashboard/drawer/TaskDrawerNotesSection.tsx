@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Loader2, MessageSquare, Plus, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { VoiceTextarea } from "@/components/ui/VoiceTextarea";
@@ -40,6 +41,8 @@ export function TaskDrawerNotesSection(props: {
     isCreatingNote,
     onAddNote,
   } = props;
+  const [showAllNotes, setShowAllNotes] = useState(false);
+  const visibleNotes = showAllNotes ? notes : notes.slice(0, 3);
 
   return (
     <div className="space-y-4" data-tour="tech-drawer-notes">
@@ -71,8 +74,8 @@ export function TaskDrawerNotesSection(props: {
                 : "Sem notas guardadas neste telemóvel. Abra a visita com rede para carregar o histórico do CRM."}
             </p>
           ) : (
-        <div className="space-y-3.5 max-h-60 overflow-y-auto pr-1.5 custom-scrollbar">
-          {notes.map((note) => {
+        <div className="space-y-3.5">
+          {visibleNotes.map((note) => {
             const urgentNote = isUrgentSchedulingNote(note);
             return (
               <div
@@ -119,6 +122,15 @@ export function TaskDrawerNotesSection(props: {
               </div>
             );
           })}
+          {notes.length > 3 && !showAllNotes ? (
+            <button
+              type="button"
+              onClick={() => setShowAllNotes(true)}
+              className="min-h-12 w-full rounded-xl border border-border-strong bg-muted text-xs font-black uppercase tracking-wide text-foreground"
+            >
+              Ver todas ({notes.length})
+            </button>
+          ) : null}
         </div>
           )}
         </>

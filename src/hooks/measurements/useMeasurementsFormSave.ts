@@ -23,12 +23,13 @@ export function useMeasurementsFormSave(input: {
     queued?: boolean;
   }>;
   productGroups: ProductGroup[];
+  generalNotes?: string;
   clearDraft: () => void;
   setLastLocalSave: (value: string | null) => void;
   collapseAllGroups: () => void;
   toast: MeasurementsSaveToast;
 }) {
-  const { onSave, productGroups, clearDraft, setLastLocalSave, collapseAllGroups, toast } = input;
+  const { onSave, productGroups, generalNotes = "", clearDraft, setLastLocalSave, collapseAllGroups, toast } = input;
   const [loading, setLoading] = useState(false);
 
   const handleSave = useCallback(async () => {
@@ -40,7 +41,7 @@ export function useMeasurementsFormSave(input: {
     setLoading(true);
 
     try {
-      const payload = productGroupsToMeasurementsPayload(productGroups);
+      const payload = productGroupsToMeasurementsPayload(productGroups, { generalNotes });
       const data: MeasurementsPayload & { updatedAt: string } = {
         ...payload,
         updatedAt: new Date().toISOString(),
@@ -87,7 +88,7 @@ export function useMeasurementsFormSave(input: {
     } finally {
       setLoading(false);
     }
-  }, [onSave, productGroups, clearDraft, setLastLocalSave, collapseAllGroups, toast]);
+  }, [onSave, productGroups, generalNotes, clearDraft, setLastLocalSave, collapseAllGroups, toast]);
 
   return { loading, handleSave };
 }

@@ -101,7 +101,7 @@ export function MapLegend({
 
   const bottomClass =
     variant === "technician"
-      ? "bottom-[max(9.5rem,calc(env(safe-area-inset-bottom)+7.5rem))] sm:bottom-[max(10.5rem,calc(env(safe-area-inset-bottom)+8.5rem))]"
+      ? "bottom-[calc(var(--tech-bottom-nav-h)+env(safe-area-inset-bottom,0px)+3.5rem)] sm:bottom-[calc(var(--tech-bottom-nav-h)+env(safe-area-inset-bottom,0px)+3.75rem)]"
       : "bottom-[max(5.5rem,calc(env(safe-area-inset-bottom)+4.5rem))] lg:bottom-20";
 
   const panelMaxHeight =
@@ -121,7 +121,9 @@ export function MapLegend({
 
   return (
     <div
-      className={`pointer-events-auto absolute inset-x-2 z-20 flex max-w-lg flex-col overflow-hidden ${MAP_BRUTAL_PANEL} ${panelMaxHeight} sm:inset-x-auto sm:right-4 sm:w-[min(100%,22rem)] md:w-80 ${bottomClass}`}
+      className={`pointer-events-auto absolute inset-x-2 z-20 flex max-w-lg flex-col overflow-hidden ${MAP_BRUTAL_PANEL} ${panelMaxHeight} sm:inset-x-auto sm:w-[min(100%,22rem)] md:w-80 ${bottomClass} ${
+        variant === "admin" ? "sm:right-20" : "sm:right-4"
+      }`}
       role="dialog"
       aria-label="Legenda do mapa"
     >

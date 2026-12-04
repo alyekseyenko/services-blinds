@@ -161,6 +161,17 @@ export async function buildMeasurementsXlsx(sheet: MeasurementSheet): Promise<Bu
     ws.addRow([]);
   }
 
+  if (sheet.generalNotes?.trim()) {
+    const notesTitle = ws.addRow(["Notas gerais da obra"]);
+    notesTitle.font = { bold: true, size: 12 };
+    ws.mergeCells(notesTitle.number, 1, notesTitle.number, 9);
+    const notesBody = ws.addRow([sheet.generalNotes.trim()]);
+    notesBody.alignment = { wrapText: true, vertical: "top" };
+    ws.mergeCells(notesBody.number, 1, notesBody.number, 9);
+    notesBody.height = 48;
+    ws.addRow([]);
+  }
+
   const totalRow = ws.addRow(["", "", `Total unidades: ${totalUnits}`]);
   totalRow.font = { bold: true };
 

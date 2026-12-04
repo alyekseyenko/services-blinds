@@ -158,9 +158,12 @@ export function buildMeasurementSheetFromPayload(
     };
   });
 
+  const generalNotes = payload.generalNotes?.trim() || undefined;
+
   return {
     ...header,
     remeasureLabel,
+    generalNotes,
     groups,
   };
 }

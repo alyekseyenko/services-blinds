@@ -205,7 +205,7 @@ export default function MedicoesSheetPage() {
     <div className={adminFullBleedShell.page} data-tour="medicoes-sheet-page">
       {pageHeader}
       <main className={adminFullBleedShell.scrollMain}>
-        <div className={adminFullBleedShell.content}>
+        <div className={`${adminFullBleedShell.content} mx-auto max-w-7xl`}>
           <MeasurementSheetDetailView
             sheet={sheet}
             highlightLineId={highlightLineId}

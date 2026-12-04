@@ -2,7 +2,9 @@
 
 import { RefreshCw, Loader2, Search, CheckCircle, Layers, CheckSquare, Clock } from "lucide-react";
 import { WarehouseFeedSkeleton } from "@/components/ui/Skeleton";
-import PreparationCard from "@/components/warehouse/PreparationCard";
+import PreparationCard, {
+  type WarehouseItemStatusPatch,
+} from "@/components/warehouse/PreparationCard";
 import type { WarehouseService, WarehouseStats } from "@/lib/warehouse/types";
 
 export interface WarehouseDashboardViewProps {
@@ -17,6 +19,7 @@ export interface WarehouseDashboardViewProps {
   stats: WarehouseStats;
   services: WarehouseService[];
   onComplete: (serviceId: string) => Promise<void>;
+  onItemStatusUpdated?: (serviceId: string, patch: WarehouseItemStatusPatch) => void;
 }
 
 export default function WarehouseDashboardView({
@@ -30,6 +33,7 @@ export default function WarehouseDashboardView({
   stats,
   services,
   onComplete,
+  onItemStatusUpdated,
 }: WarehouseDashboardViewProps) {
   return (
     <main className="max-w-full mx-auto px-6 md:px-12 py-10">
@@ -122,7 +126,12 @@ export default function WarehouseDashboardView({
       ) : services.length > 0 ? (
         <div className="grid gap-8">
           {services.map((service) => (
-            <PreparationCard key={service.id} service={service} onComplete={onComplete} />
+            <PreparationCard
+              key={service.id}
+              service={service}
+              onComplete={onComplete}
+              onItemStatusUpdated={onItemStatusUpdated}
+            />
           ))}
         </div>
       ) : loadFailed ? null : (

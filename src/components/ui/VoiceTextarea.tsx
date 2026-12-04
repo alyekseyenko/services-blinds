@@ -5,6 +5,7 @@ import { Loader2, Mic, Square } from "lucide-react";
 import { useToast } from "@/components/ui/ToastContext";
 import { VOICE_MAX_RECORD_MS } from "@/lib/voice/limits";
 import {
+  audioRecordingUploadFilename,
   describeGetUserMediaError,
   pickRecordingMimeType,
 } from "@/lib/voice/micPermission";
@@ -122,7 +123,7 @@ export function VoiceTextarea({
       }
       try {
         const form = new FormData();
-        form.append("audio", blob, "recording.webm");
+        form.append("audio", blob, audioRecordingUploadFilename(blob.type));
         const res = await fetch("/api/voice/transcribe", {
           method: "POST",
           credentials: "include",
@@ -293,7 +294,7 @@ export function VoiceTextarea({
 
   const statusLine =
     transcribing && !recording
-      ? "A confirmar no servidor (Google)…"
+      ? "A confirmar no servidor…"
       : livePreview || (recording ? "A ouvir…" : "");
 
   return (

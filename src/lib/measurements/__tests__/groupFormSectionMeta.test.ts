@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  measurementGroupHasStartedWindows,
   measurementMaterialSectionStatus,
   measurementProductSectionShouldDefaultOpen,
   measurementProductSectionSummary,
@@ -44,18 +45,31 @@ function baseGroup(overrides?: Partial<ProductGroup>): ProductGroup {
 }
 
 describe("groupFormSectionMeta", () => {
-  it("secção produto aberta até haver nome ou medidas", () => {
+  it("escrever só o nome não conta como ter começado as janelas", () => {
+    expect(
+      measurementGroupHasStartedWindows(
+        baseGroup({ details: { ...baseGroup().details, customName: "V" } })
+      )
+    ).toBe(false);
+    expect(
+      measurementGroupHasStartedWindows(
+        baseGroup({ measurements: [emptyRow({ width: "800" })] })
+      )
+    ).toBe(true);
+  });
+
+  it("secção produto abre sempre por defeito no telemóvel", () => {
     expect(measurementProductSectionShouldDefaultOpen(baseGroup())).toBe(true);
     expect(
       measurementProductSectionShouldDefaultOpen(
         baseGroup({ details: { ...baseGroup().details, customName: "Varanda" } })
       )
-    ).toBe(false);
+    ).toBe(true);
     expect(
       measurementProductSectionShouldDefaultOpen(
         baseGroup({ measurements: [emptyRow({ width: "1000", height: "1200" })] })
       )
-    ).toBe(false);
+    ).toBe(true);
   });
 
   it("resume produto com nome e tipo", () => {

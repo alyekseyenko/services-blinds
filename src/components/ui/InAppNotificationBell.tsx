@@ -6,6 +6,7 @@ import { useAppRouter } from "@/hooks/useAppRouter";
 import { cn } from "@/lib/cn";
 import { Bell, ChevronDown, X } from "lucide-react";
 import { useBackToClose } from "@/hooks/useBackToClose";
+import { useFocusTrap } from "@/hooks/useFocusTrap";
 import {
   IN_APP_NOTIFICATIONS_UPDATED_EVENT,
   IN_APP_NOTIFICATION_ACTIVATE_EVENT,
@@ -24,8 +25,10 @@ import {
   filterInAppNotifications,
   groupInAppNotificationsByDay,
   isAgendaOperationalNotification,
+  isAgendaVisitNotification,
   partitionAgendaAndSystemNotifications,
 } from "@/lib/agendaNotificationPanel";
+import { ChangelogNotificationCard } from "@/components/ui/ChangelogNotificationCard";
 import { IconButton } from "@/components/ui/IconButton";
 import {
   AgendaVisitNotificationCard,
@@ -70,6 +73,7 @@ export default function InAppNotificationBell({
   const [onlyUnread, setOnlyUnread] = useState(false);
   const [systemPanelOpen, setSystemPanelOpen] = useState(false);
   const pendingActivateRef = useRef<(() => void) | null>(null);
+  const trapRef = useFocusTrap(open);
 
   useEffect(() => {
     setMounted(true);
@@ -138,7 +142,7 @@ export default function InAppNotificationBell({
   );
 
   const hasReadAgendaItems = useMemo(
-    () => items.some((n) => n.read && isAgendaOperationalNotification(n)),
+    () => items.some((n) => n.read && isAgendaVisitNotification(n)),
     [items]
   );
 
@@ -169,6 +173,15 @@ export default function InAppNotificationBell({
     () => dismissPanel(false),
     "in-app-notifications-panel"
   );
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") dismissPanel(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open, dismissPanel]);
 
   const runAfterOverlayDismiss = useCallback(
     (action: () => void) => {
@@ -226,6 +239,15 @@ export default function InAppNotificationBell({
   }, [scope, handleActivate]);
 
   const renderCard = (n: InAppNotification) => {
+    if (n.notificationKind === "changelog") {
+      return (
+        <ChangelogNotificationCard
+          notification={n}
+          spacious={useAdminSidebar || isTechScope}
+          onActivate={() => handleActivate(n)}
+        />
+      );
+    }
     if (n.notificationKind === "observability") {
       return (
         <ObservabilityNotificationCard
@@ -255,9 +277,9 @@ export default function InAppNotificationBell({
 
   const panelTitle = isTechScope ? "Avisos de hoje" : "Centro de avisos";
   const panelSubtitle = isAdminScope
-    ? "Visitas e alterações recentes na agenda"
+    ? "Atualizações, visitas e alterações na agenda"
     : isTechScope
-      ? "Alterações no seu dia"
+      ? "Atualizações da app e o seu dia"
       : "Avisos recentes";
 
   return (
@@ -307,20 +329,22 @@ export default function InAppNotificationBell({
                 useAdminSidebar
                   ? cn(
                       "inset-x-0 bottom-0 top-[max(3.25rem,calc(env(safe-area-inset-top)+2.75rem))] w-full max-w-none rounded-none border-x-0 border-t px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]",
-                      "md:inset-y-0 md:left-auto md:right-0 md:top-0 md:h-full md:max-h-none md:w-[min(28rem,100vw)] md:rounded-none md:border-l md:border-t-0 md:px-0 md:pb-0 md:pt-0"
+                      "md:inset-y-0 md:left-auto md:right-0 md:top-0 md:h-full md:max-h-none md:w-[min(26rem,calc(100vw-2rem))] md:rounded-none md:border-l md:border-t-0 md:px-0 md:pb-0 md:pt-0"
                     )
                   : cn(
-                      "inset-x-0 bottom-0 w-full max-w-none rounded-none border-x-0 border-t",
-                      "top-[max(3.25rem,calc(env(safe-area-inset-top)+2.75rem))]",
+                      "inset-0 safe-top w-full max-w-none rounded-none border-0",
                       "px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]",
-                      "md:inset-x-auto md:bottom-auto md:w-[min(22rem,calc(100vw-2rem))] md:rounded-2xl md:border md:p-3",
+                      "md:inset-x-auto md:bottom-auto md:inset-y-auto md:h-auto md:max-h-[min(85dvh,40rem)]",
+                      "md:w-[min(26rem,calc(100vw-2rem))] md:rounded-2xl md:border md:p-3",
                       "md:top-[max(4.25rem,calc(env(safe-area-inset-top)+3.25rem))]",
                       isTechScope
                         ? "md:left-1/2 md:right-auto md:-translate-x-1/2"
                         : "md:right-4 md:left-auto lg:right-6"
                     )
               )}
+              ref={trapRef}
               role="dialog"
+              aria-modal="true"
               aria-label={panelTitle}
             >
               <div

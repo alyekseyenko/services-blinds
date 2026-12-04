@@ -26,9 +26,11 @@ import { formatServiceNumber } from "../serviceNumber";
 import { canonicalTechnicianName } from "@/lib/technicianIdentity";
 import {
   formatOnSiteDurationPt,
+  normalizeVisitSiteSegments,
   parseVisitSiteTimes,
   sumOnSiteDurationMsFromMarkers,
 } from "@/lib/visitSiteTimes";
+import { isOpportunityClosedLateFromPreviousDay } from "@/lib/visits/pendingClosure";
 import { isTerminalHistoryStatus } from "../dateFilters";
 import { extractPhonesFromTwenty, getPrimaryPhone } from "../phones";
 import { normalizeClientNif } from "../clientNif";
@@ -278,6 +280,26 @@ export function mapOpportunityNode(node: any) {
   const visitOnSiteDurationMs = sumOnSiteDurationMsFromMarkers(
     allTasks.map((t) => t.bodyV2?.markdown)
   );
+  const visitClosedLateFromPreviousDay = isOpportunityClosedLateFromPreviousDay(
+    allTasks,
+    task?.dueAt
+  );
+  const visitClosedAtFromAllTasks = (() => {
+    let latestMs = -1;
+    let iso: string | null = null;
+    for (const t of allTasks) {
+      const times = parseVisitSiteTimes(t.bodyV2?.markdown);
+      for (const seg of normalizeVisitSiteSegments(times)) {
+        if (!seg.closedAt) continue;
+        const ms = new Date(seg.closedAt).getTime();
+        if (!Number.isNaN(ms) && ms > latestMs) {
+          latestMs = ms;
+          iso = seg.closedAt;
+        }
+      }
+    }
+    return iso;
+  })();
 
   const teamSource = taskHasAssignee(task) ? task : allTasks.find(taskHasAssignee) ?? task;
   const teamFields = resolveAppTeamFields({
@@ -336,10 +358,11 @@ export function mapOpportunityNode(node: any) {
     serviceType: deriveWorkflowMarkerKey(node.stage, node.name),
     createdOnSite,
     visitArrivedAt: visitSiteTimes.arrivedAt ?? null,
-    visitClosedAt: visitSiteTimes.closedAt ?? null,
+    visitClosedAt: visitClosedAtFromAllTasks ?? visitSiteTimes.closedAt ?? null,
     visitOnSiteDurationMs,
     visitOnSiteDurationLabel:
       visitOnSiteDurationMs != null ? formatOnSiteDurationPt(visitOnSiteDurationMs) : null,
+    visitClosedLateFromPreviousDay,
     clientRating: parseCrmClientRating(node.avaliacaoDoCliente) ?? undefined,
     clientFeedback:
       typeof node.feedbackDoCliente === "string" && node.feedbackDoCliente.trim()

@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { useMeasurementsCompactSections } from "@/hooks/useMeasurementsLayout";
 import type { ProductGroup, ProductType } from "@/types";
 import type { MeasurementRow } from "@/types";
@@ -13,7 +13,6 @@ import { MeasurementFormSection } from "./MeasurementFormSection";
 import {
   measurementMaterialSectionStatus,
   measurementMaterialSectionSummary,
-  measurementProductSectionShouldDefaultOpen,
   measurementProductSectionSummary,
   measurementWindowsSectionMeta,
   nextExclusiveSection,
@@ -57,33 +56,15 @@ function ProductGroupCardComponent({
   onRemoveRow,
   voiceObservationsTourAnchor = false,
 }: ProductGroupCardProps) {
-  const specLocked = isAdmin || readOnly;
+  const specLocked = readOnly;
   const focusMeasurements = useMeasurementsCompactSections(!specLocked);
-  const [openSection, setOpenSection] = useState<MeasurementFormSectionStep | null>(() =>
-    focusMeasurements && measurementProductSectionShouldDefaultOpen(group) ? 1 : 3
+  const [openSection, setOpenSection] = useState<MeasurementFormSectionStep | null>(
+    focusMeasurements ? 1 : 3
   );
-  const autoSpecsOpenedRef = useRef(false);
-  const autoProductCollapsedRef = useRef(false);
 
   const setSectionOpen = (step: MeasurementFormSectionStep) => (open: boolean) => {
     setOpenSection((current) => nextExclusiveSection(current, step, open));
   };
-
-  useEffect(() => {
-    if (autoSpecsOpenedRef.current || !focusMeasurements) return;
-    if (groupHasSpecCompletenessWarnings(group)) {
-      setOpenSection(2);
-      autoSpecsOpenedRef.current = true;
-    }
-  }, [focusMeasurements, group]);
-
-  useEffect(() => {
-    if (!focusMeasurements || autoProductCollapsedRef.current) return;
-    if (!measurementProductSectionShouldDefaultOpen(group)) {
-      setOpenSection((current) => (current === 1 ? 3 : current));
-      autoProductCollapsedRef.current = true;
-    }
-  }, [focusMeasurements, group]);
 
   const completenessHints = useMemo(
     () => (!specLocked ? summarizeMeasurementGroupCompleteness(group) : []),

@@ -172,4 +172,63 @@ describe("buildFairServiceTypeDurations", () => {
     expect(concluded[0]?.teamSize).toBe(3);
     expect(concluded[0]?.manHoursMs).toBe(3 * 60 * 60_000);
   });
+
+  it("exclui oportunidades com fecho no dia posterior ao agendamento", () => {
+    const marker = (a: string, b: string) =>
+      `x\n\n<!-- [VISIT_SITE_TIMES]${JSON.stringify({
+        arrivedAt: a,
+        closedAt: b,
+        segments: [{ arrivedAt: a, closedAt: b }],
+      })} -->`;
+
+    const late = collectOnSiteDurationSamplesFromOpportunities([
+      {
+        stage: "REPARACAO",
+        name: "Cliente tarde",
+        taskTargets: {
+          edges: [
+            {
+              node: {
+                task: {
+                  status: "CONCLUIDO",
+                  title: "Reparação",
+                  dueAt: "2026-01-15T09:00:00.000Z",
+                  technicianName: "Ana",
+                  bodyV2: {
+                    markdown: marker("2026-01-15T22:00:00.000Z", "2026-01-16T09:00:00.000Z"),
+                  },
+                },
+              },
+            },
+          ],
+        },
+      },
+    ]);
+    expect(late).toHaveLength(0);
+
+    const sameDay = collectOnSiteDurationSamplesFromOpportunities([
+      {
+        stage: "REPARACAO",
+        name: "Cliente ok",
+        taskTargets: {
+          edges: [
+            {
+              node: {
+                task: {
+                  status: "CONCLUIDO",
+                  title: "Reparação",
+                  dueAt: "2026-01-15T09:00:00.000Z",
+                  technicianName: "Ana",
+                  bodyV2: {
+                    markdown: marker("2026-01-15T10:00:00.000Z", "2026-01-15T11:00:00.000Z"),
+                  },
+                },
+              },
+            },
+          ],
+        },
+      },
+    ]);
+    expect(sameDay).toHaveLength(1);
+  });
 });

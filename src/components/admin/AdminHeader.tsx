@@ -25,6 +25,12 @@ import {
   ADMIN_TOOLBAR_ICON_SIZE,
 } from "@/components/admin/header/adminHeaderToolbar";
 import { DesktopNotificationPrompt } from "@/components/ui/DesktopNotificationPrompt";
+import { ChangelogSheet } from "@/components/changelog/ChangelogSheet";
+import { ChangelogUnreadDot } from "@/components/changelog/ChangelogUnreadDot";
+import { useChangelogSheet } from "@/components/changelog/useChangelogSheet";
+import { useChangelogBellNotifications } from "@/hooks/useChangelogBellNotifications";
+import { IN_APP_NOTIFICATION_OPEN_CHANGELOG_EVENT } from "@/lib/inAppNotifications";
+import { useToast } from "@/components/ui/ToastContext";
 
 export interface AdminHeaderProps {
   opportunitiesCount: number;
@@ -134,6 +140,38 @@ export default function AdminHeader({
     ADMIN_VIEW_LABELS[view as AdminViewId] ?? (layout === "dashboard" ? "Início" : "Painel");
 
   const menuNeedsAttention = isSyncing || syncDataStale;
+  const {
+    changelogOpen,
+    openChangelog,
+    closeChangelog,
+    changelogUnreadCount,
+    changelogHasUnread,
+    changelogLastSeenIdAtOpen,
+  } = useChangelogSheet(userRole ?? "member");
+  const toast = useToast();
+
+  useChangelogBellNotifications({
+    notificationScope,
+    viewerRole: userRole ?? "member",
+    enabled: Boolean(notificationScope),
+    onNewUpdate: (title, description) => {
+      toast.info(
+        title,
+        description,
+        { label: "Abrir", onClick: openChangelog },
+        openChangelog
+      );
+    },
+  });
+
+  useEffect(() => {
+    const onOpenChangelog = () => openChangelog();
+    window.addEventListener(IN_APP_NOTIFICATION_OPEN_CHANGELOG_EVENT, onOpenChangelog);
+    return () =>
+      window.removeEventListener(IN_APP_NOTIFICATION_OPEN_CHANGELOG_EVENT, onOpenChangelog);
+  }, [openChangelog]);
+
+  const showMenuBadge = menuNeedsAttention || changelogHasUnread;
 
   return (
     <>
@@ -225,21 +263,25 @@ export default function AdminHeader({
                 >
                   <Menu className={ADMIN_TOOLBAR_GLYPH} strokeWidth={2} aria-hidden />
                 </IconButton>
-                {menuNeedsAttention ? (
-                  <span
-                    className={cn(
-                      "pointer-events-none absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-card",
-                      isSyncing ? "bg-warning-solid" : "bg-danger-solid"
-                    )}
-                    aria-hidden
-                  />
+                {showMenuBadge ? (
+                  changelogHasUnread ? (
+                    <ChangelogUnreadDot />
+                  ) : (
+                    <span
+                      className={cn(
+                        "pointer-events-none absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-card",
+                        isSyncing ? "bg-warning-solid" : "bg-danger-solid"
+                      )}
+                      aria-hidden
+                    />
+                  )
                 ) : null}
               </span>
             </div>
           </div>
 
           <div
-            className="hidden min-w-0 flex-1 items-center justify-center gap-1 lg:flex"
+            className="hidden min-w-0 flex-1 items-center justify-center gap-2 md:flex"
             data-tour="admin-views-desktop"
           >
             {ADMIN_PRIMARY_NAV_ITEMS.map((item) => {
@@ -294,6 +336,14 @@ export default function AdminHeader({
         onOpenCreateService={onOpenCreateService}
         openOverlayFromMenu={openOverlayFromMenu}
         navigateFromAdminMenu={navigateFromAdminMenu}
+        onOpenChangelog={openChangelog}
+        changelogUnreadCount={changelogUnreadCount}
+      />
+      <ChangelogSheet
+        open={changelogOpen}
+        onClose={closeChangelog}
+        viewerRole={userRole ?? "member"}
+        lastSeenIdAtOpen={changelogLastSeenIdAtOpen}
       />
     </>
   );

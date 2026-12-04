@@ -84,7 +84,9 @@ export const ServiceItemGroupSchema = z.object({
 });
 
 export const MeasurementsPayloadSchema = z.object({
-  groups: z.array(ServiceItemGroupSchema)
+  groups: z.array(ServiceItemGroupSchema),
+  /** Apontamentos do técnico para a obra inteira (não por produto). */
+  generalNotes: z.string().max(4000).optional(),
 });
 
 export const ExtraServiceTypeEnum = z.enum([

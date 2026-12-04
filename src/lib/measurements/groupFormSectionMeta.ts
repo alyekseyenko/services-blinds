@@ -27,11 +27,10 @@ function productTypeLabel(type: string): string {
   return PRODUCT_TYPE_OPTIONS.find((o) => o.id === type)?.label ?? type;
 }
 
-/** Secção 1 aberta por defeito no telemóvel enquanto o técnico não passou às medidas. */
-export function measurementProductSectionShouldDefaultOpen(group: ProductGroup): boolean {
-  if (group.details.customName?.trim()) return false;
+/** Já começou a preencher medidas de um vão (não o nome do produto). */
+export function measurementGroupHasStartedWindows(group: ProductGroup): boolean {
   const mode = lineDimensionMode(group.type, group.details);
-  const hasStartedWindows = group.measurements.some(
+  return group.measurements.some(
     (row) =>
       Boolean(row.width?.trim()) ||
       Boolean(row.height?.trim()) ||
@@ -39,7 +38,11 @@ export function measurementProductSectionShouldDefaultOpen(group: ProductGroup):
       Boolean(row.openingHeight?.trim()) ||
       isMeasurementRowComplete(row, mode)
   );
-  return !hasStartedWindows;
+}
+
+/** No telemóvel o ponto 1 (Produto) abre sempre por defeito. */
+export function measurementProductSectionShouldDefaultOpen(_group: ProductGroup): boolean {
+  return true;
 }
 
 /** Resumo curto para o cabeçalho da secção 1. */

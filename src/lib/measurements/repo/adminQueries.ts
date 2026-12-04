@@ -7,6 +7,10 @@ import {
   canonicalTechnicianName,
   mergeCountsByCanonicalTechnicianName,
 } from "@/lib/technicianIdentity";
+import {
+  getQuoteLinksByOpportunityIds,
+  getQuoteLinksBySheetIds,
+} from "@/lib/integrations/quoting/quoteLinkRepo";
 import type { MeasurementSheetListEntry } from "../types";
 export const MEASUREMENT_TRASH_DAYS = 90;
 
@@ -107,26 +111,37 @@ export async function listLatestMeasurementSheetsForAdmin(options?: {
     params
   );
 
-  return rows.map((r) => ({
-    sheetId: r.id,
-    opportunityId: r.opportunity_id,
-    version: r.version,
-    clientName: r.client_name,
-    nsi: r.nsi,
-    address: r.address,
-    technicianName: r.technician_name
-      ? canonicalTechnicianName(r.technician_name)
-      : r.technician_name,
-    visitAt: r.visit_at ? new Date(r.visit_at).toISOString() : null,
-    createdAt: new Date(r.created_at).toISOString(),
-    groupCount: Number(r.group_count) || 0,
-    unitCount: Number(r.unit_count) || 0,
-    totalPriceEur: sumMeasurementLinePrices(r.line_prices ?? []),
-    deletedAt: r.deleted_at ? new Date(r.deleted_at).toISOString() : null,
-    deletedByName: r.deleted_by_name,
-    printedAt: r.printed_at ? new Date(r.printed_at).toISOString() : null,
-    printedByName: r.printed_by_name,
-  }));
+  const quoteLinksBySheet = await getQuoteLinksBySheetIds(rows.map((r) => r.id));
+  const quoteLinksByOpp = await getQuoteLinksByOpportunityIds(rows.map((r) => r.opportunity_id));
+
+  return rows.map((r) => {
+    const link = quoteLinksBySheet.get(r.id) ?? quoteLinksByOpp.get(r.opportunity_id);
+    return {
+      sheetId: r.id,
+      opportunityId: r.opportunity_id,
+      version: r.version,
+      clientName: r.client_name,
+      nsi: r.nsi,
+      address: r.address,
+      technicianName: r.technician_name
+        ? canonicalTechnicianName(r.technician_name)
+        : r.technician_name,
+      visitAt: r.visit_at ? new Date(r.visit_at).toISOString() : null,
+      createdAt: new Date(r.created_at).toISOString(),
+      groupCount: Number(r.group_count) || 0,
+      unitCount: Number(r.unit_count) || 0,
+      totalPriceEur: sumMeasurementLinePrices(r.line_prices ?? []),
+      deletedAt: r.deleted_at ? new Date(r.deleted_at).toISOString() : null,
+      deletedByName: r.deleted_by_name,
+      printedAt: r.printed_at ? new Date(r.printed_at).toISOString() : null,
+      printedByName: r.printed_by_name,
+      quoteBudgetId: link?.budgetId ?? null,
+      quoteBudgetNumber: link?.budgetNumber ?? null,
+      quoteBudgetStatus: link?.budgetStatus ?? null,
+      quoteBudgetUrl: link?.budgetUrl ?? null,
+      quoteSheetVersion: link?.sheetVersion ?? null,
+    };
+  });
 }
 export type AdminMeasurementsDashboardStats = {
   configured: boolean;

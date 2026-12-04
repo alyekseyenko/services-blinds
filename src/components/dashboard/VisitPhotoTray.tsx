@@ -239,9 +239,15 @@ export function VisitPhotoTray({
           const files = event.target.files;
           if (!files?.length) return;
           void (async () => {
+            const existing = await db.visitPhotoQueue
+              .where("taskId")
+              .equals(taskId)
+              .count();
+            let slotsRemaining = VISIT_PHOTO_MAX_COUNT - existing;
             for (const file of Array.from(files)) {
-              if (localCount >= VISIT_PHOTO_MAX_COUNT) break;
+              if (slotsRemaining <= 0) break;
               await handlePick(file);
+              slotsRemaining -= 1;
             }
           })();
         }}
@@ -252,7 +258,7 @@ export function VisitPhotoTray({
 
 function PhotoStatusBadge({ photo }: { photo: TrayPhoto }) {
   const base =
-    "absolute bottom-1 left-1 flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-bold uppercase tracking-wide";
+    "absolute bottom-1 left-1 flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold uppercase tracking-wide";
   if (photo.status === "sending") {
     return (
       <span className={cn(base, "bg-info-surface text-info-fg")}>

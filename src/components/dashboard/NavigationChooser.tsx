@@ -8,6 +8,7 @@ import {
   setNavProviderPreference,
   type NavProviderPreference,
 } from "@/lib/clientPreferences";
+import { Sheet } from "@/components/ui/Sheet";
 
 interface NavigationChooserProps {
   address: string;
@@ -53,14 +54,15 @@ export default function NavigationChooser({
     setShowPicker(true);
   };
 
-  if (!showPicker) {
-    const providerLabel =
-      preferredProvider === "waze"
-        ? "Waze"
-        : preferredProvider === "google"
-          ? "Google Maps"
-          : null;
-    return (
+  const providerLabel =
+    preferredProvider === "waze"
+      ? "Waze"
+      : preferredProvider === "google"
+        ? "Google Maps"
+        : null;
+
+  return (
+    <>
       <button
         type="button"
         onClick={handlePrimaryClick}
@@ -70,42 +72,38 @@ export default function NavigationChooser({
         }}
         className={className}
       >
-        <Navigation className="w-4 h-4 text-primary-ink" />
+        <Navigation className="h-4 w-4 text-primary-ink" aria-hidden />
         <span>{providerLabel ? `${label} · ${providerLabel}` : label}</span>
       </button>
-    );
-  }
 
-  return (
-    <div className="flex w-full flex-col gap-2" onClick={(e) => e.stopPropagation()}>
-      <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={(e) => handleOpen(e, "google")}
-          className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-ink text-xs font-black uppercase tracking-wider text-ink-foreground active:scale-[0.98] hover:bg-ink"
-        >
-          <MapPin className="w-4 h-4 text-primary-ink" />
-          Google Maps
-        </button>
-        <button
-          type="button"
-          onClick={(e) => handleOpen(e, "waze")}
-          className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-border-strong bg-info-solid text-xs font-black uppercase tracking-wider text-ink-foreground active:scale-[0.98] hover:bg-info-solid"
-        >
-          <Navigation className="w-4 h-4" />
-          Waze
-        </button>
-      </div>
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          setShowPicker(false);
-        }}
-        className="min-h-12 rounded-xl border border-border text-xs font-bold text-muted-foreground active:bg-muted"
+      <Sheet
+        open={showPicker}
+        onClose={() => setShowPicker(false)}
+        title="Escolher navegação"
+        description="Abre a morada na app que preferir."
+        side="bottom"
       >
-        Cancelar
-      </button>
-    </div>
+        <div className="flex flex-col gap-2 px-4 pb-4" onClick={(e) => e.stopPropagation()}>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={(e) => handleOpen(e, "google")}
+              className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-ink text-xs font-black uppercase tracking-wider text-ink-foreground active:scale-[0.98] hover:bg-ink"
+            >
+              <MapPin className="h-4 w-4 text-neon" aria-hidden />
+              Google Maps
+            </button>
+            <button
+              type="button"
+              onClick={(e) => handleOpen(e, "waze")}
+              className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-border-strong bg-info-solid text-xs font-black uppercase tracking-wider text-ink-foreground active:scale-[0.98] hover:bg-info-solid"
+            >
+              <Navigation className="h-4 w-4" aria-hidden />
+              Waze
+            </button>
+          </div>
+        </div>
+      </Sheet>
+    </>
   );
 }

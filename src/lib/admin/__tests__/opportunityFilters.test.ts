@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildAdminTechnicianRoster,
   buildMapTechnicianOptions,
+  filterCalendarOpportunities,
   filterMapOpportunities,
 } from "@/lib/admin/opportunityFilters";
 import type { Opportunity } from "@/types/admin";
@@ -83,5 +84,23 @@ describe("filtros de técnicos no painel admin", () => {
       techniciansLocations: [],
     });
     expect(roster).toEqual(["Alex Demo", "Bruno Exemplo"]);
+  });
+});
+
+describe("filterCalendarOpportunities", () => {
+  it("inclui visitas em que o técnico é assistente", () => {
+    const start = new Date("2026-11-01T10:00:00.000Z");
+    const scheduled = opp({
+      twentyId: "assist",
+      technician: "Bruno Exemplo",
+      assistantTechnicianNames: ["Alex Demo"],
+      scheduledAt: start,
+      status: "AGENDADO",
+      taskStatus: "AGENDADO",
+      hasScheduledTask: true,
+    });
+    const filtered = filterCalendarOpportunities([scheduled], "Alex Demo");
+    expect(filtered).toHaveLength(1);
+    expect(filtered[0].twentyId).toBe("assist");
   });
 });

@@ -56,7 +56,28 @@ export function OpportunityMetaSections(props: {
         ) : (
           <p className="text-xs font-medium text-muted-foreground">Sem visita agendada.</p>
         )}
-        {selectedOpportunity.visitOnSiteDurationLabel ? (
+        {selectedOpportunity.visitClosedLateFromPreviousDay ? (
+          <p className="flex items-start gap-3 rounded-lg border border-warning-border bg-warning-surface px-3 py-2 text-sm font-semibold text-warning-fg">
+            <Clock className="h-5 w-5 shrink-0" aria-hidden />
+            <span className="min-w-0">
+              Esquecida de fechar no dia anterior — este tempo não conta para a média da equipa.
+              {selectedOpportunity.visitOnSiteDurationLabel ? (
+                <span className="mt-1 block text-xs font-medium text-warning-fg/90">
+                  Registado na app:{" "}
+                  <span className="ds-num">{selectedOpportunity.visitOnSiteDurationLabel}</span>
+                </span>
+              ) : null}
+              {selectedOpportunity.visitClosedAt ? (
+                <span className="mt-1 block text-xs font-medium text-warning-fg/90">
+                  Fecho:{" "}
+                  <span className="ds-num">
+                    {new Date(selectedOpportunity.visitClosedAt).toLocaleString("pt-PT")}
+                  </span>
+                </span>
+              ) : null}
+            </span>
+          </p>
+        ) : selectedOpportunity.visitOnSiteDurationLabel ? (
           <p className="flex items-center gap-3 text-sm font-semibold text-muted-foreground">
             <Clock className="h-5 w-5 shrink-0 text-info-solid" aria-hidden />
             <span className="text-foreground">

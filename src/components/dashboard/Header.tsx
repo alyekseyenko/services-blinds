@@ -8,6 +8,7 @@ import {
   MapPinOff,
   Menu,
   RefreshCw,
+  Sparkles,
   WifiOff,
   X,
 } from "lucide-react";
@@ -18,7 +19,6 @@ import SyncQueueSheet from "@/components/dashboard/SyncQueueSheet";
 import { APP_LOGO_PATH, APP_SHORT_NAME } from "@/lib/branding";
 import { clearSessionStoragePreservingPreferences } from "@/lib/clientPreferences";
 import { AppearanceMenu } from "@/components/ui/AppearanceMenu";
-import { FieldContrastToggle } from "@/components/ui/FieldContrastToggle";
 import { FeedbackCuePreferences } from "@/components/ui/FeedbackCuePreferences";
 import { Dialog } from "@/components/ui/Dialog";
 import { Button } from "@/components/ui/button";
@@ -29,6 +29,13 @@ import { formatSyncAgeLabel } from "@/lib/formatSyncAge";
 import { useBackToClose } from "@/hooks/useBackToClose";
 import { cn } from "@/lib/cn";
 import { DesktopNotificationPrompt } from "@/components/ui/DesktopNotificationPrompt";
+import { ChangelogMenuRow } from "@/components/changelog/ChangelogMenuRow";
+import { ChangelogSheet } from "@/components/changelog/ChangelogSheet";
+import { ChangelogUnreadDot } from "@/components/changelog/ChangelogUnreadDot";
+import { useChangelogSheet } from "@/components/changelog/useChangelogSheet";
+import { useChangelogViewerRole } from "@/hooks/useChangelogViewerRole";
+import { useChangelogBellNotifications } from "@/hooks/useChangelogBellNotifications";
+import { IN_APP_NOTIFICATION_OPEN_CHANGELOG_EVENT } from "@/lib/inAppNotifications";
 
 interface HeaderProps {
   userName: string;
@@ -74,6 +81,36 @@ function Header({
   agendaDataStale = false,
 }: HeaderProps) {
   const toast = useToast();
+  const changelogViewerRole = useChangelogViewerRole("technician");
+  const {
+    changelogOpen,
+    openChangelog,
+    closeChangelog,
+    changelogUnreadCount,
+    changelogHasUnread,
+    changelogLastSeenIdAtOpen,
+  } = useChangelogSheet(changelogViewerRole);
+
+  useChangelogBellNotifications({
+    notificationScope,
+    viewerRole: changelogViewerRole,
+    enabled: Boolean(notificationScope),
+    onNewUpdate: (title, description) => {
+      toast.info(
+        title,
+        description,
+        { label: "Abrir", onClick: openChangelog },
+        openChangelog
+      );
+    },
+  });
+
+  useEffect(() => {
+    const onOpenChangelog = () => openChangelog();
+    window.addEventListener(IN_APP_NOTIFICATION_OPEN_CHANGELOG_EVENT, onOpenChangelog);
+    return () => window.removeEventListener(IN_APP_NOTIFICATION_OPEN_CHANGELOG_EVENT, onOpenChangelog);
+  }, [openChangelog]);
+
   const [queueOpen, setQueueOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [logoutBlockedOpen, setLogoutBlockedOpen] = useState(false);
@@ -220,7 +257,10 @@ function Header({
               <p className="mt-0.5 truncate text-xs font-semibold text-muted-foreground">
                 {APP_SHORT_NAME} · {tasksCount} tarefa{tasksCount === 1 ? "" : "s"}
                 {showSyncChip && syncChip ? (
-                  <span className="text-muted-foreground/80"> · {syncChip.label}</span>
+                  <span className="hidden text-muted-foreground/80 md:inline">
+                    {" "}
+                    · {syncChip.label}
+                  </span>
                 ) : null}
               </p>
             </div>
@@ -283,6 +323,17 @@ function Header({
 
               <AppearanceMenu layout="toolbar" />
 
+              <span className="relative inline-flex">
+                <IconButton
+                  onClick={openChangelog}
+                  aria-label="Atualizações da app e do CRM"
+                  data-tour="tech-changelog"
+                >
+                  <Sparkles className="h-5 w-5" />
+                </IconButton>
+                {changelogHasUnread ? <ChangelogUnreadDot /> : null}
+              </span>
+
               <IconButton
                 onClick={handleLogout}
                 disabled={loggingOut}
@@ -315,7 +366,6 @@ function Header({
             ) : null}
 
             <div className="flex items-center gap-1 md:hidden">
-              <FieldContrastToggle className="min-h-12 min-w-12" />
               <InAppNotificationBell
                 scope={notificationScope}
                 dataTour="tech-header-notifications"
@@ -323,15 +373,18 @@ function Header({
               />
             </div>
 
-            <button
-              type="button"
-              data-tour="tech-mobile-menu-trigger"
-              onClick={() => setMobileMenuOpen(true)}
-              className="flex h-12 w-12 min-h-12 min-w-12 items-center justify-center rounded-xl border border-border bg-card text-foreground md:hidden"
-              aria-label="Mais opções"
-            >
-              <Menu className="h-5 w-5" />
-            </button>
+            <span className="relative inline-flex md:hidden">
+              <button
+                type="button"
+                data-tour="tech-mobile-menu-trigger"
+                onClick={() => setMobileMenuOpen(true)}
+                className="flex h-12 w-12 min-h-12 min-w-12 items-center justify-center rounded-xl border border-border bg-card text-foreground"
+                aria-label="Mais opções"
+              >
+                <Menu className="h-5 w-5" />
+              </button>
+              {changelogHasUnread ? <ChangelogUnreadDot /> : null}
+            </span>
           </div>
         </div>
       </header>
@@ -339,7 +392,7 @@ function Header({
       {notificationScope ? (
         <DesktopNotificationPrompt
           scope={notificationScope}
-          className="border-x-0 border-b border-t-0 px-3 md:px-5"
+          className="hidden border-x-0 border-b border-t-0 px-3 md:block md:px-5"
         />
       ) : null}
 
@@ -429,6 +482,21 @@ function Header({
             </ul>
 
             <p className="mb-2 text-xs font-black uppercase tracking-wide text-muted-foreground">
+              Informação
+            </p>
+            <ul className="mb-6 space-y-2">
+              <li>
+                <ChangelogMenuRow
+                  unreadCount={changelogUnreadCount}
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    openChangelog();
+                  }}
+                />
+              </li>
+            </ul>
+
+            <p className="mb-2 text-xs font-black uppercase tracking-wide text-muted-foreground">
               Preferências
             </p>
             <ul className="mb-6 space-y-2">
@@ -488,6 +556,13 @@ function Header({
           </div>
         </div>
       )}
+
+      <ChangelogSheet
+        open={changelogOpen}
+        onClose={closeChangelog}
+        viewerRole={changelogViewerRole}
+        lastSeenIdAtOpen={changelogLastSeenIdAtOpen}
+      />
 
       <SyncQueueSheet
         open={queueOpen}

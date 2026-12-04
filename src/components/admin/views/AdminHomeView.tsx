@@ -160,7 +160,12 @@ export default function AdminHomeView({
       className="flex min-h-0 flex-1 flex-col overflow-hidden brutal-grid-bg bg-background"
       data-tour="admin-home-dashboard"
     >
-      <div className={cn(adminFullBleedShell.content, "min-h-0 flex-1 overflow-y-auto space-y-8")}>
+      <div
+        className={cn(
+          adminFullBleedShell.content,
+          "mx-auto min-h-0 max-w-[100rem] flex-1 space-y-8 overflow-y-auto"
+        )}
+      >
         <section
           aria-label="Atalhos rápidos"
           className="lg:hidden"
@@ -247,15 +252,15 @@ export default function AdminHomeView({
           onNavigate={onNavigate}
         />
 
-        <div className="grid grid-cols-1 gap-8 xl:grid-cols-12 xl:gap-6">
-          <div className="space-y-6 xl:col-span-8">
+        <div className="grid grid-cols-1 gap-8 xl:grid-cols-12 xl:gap-8">
+          <div className="xl:col-span-8">
             <section aria-label="Análise visual">
               <SectionHeading title="Tipos de serviço" detail="Distribuição no mapa" />
               <AdminDashboardCharts pipeline={stats} measurements={insightsLoading ? null : m} />
             </section>
           </div>
 
-          <aside className="space-y-6 xl:col-span-4">
+          <aside className="space-y-8 xl:col-span-4">
             {topZones.length > 0 ? (
               <Panel variant="outline" className="space-y-3 p-4 shadow-none">
                 <h3 className="ds-kicker">Zonas — por agendar</h3>

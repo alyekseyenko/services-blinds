@@ -49,6 +49,30 @@ describe("preparationStats", () => {
     expect(filterWarehouseServices(services, "beta")).toHaveLength(1);
   });
 
+  it("filters by serviceNumber and detalhes de grupo", () => {
+    const services: WarehouseService[] = [
+      {
+        ...baseService,
+        serviceNumber: "SVC-9001",
+        measurements: {
+          groups: [
+            {
+              id: "g1",
+              type: "ESTORE_EXTERIOR",
+              details: { fabric: "Screen premium", reference: "REF-88" },
+              measurements: [
+                { id: "m1", qty: 1, width: 100, height: 120, isPrepared: false },
+              ],
+            },
+          ],
+        },
+      },
+    ];
+    expect(filterWarehouseServices(services, "svc-9001")).toHaveLength(1);
+    expect(filterWarehouseServices(services, "screen premium")).toHaveLength(1);
+    expect(filterWarehouseServices(services, "ref-88")).toHaveLength(1);
+  });
+
   it("computes warehouse stats", () => {
     const problemService: WarehouseService = {
       ...baseService,

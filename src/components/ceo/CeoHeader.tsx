@@ -4,10 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { signOutToAppLogin } from "@/lib/clientSignOut";
 import { clearSessionStoragePreservingPreferences } from "@/lib/clientPreferences";
-import { Calendar, RefreshCw, ShieldCheck, LogOut } from "lucide-react";
+import { Calendar, RefreshCw, ShieldCheck, LogOut, Sparkles } from "lucide-react";
 import SearchableSelect from "@/components/ui/SearchableSelect";
 import { APP_LOGO_PATH } from "@/lib/branding";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { ChangelogSheet } from "@/components/changelog/ChangelogSheet";
+import { ChangelogUnreadDot } from "@/components/changelog/ChangelogUnreadDot";
+import { useChangelogSheet } from "@/components/changelog/useChangelogSheet";
 
 export interface CeoHeaderProps {
   lastUpdated: string;
@@ -28,6 +31,14 @@ export default function CeoHeader({
   refreshing,
   metricsLoaded,
 }: CeoHeaderProps) {
+  const {
+    changelogOpen,
+    openChangelog,
+    closeChangelog,
+    changelogHasUnread,
+    changelogLastSeenIdAtOpen,
+  } = useChangelogSheet("ceo");
+
   return (
     <header className="safe-top brutal-panel mb-6 flex flex-col gap-4 p-4 sm:mb-8 sm:gap-6 sm:p-6 md:p-8 lg:flex-row lg:items-center lg:justify-between">
       <div className="flex items-center gap-4">
@@ -78,6 +89,19 @@ export default function CeoHeader({
 
         <ThemeToggle />
 
+        <span className="relative inline-flex">
+          <button
+            type="button"
+            onClick={openChangelog}
+            className="flex min-h-12 items-center gap-2 rounded-xl border-2 border-border-strong bg-card px-4 py-2.5 text-xs font-black uppercase tracking-wider text-foreground transition-all hover:bg-muted"
+            aria-label="Atualizações da app e do CRM"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-primary-ink" />
+            <span className="hidden sm:inline">Atualizações</span>
+          </button>
+          {changelogHasUnread ? <ChangelogUnreadDot /> : null}
+        </span>
+
         <button
           type="button"
           onClick={onRefresh}
@@ -103,12 +127,18 @@ export default function CeoHeader({
             clearSessionStoragePreservingPreferences();
             signOutToAppLogin();
           }}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-danger-surface text-danger-solid border border-danger-border text-xs font-black uppercase tracking-wider hover:bg-danger-surface transition-all"
+          className="flex items-center gap-2 rounded-2xl border border-danger-border bg-danger-solid px-4 py-2.5 text-xs font-black uppercase tracking-wider text-ink-foreground transition-all hover:opacity-90"
         >
           <LogOut className="w-3.5 h-3.5" />
           Sair
         </button>
       </div>
+      <ChangelogSheet
+        open={changelogOpen}
+        onClose={closeChangelog}
+        viewerRole="ceo"
+        lastSeenIdAtOpen={changelogLastSeenIdAtOpen}
+      />
     </header>
   );
 }

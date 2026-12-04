@@ -4,6 +4,7 @@ import { VisitServiceModeEnum } from "@/lib/schemas";
 export const InAppNotificationKindSchema = z.enum([
   "agenda",
   "observability",
+  "changelog",
 ]);
 
 export const AgendaDiffKindSchema = z.enum([
@@ -83,6 +84,9 @@ export const InAppNotificationSchema = z.object({
   agendaTimeline: z.array(AgendaTimelineEntrySchema).optional(),
   notificationKind: InAppNotificationKindSchema.optional(),
   href: z.string().optional(),
+  /** Entrada de Atualizações que originou o aviso (um cartão consolidado). */
+  changelogEntryId: z.string().optional(),
+  changelogUnreadCount: z.number().int().positive().optional(),
 });
 
 export type InAppNotificationFromSchema = z.infer<typeof InAppNotificationSchema>;

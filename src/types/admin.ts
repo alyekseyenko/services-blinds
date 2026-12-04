@@ -89,6 +89,8 @@ export interface Opportunity {
   visitClosedAt?: string | null;
   visitOnSiteDurationMs?: number | null;
   visitOnSiteDurationLabel?: string | null;
+  /** Fechada num dia posterior ao agendamento/chegada (fora das médias). */
+  visitClosedLateFromPreviousDay?: boolean;
 }
 
 export interface WorkspaceMember {

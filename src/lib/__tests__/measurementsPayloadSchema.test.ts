@@ -31,4 +31,17 @@ describe("MeasurementsPayloadSchema", () => {
     expect(parsed.groups[0].details?.reference).toBe("REF-1");
     expect(parsed.groups[0].measurements[0].price).toBe("150");
   });
+
+  it("aceita notas gerais da obra", () => {
+    const parsed = MeasurementsPayloadSchema.parse({
+      generalNotes: "Acesso pela garagem.",
+      groups: [
+        {
+          type: "ESTORE_EXTERIOR",
+          measurements: [{ qty: 1, width: 800, height: 1000 }],
+        },
+      ],
+    });
+    expect(parsed.generalNotes).toBe("Acesso pela garagem.");
+  });
 });

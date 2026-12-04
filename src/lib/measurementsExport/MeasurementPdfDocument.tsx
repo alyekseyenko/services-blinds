@@ -421,6 +421,13 @@ export function MeasurementPdfDocument({
           );
         })}
 
+        {sheet.generalNotes?.trim() ? (
+          <View style={styles.detailsBox}>
+            <Text style={styles.detailLabel}>Notas gerais da obra</Text>
+            <Text style={styles.detailsObservations}>{sheet.generalNotes.trim()}</Text>
+          </View>
+        ) : null}
+
         <Text style={styles.footer}>Total unidades: {totalUnits}</Text>
 
         <Text

@@ -10,6 +10,7 @@ import { cn } from "@/lib/cn";
 import type { useHistoryListFilters } from "@/hooks/useHistoryListFilters";
 import { historyStatusLabel } from "./techDashboardFormat";
 import { ClientRatingSummary } from "@/components/visits/ClientRatingSummary";
+import { LATE_CLOSURE_HISTORY_LABEL_PT } from "@/lib/visits/pendingClosure";
 
 type HistoryTask = {
   id: string;
@@ -19,6 +20,7 @@ type HistoryTask = {
   dueDate: Date;
   clientRating?: number;
   clientFeedback?: string;
+  visitClosedLateFromPreviousDay?: boolean;
 };
 
 export function TechHistoryView({
@@ -50,7 +52,7 @@ export function TechHistoryView({
       aria-hidden={!active}
     >
       <div className="mx-auto w-full max-w-2xl md:max-w-4xl lg:max-w-6xl">
-        <div className="mb-8 flex flex-col">
+        <div className="mb-4 flex flex-col sm:mb-6">
           <DisplayHeading as="h2" lines={["Histórico"]} seal="asterisk" />
           <p className="text-xs font-black uppercase tracking-wider text-muted-foreground">
             Concluídos, cancelados e incompletos
@@ -72,15 +74,14 @@ export function TechHistoryView({
           </div>
         </div>
 
+        {pendingCount + failedCount > 0 ? (
         <button
           type="button"
           data-tour="tech-history-sync-queue"
           onClick={onOpenSyncQueue}
           className={cn(
             "mb-6 flex w-full min-h-14 items-center justify-between gap-3 rounded-2xl border-2 px-5 py-4 text-left transition-colors active:scale-[0.99]",
-            pendingCount + failedCount > 0
-              ? "border-warning-solid bg-warning-surface hover:bg-warning-surface dark:border-warning-border dark:bg-ink/30 dark:hover:bg-ink/50"
-              : "border-border-strong bg-card hover:bg-muted"
+            "border-warning-solid bg-warning-surface hover:bg-warning-surface dark:border-warning-border dark:bg-ink/30 dark:hover:bg-ink/50"
           )}
         >
           <div className="min-w-0">
@@ -118,6 +119,7 @@ export function TechHistoryView({
             <RefreshCw className="h-5 w-5" aria-hidden />
           </span>
         </button>
+        ) : null}
 
         {filteredHistoryTasks.length === 0 ? (
           <Card className="py-20 text-center">
@@ -173,6 +175,11 @@ export function TechHistoryView({
                             year: "numeric",
                           })}
                         </p>
+                        {task.visitClosedLateFromPreviousDay ? (
+                          <p className="mt-2 inline-flex max-w-full items-center rounded-md border border-warning-border bg-warning-surface px-2 py-1 text-xs font-bold leading-snug text-warning-fg">
+                            {LATE_CLOSURE_HISTORY_LABEL_PT}
+                          </p>
+                        ) : null}
                         <ClientRatingSummary
                           rating={task.clientRating}
                           feedback={task.clientFeedback}
@@ -181,7 +188,7 @@ export function TechHistoryView({
                       </div>
                     </div>
                     <span
-                      className={`self-start rounded-full px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide sm:self-center ${
+                      className={`self-start rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wide sm:self-center ${
                         isTaskComp
                           ? "border-2 border-border-strong bg-primary text-primary-foreground"
                           : isTaskCanc

@@ -31,4 +31,6 @@ export const OBSERVABILITY_API_EXEMPTIONS: Record<string, string> = {
     "Indicador de ditada disponível — leitura leve com sessão técnico.",
   "/api/voice/stream":
     "Ditada Google em streaming (VOICE_PROVIDER=google) — sessão técnico; iOS usa batch no /transcribe.",
+  "/api/internal/measurements/quote-status":
+    "Writeback HMAC da plataforma de orçamentos — verifyQuotingHmacRequest; ativo só com MEASUREMENTS_SYNC_SECRET.",
 };

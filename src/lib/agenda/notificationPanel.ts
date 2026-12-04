@@ -8,6 +8,14 @@ import {
 
 export type AgendaNotificationFilter = "all" | "active" | "done" | "problems";
 
+export function isChangelogInAppNotification(n: InAppNotification): boolean {
+  return n.notificationKind === "changelog";
+}
+
+export function isAgendaVisitNotification(n: InAppNotification): boolean {
+  return n.notificationKind !== "observability" && n.notificationKind !== "changelog";
+}
+
 export function isAgendaOperationalNotification(n: InAppNotification): boolean {
   return n.notificationKind !== "observability";
 }
@@ -40,8 +48,11 @@ export function filterInAppNotifications(
   items: InAppNotification[],
   filter: AgendaNotificationFilter
 ): InAppNotification[] {
-  const operational = items.filter(isAgendaOperationalNotification);
-  if (filter === "all") return operational;
+  const changelog = items.filter(isChangelogInAppNotification);
+  const operational = items.filter(isAgendaVisitNotification);
+  if (filter === "all") {
+    return [...changelog, ...operational];
+  }
   return operational.filter((n) => {
     const phase = resolveVisitPhase(resolveNotificationTimeline(n)).phase;
     return notificationMatchesFilter(phase, filter);

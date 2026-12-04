@@ -22,6 +22,7 @@ const sheetRow: MeasurementSheetRow = {
   service_label: null,
   visit_at: null,
   created_at: new Date("2026-10-22T10:00:00Z"),
+  general_notes: "Acesso pela garagem.",
 };
 
 const groupRow: MeasurementGroupRow = {
@@ -83,6 +84,7 @@ describe("buildMeasurementSheetFromDb", () => {
     const group = sheet.groups[0];
 
     expect(sheet.remeasureLabel).toBe("Não");
+    expect(sheet.generalNotes).toBe("Acesso pela garagem.");
     expect(getMeasurementGroupDetailEntries(group)).toEqual(
       expect.arrayContaining([
         { label: "Acionamento", value: expect.any(String) },

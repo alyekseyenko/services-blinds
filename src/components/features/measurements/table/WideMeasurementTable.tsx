@@ -288,7 +288,7 @@ export function WideMeasurementTable({
                 </td>
                 {showPriceColumn ? (
                   <td className="py-1 px-1 print:border print:p-2">
-                    {isAdmin ? (
+                    {!fieldsLocked ? (
                       <input
                         type="text"
                         inputMode="decimal"

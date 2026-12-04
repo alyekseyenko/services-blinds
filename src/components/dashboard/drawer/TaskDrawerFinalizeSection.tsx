@@ -65,7 +65,7 @@ export function TaskDrawerFinalizeSection(props: {
           <h3 className={TECH_DRAWER_SECTION_TITLE}>Finalizar visita</h3>
         </div>
 
-        <div className="flex bg-muted p-1.5 rounded-2xl border border-border shadow-inner">
+        <div className="flex gap-2 rounded-2xl border border-border bg-muted p-1.5 shadow-inner">
           <button
             type="button"
             disabled={isUploading}
@@ -77,10 +77,15 @@ export function TaskDrawerFinalizeSection(props: {
               }
               cueClick();
               hapticSelection();
+              if (statusAction === "Concluído") {
+                setStatusAction("");
+                setReason("");
+                return;
+              }
               setStatusAction("Concluído");
               setReason("");
             }}
-            className={`min-h-12 flex-1 rounded-xl py-3.5 text-xs font-black uppercase tracking-widest transition-all disabled:opacity-50 ${
+            className={`min-h-12 flex-1 truncate rounded-xl py-3.5 text-xs font-black uppercase tracking-wide transition-all disabled:opacity-50 ${
               statusAction === "Concluído"
                 ? "bg-primary text-primary-foreground shadow-md"
                 : "text-muted-foreground hover:text-foreground"
@@ -99,10 +104,16 @@ export function TaskDrawerFinalizeSection(props: {
               }
               cueClick();
               hapticSelection();
+              if (statusAction === "Incompleto") {
+                setStatusAction("");
+                setReason("");
+                setReasonPreset("");
+                return;
+              }
               setStatusAction("Incompleto");
               setReason("");
             }}
-            className={`min-h-12 flex-1 rounded-xl py-3.5 text-xs font-black uppercase tracking-widest transition-all disabled:opacity-50 ${
+            className={`min-h-12 flex-1 truncate rounded-xl py-3.5 text-xs font-black uppercase tracking-wide transition-all disabled:opacity-50 ${
               statusAction === "Incompleto"
                 ? "bg-warning-solid text-ink-foreground shadow-md"
                 : "text-muted-foreground hover:text-foreground"
@@ -117,10 +128,15 @@ export function TaskDrawerFinalizeSection(props: {
             onClick={() => {
               cueClick();
               hapticSelection();
+              if (statusAction === "Cancelado") {
+                setStatusAction("");
+                setReason("");
+                return;
+              }
               setStatusAction("Cancelado");
               setReason("");
             }}
-            className={`min-h-12 flex-1 rounded-xl py-3.5 text-xs font-black uppercase tracking-widest transition-all disabled:opacity-50 ${
+            className={`min-h-12 flex-1 truncate rounded-xl py-3.5 text-xs font-black uppercase tracking-wide transition-all disabled:opacity-50 ${
               statusAction === "Cancelado"
                 ? "bg-danger-solid text-ink-foreground shadow-md"
                 : "text-muted-foreground hover:text-foreground"
@@ -224,7 +240,7 @@ export function TaskDrawerFinalizeSection(props: {
                       key={opt.id}
                       type="button"
                       onClick={() => setReasonPreset(opt.id)}
-                      className={`text-left px-4 py-3 rounded-xl border text-sm font-bold transition-all ${
+                      className={`min-h-12 rounded-xl border px-4 py-3 text-left text-sm font-bold transition-all ${
                         reasonPreset === opt.id
                           ? "bg-warning-surface border-warning-border text-warning-fg"
                           : "bg-card border-border text-foreground"

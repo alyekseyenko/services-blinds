@@ -249,8 +249,13 @@ export function parseAndGroupServiceItems(items: Array<Record<string, unknown>>)
   return result;
 }
 
-export function productGroupsToMeasurementsPayload(groups: ProductGroup[]): MeasurementsPayload {
+export function productGroupsToMeasurementsPayload(
+  groups: ProductGroup[],
+  extras?: { generalNotes?: string }
+): MeasurementsPayload {
+  const generalNotes = extras?.generalNotes?.trim();
   return {
+    ...(generalNotes ? { generalNotes } : {}),
     groups: groups.map((g) => ({
       type: g.type,
       details: {

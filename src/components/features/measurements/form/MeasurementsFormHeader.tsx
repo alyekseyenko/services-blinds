@@ -47,10 +47,10 @@ export function MeasurementsFormHeader({
       {focusedLayout && !isAdmin && !onFocusedStatusChange && (lastLocalSave || hasDraft) ? (
         <p className="text-center text-xs font-bold text-muted-foreground">
           {lastLocalSave ? (
-            <span className="text-success-fg">Rascunho guardado às {lastLocalSave}</span>
+            <span className="text-success-fg">No telemóvel às {lastLocalSave}</span>
           ) : (
             <span data-tour="tech-measurements-draft-status" className="text-warning-solid">
-              Rascunho ativo no telemóvel
+              Rascunho no telemóvel
             </span>
           )}
         </p>
@@ -62,10 +62,10 @@ export function MeasurementsFormHeader({
             <h3 className="text-sm font-black text-foreground tracking-tight">Medições de estores</h3>
             <div className="flex flex-wrap items-center gap-2">
               {lastLocalSave ? (
-                <span className="text-xs font-bold text-success-fg">Rascunho · {lastLocalSave}</span>
+                <span className="text-xs font-bold text-success-fg">No telemóvel · {lastLocalSave}</span>
               ) : hasDraft ? (
                 <span data-tour="tech-measurements-draft-status" className="text-xs font-bold text-warning-solid">
-                  Rascunho ativo
+                  Rascunho no telemóvel
                 </span>
               ) : (
                 <span className="text-xs font-bold text-muted-foreground">
@@ -113,7 +113,7 @@ export function MeasurementsFormHeader({
                   data-tour="tech-measurements-draft-status"
                   className="text-xs bg-warning-surface text-warning-solid px-2 py-0.5 rounded-lg font-bold flex items-center gap-1"
                 >
-                  <Zap className="w-2.5 h-2.5 text-warning-solid" /> Rascunho ativo
+                  <Zap className="w-2.5 h-2.5 text-warning-solid" /> Rascunho no telemóvel
                 </span>
               )}
             </div>

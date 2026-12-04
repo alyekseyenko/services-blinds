@@ -165,7 +165,7 @@ export default function OpportunityDrawer({
         aria-labelledby="opportunity-drawer-title"
         data-tour="admin-opp-drawer"
         className={cn(
-          "fixed z-[60] flex min-h-0 flex-col overflow-hidden text-foreground",
+          "safe-top fixed z-[60] flex min-h-0 flex-col overflow-hidden text-foreground",
           drawerExpanded
             ? "inset-0 max-h-[100dvh] w-full border-0 bg-muted"
             : "bottom-0 left-0 w-full max-h-[min(88dvh,720px)] rounded-t-2xl border-2 border-border-strong bg-muted pb-[max(0.75rem,env(safe-area-inset-bottom))] md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:h-full md:max-w-[26rem] md:rounded-none md:border-l-2 md:border-t-0 md:pb-0 md:shadow-none"

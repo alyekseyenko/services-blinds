@@ -57,11 +57,11 @@ aws s3 cp "$DEST/app-data-$STAMP.tar.gz" \
   --endpoint-url "https://s3.example.com"
 ```
 
-## 4. Variável `7UWPPI4SNOGDOBDYVHY0EIY0UNL6PCXL`
+**Retenção:** o script oficial em [SERVER_BACKUPS.md](./SERVER_BACKUPS.md) envia cada corrida para `…/snapshots/<STAMP>/` e **mantém só 5 snapshots** no S3 (apaga os mais antigos). Na VPS ficam ~14 dias em `/root/backups/technician-app/`.
 
-Se isto não for o **Secret Key** do par S3 no painel Hetzner → Object Storage → **Access keys**, ignora-o para o `aws s3`. Usa apenas **Access Key** + **Secret Key** do mesmo cartão no painel.
+**Credenciais:** na VPS de produção podes gerar `/root/.backup-technician-app.env` a partir das variáveis `STORAGE_S3_*` do `twenty-server-1` (opção B em SERVER_BACKUPS) — não é preciso duplicar keys no `.env.local` da app.
 
-## 5. Notas Hetzner
+## 4. Notas Hetzner
 
 - Bucket em **nbg1** → endpoint `https://s3.example.com` (mesmo que a VPS esteja noutra região).
 - Incidentes HEL/NBG no [status Hetzner](https://status.hetzner.com) podem afetar latência pontual; não invalidam as keys.

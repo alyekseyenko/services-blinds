@@ -5,6 +5,20 @@ import { CHANGELOG_ENTRIES_ARCHIVE } from "./entriesArchive";
 /** Mais recente primeiro. Validado em `changelog.test.ts`. */
 const CHANGELOG_ENTRIES_RECENT: ChangelogEntry[] = [
   {
+    id: "2026-12-04-medicoes-concorrencia-orcamentos",
+    date: "2026-12-04",
+    system: "app",
+    category: "melhoria",
+    audience: ["admin", "tecnicos"],
+    title: "Medições: guardar mais seguro e apagar no orçamentar",
+    summary:
+      "Dois técnicos ou o escritório a guardar ao mesmo tempo deixa de misturar linhas: a app avisa para actualizar. Apagar ficha no admin volta a avisar a plataforma de orçamentos.",
+    highlights: [
+      "Mensagem clara se a ficha mudou noutro ecrã enquanto editavas.",
+      "Soft-delete sincroniza como «ficha apagada» com orçamentos, sem erro silencioso.",
+    ],
+  },
+  {
     id: "2026-12-04-ditada-consentimento-rgpd",
     date: "2026-12-04",
     system: "app",

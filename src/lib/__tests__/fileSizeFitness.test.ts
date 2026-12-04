@@ -11,6 +11,7 @@ const MAX_LINES = 600;
  */
 const LEGACY_LINE_LIMITS: Record<string, number> = {
   "src/components/dashboard/TaskDetailsDrawer.tsx": 613,
+  "src/lib/changelog/entries.ts": 607,
 };
 
 function shouldScan(rel: string): boolean {

@@ -92,6 +92,29 @@ export async function buildQuotingIngestPayload(
   const sheetRow = rows[0];
   if (!sheetRow) return null;
 
+  if (sheetRow.deleted_at) {
+    return {
+      event_type: "sheet.deleted",
+      sheet_id: sheetRow.id,
+      opportunity_id: sheetRow.opportunity_id,
+      task_id: sheetRow.task_id,
+      version: sheetRow.version,
+      status: sheetRow.status,
+      deleted_at: new Date(sheetRow.deleted_at).toISOString(),
+      client_name: sheetRow.client_name,
+      client_nif: sheetRow.client_nif ?? null,
+      client_phone: sheetRow.client_phone ?? null,
+      client_email: sheetRow.client_email ?? null,
+      nsi: sheetRow.nsi,
+      address: sheetRow.address,
+      service_label: sheetRow.service_label,
+      technician_name: sheetRow.technician_name,
+      visit_at: sheetRow.visit_at ? new Date(sheetRow.visit_at).toISOString() : null,
+      general_notes: sheetRow.general_notes ?? null,
+      groups: [],
+    };
+  }
+
   const sheet = await getSheetById(sheetId);
   if (!sheet) return null;
 

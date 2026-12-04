@@ -292,14 +292,16 @@ export const outboxQueue = {
     }
   },
 
-  pruneStalePending(): { pruned: number; remaining: number } {
-    const events = readOutbox();
-    const { events: kept, pruned } = pruneStalePendingEvents(events);
-    if (pruned > 0) {
-      writeOutbox(kept);
-      logger.info(`[OutboxQueue] Pruned ${pruned} stale pending event(s) targeting localhost.`);
-    }
-    return { pruned, remaining: kept.length };
+  async pruneStalePending(): Promise<{ pruned: number; remaining: number }> {
+    return withProcessMutex(OUTBOX_MUTEX_KEY, async () => {
+      const events = readOutbox();
+      const { events: kept, pruned } = pruneStalePendingEvents(events);
+      if (pruned > 0) {
+        writeOutbox(kept);
+        logger.info(`[OutboxQueue] Pruned ${pruned} stale pending event(s) targeting localhost.`);
+      }
+      return { pruned, remaining: kept.length };
+    });
   },
 
   async requeueFailedEvents(): Promise<{ requeued: number }> {
@@ -368,8 +370,8 @@ export const outboxQueue = {
     return { processed, failed };
   },
 
-  getStats() {
-    const { pruned } = this.pruneStalePending();
+  async getStats() {
+    const { pruned } = await this.pruneStalePending();
     const events = readOutbox();
     const stalePending = events.filter((e) => isStalePendingEvent(e)).length;
     const pendingEvents = events.filter((e) => e.status === 'PENDING');

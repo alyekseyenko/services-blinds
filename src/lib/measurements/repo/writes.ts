@@ -31,6 +31,9 @@ export type SaveSubmittedSheetInput = {
 export type SaveSubmittedSheetResult =
   | { success: true; sheetId: string; version: number; idempotent?: boolean }
   | { success: false; error: string };
+
+export const MEASUREMENT_SAVE_CONFLICT_MESSAGE =
+  "A ficha foi atualizada noutro ecrã. Actualize a agenda e volte a guardar.";
 export async function patchMeasurementLinePrices(
   sheetId: string,
   updates: Array<{ lineId: string; price: string | null }>
@@ -222,7 +225,8 @@ async function loadLatestSheetRow(
      FROM measurement_sheet
      WHERE opportunity_id = $1 AND deleted_at IS NULL
      ORDER BY version DESC
-     LIMIT 1`,
+     LIMIT 1
+     FOR UPDATE`,
     [opportunityId]
   );
   return res.rows[0] ?? null;
@@ -410,7 +414,7 @@ export async function saveSubmittedSheet(
         const sheetId = latestRow.id;
         const version = latestRow.version;
 
-        await client.query(
+        const updateRes = await client.query(
           `UPDATE measurement_sheet SET
              technician_name = $2,
              technician_user_id = $3,
@@ -424,7 +428,7 @@ export async function saveSubmittedSheet(
              visit_at = $11,
              client_request_id = $12,
              general_notes = $13
-           WHERE id = $1`,
+           WHERE id = $1 AND version = $14`,
           [
             sheetId,
             input.technicianName ?? null,
@@ -439,8 +443,12 @@ export async function saveSubmittedSheet(
             input.visitAt ?? null,
             clientRequestId,
             input.payload.generalNotes?.trim() || null,
+            version,
           ]
         );
+        if (updateRes.rowCount !== 1) {
+          throw new Error(MEASUREMENT_SAVE_CONFLICT_MESSAGE);
+        }
 
         await client.query(`DELETE FROM measurement_group WHERE sheet_id = $1`, [sheetId]);
         await insertPayloadGroupsAndLines(client, sheetId, input.payload);

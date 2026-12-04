@@ -1,6 +1,11 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { E2ESuiteReport } from "@/lib/observability/e2eTypes";
+import { getObservabilityStatus } from "@/lib/server/observabilityHistory";
 import { maybeSendObservabilityCriticalAlert } from "@/lib/server/observabilityCriticalAlert";
+
+vi.mock("@/lib/server/observabilityHistory", () => ({
+  getObservabilityStatus: vi.fn(),
+}));
 
 function criticalReport(): E2ESuiteReport {
   return {
@@ -35,6 +40,16 @@ function criticalReport(): E2ESuiteReport {
 }
 
 describe("maybeSendObservabilityCriticalAlert", () => {
+  beforeEach(() => {
+    vi.mocked(getObservabilityStatus).mockReturnValue({
+      lastRun: null,
+      history: [
+        { id: "a", timestamp: "", trigger: "scheduled", overallStatus: "CRITICAL", score: criticalReport().score, regressions: [] },
+        { id: "b", timestamp: "", trigger: "scheduled", overallStatus: "HEALTHY", score: criticalReport().score, regressions: [] },
+      ],
+    });
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
     delete process.env.OBSERVABILITY_ALERT_WEBHOOK_URL;
@@ -47,8 +62,22 @@ describe("maybeSendObservabilityCriticalAlert", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("envia POST quando CRITICAL e URL definida", async () => {
+  it("não envia webhook na primeira falha CRITICAL isolada", async () => {
     process.env.OBSERVABILITY_ALERT_WEBHOOK_URL = "https://n8n.example.com/webhook/alert";
+    const fetchMock = vi.spyOn(global, "fetch");
+    await maybeSendObservabilityCriticalAlert(criticalReport());
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("envia POST quando duas execuções CRITICAL seguidas", async () => {
+    process.env.OBSERVABILITY_ALERT_WEBHOOK_URL = "https://n8n.example.com/webhook/alert";
+    vi.mocked(getObservabilityStatus).mockReturnValue({
+      lastRun: null,
+      history: [
+        { id: "a", timestamp: "", trigger: "scheduled", overallStatus: "CRITICAL", score: criticalReport().score, regressions: [] },
+        { id: "b", timestamp: "", trigger: "scheduled", overallStatus: "CRITICAL", score: criticalReport().score, regressions: [] },
+      ],
+    });
     const fetchMock = vi.spyOn(global, "fetch").mockResolvedValue(new Response("", { status: 200 }));
     await maybeSendObservabilityCriticalAlert(criticalReport());
     expect(fetchMock).toHaveBeenCalledWith(

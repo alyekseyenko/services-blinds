@@ -40,7 +40,7 @@ export async function GET() {
     }
 
     const circuitBreakerState = crmCircuitBreaker.getState();
-    const outboxStats = outboxQueue.getStats();
+    const outboxStats = await outboxQueue.getStats();
     const activeTechnicians = await locationStore.getActive();
     const recentLogs = logger.getRecentLogs(50);
     const fieldSync = syncTelemetryStore.getSummary();
@@ -118,7 +118,7 @@ export async function POST(request: NextRequest) {
       }
 
       case 'PRUNE_STALE_OUTBOX': {
-        const pruned = outboxQueue.pruneStalePending();
+        const pruned = await outboxQueue.pruneStalePending();
         logger.info(`[SRE Action] Outbox stale prune: ${pruned.pruned} removed`);
         return NextResponse.json({
           success: true,

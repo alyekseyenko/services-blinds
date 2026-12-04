@@ -1,7 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { Search } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { Search, SlidersHorizontal } from "lucide-react";
 import { AdminManualMeasurementsTrigger } from "@/components/admin/AdminManualMeasurementsDialog";
 import { cn } from "@/lib/cn";
 import type { MeasurementPrintFilter } from "@/lib/measurements/printStatus";
@@ -41,11 +41,11 @@ function FilterGroup({
 }) {
   return (
     <div
-      className="flex min-w-0 items-center gap-1 rounded-lg border border-border bg-muted/60 p-0.5"
+      className="flex min-w-0 flex-wrap items-center gap-1 rounded-lg border border-border bg-muted/60 p-0.5"
       role="group"
       aria-label={label}
     >
-      <span className="hidden shrink-0 px-2 text-xs font-black uppercase tracking-wider text-muted-foreground sm:inline">
+      <span className="shrink-0 px-2 text-xs font-black uppercase tracking-wider text-muted-foreground">
         {label}
       </span>
       {children}
@@ -53,19 +53,38 @@ function FilterGroup({
   );
 }
 
+const PRICE_LABELS: Record<MeasurementPriceFilter, string> = {
+  todas: "Todas (preço)",
+  "sem-preco": "Sem preço",
+  "com-preco": "Com preço",
+};
+
+const PRINT_LABELS: Record<MeasurementPrintFilter, string> = {
+  todas: "Todas (impressão)",
+  "por-imprimir": "Por imprimir",
+  impressas: "Impressas",
+};
+
 export function AdminMeasurementsListFilters(props: {
   search: string;
   onSearchChange: (value: string) => void;
   loading: boolean;
   mode: MeasurementListMode;
-  onModeChange: (mode: MeasurementListMode) => void;
   priceFilter: MeasurementPriceFilter;
   onPriceFilterChange: (value: MeasurementPriceFilter) => void;
   printFilter: MeasurementPrintFilter;
   onPrintFilterChange: (value: MeasurementPrintFilter) => void;
   onInsertClick: () => void;
+  selectionMode: boolean;
+  onSelectionModeChange: (active: boolean) => void;
 }) {
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const filtersDirty = props.priceFilter !== "todas" || props.printFilter !== "todas";
+
+  const clearSecondaryFilters = () => {
+    props.onPriceFilterChange("todas");
+    props.onPrintFilterChange("todas");
+  };
 
   return (
     <div className="space-y-2">
@@ -81,27 +100,83 @@ export function AdminMeasurementsListFilters(props: {
             value={props.search}
             onChange={(e) => props.onSearchChange(e.target.value)}
             placeholder="Pesquisar por cliente, NSI, morada ou técnico…"
-            className="min-h-11 w-full rounded-lg border border-border bg-card pl-10 pr-3 text-sm font-medium"
+            className="min-h-12 w-full rounded-lg border border-border bg-card pl-10 pr-3 text-sm font-medium"
             data-tour="admin-medicoes-search"
           />
         </label>
-        {props.mode === "ativas" ? (
-          <AdminManualMeasurementsTrigger onClick={props.onInsertClick} disabled={props.loading} />
-        ) : null}
+        <div className="flex shrink-0 flex-wrap gap-2">
+          {props.mode === "ativas" ? (
+            <button
+              type="button"
+              onClick={() => setFiltersOpen((v) => !v)}
+              className={cn(
+                "inline-flex min-h-12 items-center gap-2 rounded-xl border-2 px-3 text-xs font-black uppercase tracking-wide",
+                filtersDirty || filtersOpen
+                  ? "border-primary-ink bg-primary-surface text-primary-ink"
+                  : "border-border bg-card text-muted-foreground hover:text-foreground"
+              )}
+              aria-expanded={filtersOpen}
+            >
+              <SlidersHorizontal className="h-4 w-4" aria-hidden />
+              Filtros
+              {filtersDirty ? (
+                <span className="rounded-full bg-primary-ink px-1.5 py-0.5 text-[10px] text-primary-foreground">
+                  ·
+                </span>
+              ) : null}
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => props.onSelectionModeChange(!props.selectionMode)}
+            className={cn(
+              "inline-flex min-h-12 items-center rounded-xl border-2 px-3 text-xs font-black uppercase tracking-wide",
+              props.selectionMode
+                ? "border-primary-ink bg-primary-surface text-primary-ink"
+                : "border-border bg-card text-muted-foreground hover:text-foreground"
+            )}
+          >
+            {props.selectionMode ? "A cancelar seleção" : "Selecionar"}
+          </button>
+          {props.mode === "ativas" ? (
+            <AdminManualMeasurementsTrigger onClick={props.onInsertClick} disabled={props.loading} />
+          ) : null}
+        </div>
       </div>
 
-      <div className="flex flex-wrap gap-1.5">
-        <FilterGroup label="Lista">
-          <SegmentButton selected={props.mode === "ativas"} onClick={() => props.onModeChange("ativas")}>
-            Ativas
-          </SegmentButton>
-          <SegmentButton selected={props.mode === "apagadas"} onClick={() => props.onModeChange("apagadas")}>
-            Apagadas
-          </SegmentButton>
-        </FilterGroup>
+      {props.mode === "ativas" && filtersDirty && !filtersOpen ? (
+        <div className="flex flex-wrap items-center gap-2">
+          {props.priceFilter !== "todas" ? (
+            <button
+              type="button"
+              onClick={() => props.onPriceFilterChange("todas")}
+              className="min-h-10 rounded-lg border border-border bg-muted px-2 text-xs font-bold text-foreground"
+            >
+              {PRICE_LABELS[props.priceFilter]} ×
+            </button>
+          ) : null}
+          {props.printFilter !== "todas" ? (
+            <button
+              type="button"
+              onClick={() => props.onPrintFilterChange("todas")}
+              className="min-h-10 rounded-lg border border-border bg-muted px-2 text-xs font-bold text-foreground"
+            >
+              {PRINT_LABELS[props.printFilter]} ×
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={clearSecondaryFilters}
+            className="min-h-10 text-xs font-black uppercase tracking-wider text-muted-foreground hover:text-foreground"
+          >
+            Limpar
+          </button>
+        </div>
+      ) : null}
 
-        {props.mode === "ativas" ? (
-          <>
+      {filtersOpen && props.mode === "ativas" ? (
+        <div className="space-y-2 rounded-xl border border-border bg-muted/30 p-3">
+          <div className="flex flex-wrap gap-2">
             <FilterGroup label="Preço">
               <SegmentButton
                 selected={props.priceFilter === "todas"}
@@ -142,21 +217,17 @@ export function AdminMeasurementsListFilters(props: {
                 Impressas
               </SegmentButton>
             </FilterGroup>
-          </>
-        ) : null}
-      </div>
-
-      {props.mode === "ativas" && filtersDirty ? (
-        <button
-          type="button"
-          onClick={() => {
-            props.onPriceFilterChange("todas");
-            props.onPrintFilterChange("todas");
-          }}
-          className="min-h-11 text-xs font-black uppercase tracking-wider text-muted-foreground hover:text-foreground"
-        >
-          Limpar filtros de preço e impressão
-        </button>
+          </div>
+          {filtersDirty ? (
+            <button
+              type="button"
+              onClick={clearSecondaryFilters}
+              className="min-h-10 text-xs font-black uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              Limpar filtros de preço e impressão
+            </button>
+          ) : null}
+        </div>
       ) : null}
     </div>
   );

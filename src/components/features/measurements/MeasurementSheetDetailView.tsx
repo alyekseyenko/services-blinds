@@ -1,21 +1,21 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { ChevronDown, Download, FileText, Loader2 } from "lucide-react";
 import type { MeasurementSheet } from "@/lib/schemas/measurementSheet";
 import { useToast } from "@/components/ui/ToastContext";
 import { toUserMessage } from "@/lib/userMessages";
 import { Panel } from "@/components/ui/Panel";
 import { adminFullBleedShell } from "@/lib/admin/fullBleedShell";
-import { formatMeasurementVersionStamp } from "@/lib/measurements/versionStamp";
-import { sheetHeaderDisplay } from "@/lib/measurements/sheetCrmHeader";
 import { updateMeasurementSheetPricesAction } from "@/actions/measurements-actions";
 import { AdminMeasurementRevision } from "@/components/features/measurements/AdminMeasurementRevision";
-import { MeasurementSheetClientContact } from "@/components/features/measurements/MeasurementSheetClientContact";
 import { MeasurementSheetPriceBar } from "@/components/features/measurements/MeasurementSheetPriceBar";
 import { MeasurementSheetGroupPanels } from "@/components/features/measurements/MeasurementSheetGroupPanels";
-import { MeasurementSheetPrintMark } from "@/components/features/measurements/MeasurementSheetPrintMark";
 import { useMeasurementSheetPriceDirtyGuard } from "@/hooks/useMeasurementSheetPriceDirtyGuard";
+import {
+  MeasurementSheetToolbar,
+  type MeasurementExportKind,
+} from "@/components/features/measurements/MeasurementSheetToolbar";
+import { MeasurementSheetSummaryPanel } from "@/components/features/measurements/MeasurementSheetSummaryPanel";
 
 type Props = {
   sheet: MeasurementSheet;
@@ -23,21 +23,16 @@ type Props = {
   exportOpportunityId: string;
   versionOptions?: Array<{ sheetId: string; version: number; label: string }>;
   onSelectVersion?: (version: number) => void;
-  /** Operador admin/member/ceo — edita preços na ficha. */
   canEditPrices?: boolean;
   onPricesSaved?: () => void;
   onPriceDirtyChange?: (dirty: boolean) => void;
-  /** Quando true, o padding exterior fica a cargo da página (scroll no main). */
   embedded?: boolean;
-  /** Telemóvel: linhas em cartões, sem Excel/PDF nem coluna de preço. */
   phoneLayout?: boolean;
 };
 
-type ExportKind = "xlsx" | "pdf" | "pdf-portrait";
-
 async function downloadExport(
   opportunityId: string,
-  format: ExportKind,
+  format: MeasurementExportKind,
   version?: number | null
 ) {
   const layout = format === "pdf-portrait" ? "portrait" : "landscape";
@@ -79,9 +74,8 @@ export default function MeasurementSheetDetailView({
   phoneLayout = false,
 }: Props) {
   const toast = useToast();
-  const [headerOpen, setHeaderOpen] = useState(true);
   const [openGroups, setOpenGroups] = useState<Record<number, boolean>>({});
-  const [exporting, setExporting] = useState<ExportKind | null>(null);
+  const [exporting, setExporting] = useState<MeasurementExportKind | null>(null);
   const [priceDrafts, setPriceDrafts] = useState<Record<string, string>>({});
   const [savingPrices, setSavingPrices] = useState(false);
   const [editingMeasurements, setEditingMeasurements] = useState(false);
@@ -118,7 +112,6 @@ export default function MeasurementSheetDetailView({
     );
     if (groupIndex >= 0) {
       setOpenGroups((prev) => ({ ...prev, [groupIndex]: true }));
-      setHeaderOpen(false);
       requestAnimationFrame(() => {
         const el = document.getElementById(`measurement-line-${highlightLineId}`);
         el?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -172,7 +165,7 @@ export default function MeasurementSheetDetailView({
   }, [canEditPrices, sheet.sheetId, priceDrafts, toast, onPricesSaved]);
 
   const handleExport = useCallback(
-    async (format: ExportKind) => {
+    async (format: MeasurementExportKind) => {
       if (!(await confirmDiscard())) return;
       setExporting(format);
       try {
@@ -208,6 +201,11 @@ export default function MeasurementSheetDetailView({
   }, [confirmDiscard]);
 
   const showPriceBar = canEditPrices && !phoneLayout && !editingMeasurements;
+  const showAdminToolbar = !phoneLayout && !editingMeasurements;
+  const versionSelectOptions = versionOptions?.map((opt) => ({
+    version: opt.version,
+    label: opt.label,
+  }));
 
   return (
     <div
@@ -215,98 +213,25 @@ export default function MeasurementSheetDetailView({
         embedded ? "flex flex-col gap-5" : adminFullBleedShell.content
       } ${priceDirty && showPriceBar ? "pb-28" : ""}`}
     >
-      <Panel className="overflow-hidden p-0">
-        <button
-          type="button"
-          className="flex w-full min-h-12 items-center justify-between gap-3 px-4 py-3 text-left"
-          onClick={() => setHeaderOpen((v) => !v)}
-          aria-expanded={headerOpen}
-        >
-          <span className="text-sm font-black text-foreground">Resumo da ficha</span>
-          <ChevronDown
-            className={`h-5 w-5 shrink-0 transition-transform ${headerOpen ? "rotate-180" : ""}`}
-            aria-hidden
-          />
-        </button>
-        {headerOpen ? (
-          <div className="grid grid-cols-1 gap-4 border-t border-border px-4 py-4 lg:grid-cols-2 lg:items-start">
-            <div className="min-w-0 lg:order-1">
-              <h3 className="mb-3 text-xs font-black uppercase tracking-wider text-muted-foreground">
-                Serviço e ficha
-              </h3>
-              <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <dt className="ds-kicker">N.º serviço</dt>
-                  <dd className="ds-num text-sm font-bold">{sheetHeaderDisplay(sheet.serviceNumber)}</dd>
-                </div>
-                <div>
-                  <dt className="ds-kicker">NSI</dt>
-                  <dd className="ds-num text-sm font-bold">{sheetHeaderDisplay(sheet.nsi)}</dd>
-                </div>
-                {sheet.serviceLabel ? (
-                  <div>
-                    <dt className="ds-kicker">Serviço</dt>
-                    <dd className="text-sm font-bold">{sheet.serviceLabel}</dd>
-                  </div>
-                ) : null}
-                {sheet.technicianName ? (
-                  <div>
-                    <dt className="ds-kicker">Técnico</dt>
-                    <dd className="text-sm font-bold">{sheet.technicianName}</dd>
-                  </div>
-                ) : null}
-                {sheet.recordedAtIso ? (
-                  <div>
-                    <dt className="ds-kicker">Nesta versão</dt>
-                    <dd className="text-sm font-bold">
-                      {formatMeasurementVersionStamp(sheet.recordedAtIso)}
-                    </dd>
-                  </div>
-                ) : null}
-                {sheet.visitDateIso ? (
-                  <div>
-                    <dt className="ds-kicker">Visita marcada</dt>
-                    <dd className="text-sm font-bold">
-                      {formatMeasurementVersionStamp(sheet.visitDateIso)}
-                    </dd>
-                  </div>
-                ) : null}
-                {sheet.remeasureLabel?.trim() ? (
-                  <div className="sm:col-span-2">
-                    <dt className="ds-kicker">Medidas Retificadas</dt>
-                    <dd className="text-sm font-bold">{sheet.remeasureLabel}</dd>
-                  </div>
-                ) : null}
-                {sheet.generalNotes?.trim() ? (
-                  <div className="sm:col-span-2">
-                    <dt className="ds-kicker">Notas gerais da obra</dt>
-                    <dd className="whitespace-pre-wrap text-sm font-bold">{sheet.generalNotes}</dd>
-                  </div>
-                ) : null}
-                {sheet.version ? (
-                  <div>
-                    <dt className="ds-kicker">Versão</dt>
-                    <dd className="text-sm font-bold">
-                      v{sheet.version}
-                      {sheet.editedByName?.trim() ? ` · Editado por ${sheet.editedByName.trim()}` : ""}
-                    </dd>
-                  </div>
-                ) : null}
-                <div>
-                  <dt className="ds-kicker">Produtos / unidades</dt>
-                  <dd className="text-sm font-bold">
-                    {sheet.groups.length} · {totalUnits}
-                  </dd>
-                </div>
-              </dl>
-            </div>
-            <MeasurementSheetClientContact sheet={sheet} />
-          </div>
-        ) : null}
-      </Panel>
+      {showAdminToolbar && sheet.sheetId ? (
+        <MeasurementSheetToolbar
+          sheetId={sheet.sheetId}
+          printedAtIso={sheet.printedAtIso}
+          printedByName={sheet.printedByName}
+          canMarkPrint={canEditPrices}
+          onPrintUpdated={() => onPricesSaved?.()}
+          versionOptions={versionSelectOptions}
+          currentVersion={sheet.version}
+          onSelectVersion={(v) => void handleSelectVersionGuarded(v)}
+          canEditMeasurements={canEditPrices && isLatestVersion}
+          onEditMeasurements={() => void startEditMeasurements()}
+          exporting={exporting}
+          onExport={(kind) => void handleExport(kind)}
+        />
+      ) : null}
 
-      {versionOptions && versionOptions.length > 1 && onSelectVersion ? (
-        <div className={phoneLayout ? "flex gap-2 overflow-x-auto pb-1" : "flex flex-wrap gap-2"}>
+      {phoneLayout && versionOptions && versionOptions.length > 1 && onSelectVersion ? (
+        <div className="flex gap-2 overflow-x-auto pb-1">
           {versionOptions.map((opt) => (
             <button
               key={opt.version}
@@ -324,89 +249,26 @@ export default function MeasurementSheetDetailView({
         </div>
       ) : null}
 
-      {canEditPrices && sheet.sheetId && !phoneLayout ? (
-        <p className="text-xs font-bold text-muted-foreground">
-          Preços (€) — só operadores com acesso ao painel. O técnico não vê nem altera estes valores no
-          telemóvel.
-        </p>
-      ) : null}
-
-      {canEditPrices && isLatestVersion && !phoneLayout ? (
-        editingMeasurements ? (
-          <AdminMeasurementRevision
-            opportunityId={exportOpportunityId}
-            clientName={sheet.clientName}
-            onCancel={() => setEditingMeasurements(false)}
-            onSaved={() => {
-              setEditingMeasurements(false);
-              onPricesSaved?.();
-            }}
-          />
-        ) : (
-          <button
-            type="button"
-            onClick={() => void startEditMeasurements()}
-            className="flex min-h-12 w-full items-center justify-center rounded-xl border-2 border-border-strong bg-card px-4 text-sm font-black text-foreground"
-          >
-            Editar medições
-          </button>
-        )
-      ) : null}
-
-      {canEditPrices && sheet.sheetId && !phoneLayout && !editingMeasurements ? (
-        <MeasurementSheetPrintMark
-          sheetId={sheet.sheetId}
-          printedAtIso={sheet.printedAtIso}
-          printedByName={sheet.printedByName}
-          canMark
-          onUpdated={() => onPricesSaved?.()}
-        />
-      ) : null}
-
-      {phoneLayout || editingMeasurements ? null : (
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-          <button
-            type="button"
-            onClick={() => void handleExport("xlsx")}
-            disabled={exporting !== null}
-            className="flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-success-border bg-success-surface px-4 py-3 text-xs font-black uppercase tracking-wider text-success-fg disabled:opacity-50"
-          >
-            {exporting === "xlsx" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-            Excel
-          </button>
-          <button
-            type="button"
-            onClick={() => void handleExport("pdf")}
-            disabled={exporting !== null}
-            className="flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-border bg-muted px-4 py-3 text-xs font-black uppercase tracking-wider disabled:opacity-50"
-          >
-            {exporting === "pdf" ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}
-            PDF horizontal
-          </button>
-          <button
-            type="button"
-            onClick={() => void handleExport("pdf-portrait")}
-            disabled={exporting !== null}
-            className="flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-border bg-card px-4 py-3 text-xs font-black uppercase tracking-wider disabled:opacity-50"
-          >
-            {exporting === "pdf-portrait" ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <FileText className="h-4 w-4" />
-            )}
-            PDF vertical
-          </button>
-        </div>
-      )}
-
-      {editingMeasurements || !sheet.generalNotes?.trim() ? null : (
-        <Panel className="p-4">
-          <p className="mb-2 text-xs font-black uppercase tracking-wider text-muted-foreground">
+      {!editingMeasurements && sheet.generalNotes?.trim() ? (
+        <Panel className="border-l-4 border-l-primary-ink p-4">
+          <p className="mb-1 text-xs font-black uppercase tracking-wider text-muted-foreground">
             Notas gerais da obra
           </p>
           <p className="whitespace-pre-wrap text-sm font-bold text-foreground">{sheet.generalNotes}</p>
         </Panel>
-      )}
+      ) : null}
+
+      {canEditPrices && isLatestVersion && !phoneLayout && editingMeasurements ? (
+        <AdminMeasurementRevision
+          opportunityId={exportOpportunityId}
+          clientName={sheet.clientName}
+          onCancel={() => setEditingMeasurements(false)}
+          onSaved={() => {
+            setEditingMeasurements(false);
+            onPricesSaved?.();
+          }}
+        />
+      ) : null}
 
       {editingMeasurements ? null : (
         <MeasurementSheetGroupPanels
@@ -423,6 +285,10 @@ export default function MeasurementSheetDetailView({
         />
       )}
 
+      {!editingMeasurements ? (
+        <MeasurementSheetSummaryPanel sheet={sheet} phoneLayout={phoneLayout} totalUnits={totalUnits} />
+      ) : null}
+
       <MeasurementSheetPriceBar
         sheet={sheet}
         priceDrafts={priceDrafts}
@@ -430,6 +296,7 @@ export default function MeasurementSheetDetailView({
         savingPrices={savingPrices}
         onSave={() => void handleSavePrices()}
         visible={showPriceBar}
+        compact={!priceDirty}
       />
     </div>
   );

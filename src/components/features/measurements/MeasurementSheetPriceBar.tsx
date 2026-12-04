@@ -15,6 +15,7 @@ type Props = {
   savingPrices: boolean;
   onSave: () => void;
   visible?: boolean;
+  compact?: boolean;
 };
 
 function linePricesForGroup(
@@ -36,6 +37,7 @@ export function MeasurementSheetPriceBar({
   savingPrices,
   onSave,
   visible = true,
+  compact = false,
 }: Props) {
   const groupTotals = useMemo(
     () =>
@@ -59,6 +61,31 @@ export function MeasurementSheetPriceBar({
 
   const sticky = priceDirty;
 
+  if (compact && !priceDirty) {
+    const parts = groupTotals
+      .filter((e) => e.total != null)
+      .map((e) => `${e.label}: ${formatMeasurementTotalPriceEur(e.total!)}`);
+    return (
+      <div
+        className="rounded-xl border border-border bg-muted/40 px-4 py-3"
+        role="region"
+        aria-label="Totais de orçamentação"
+      >
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <p className="line-clamp-2 text-xs font-bold text-muted-foreground">
+            {parts.length > 0 ? parts.join(" · ") : "Sem preços por linha"}
+          </p>
+          <p className="shrink-0 text-xs font-black uppercase tracking-wider text-muted-foreground">
+            Total obra{" "}
+            <span className="ds-num text-base text-primary-ink">
+              {grandTotal != null ? formatMeasurementTotalPriceEur(grandTotal) : "—"}
+            </span>
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       className={
@@ -75,18 +102,24 @@ export function MeasurementSheetPriceBar({
         </p>
       ) : null}
 
-      <div className="space-y-2">
-        {groupTotals.map((entry) => (
-          <div key={entry.label} className="flex items-baseline justify-between gap-3 text-xs">
-            <span className="min-w-0 truncate font-bold text-muted-foreground">{entry.label}</span>
-            <span className="ds-num shrink-0 font-black text-foreground">
-              {entry.total != null ? formatMeasurementTotalPriceEur(entry.total) : "—"}
-            </span>
-          </div>
-        ))}
-      </div>
+      {!compact ? (
+        <div className="space-y-2">
+          {groupTotals.map((entry) => (
+            <div key={entry.label} className="flex items-baseline justify-between gap-3 text-xs">
+              <span className="min-w-0 truncate font-bold text-muted-foreground">{entry.label}</span>
+              <span className="ds-num shrink-0 font-black text-foreground">
+                {entry.total != null ? formatMeasurementTotalPriceEur(entry.total) : "—"}
+              </span>
+            </div>
+          ))}
+        </div>
+      ) : null}
 
-      <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-3">
+      <div
+        className={
+          compact ? "flex items-center justify-between gap-3" : "mt-3 flex items-center justify-between gap-3 border-t border-border pt-3"
+        }
+      >
         <span className="text-xs font-black uppercase tracking-wider text-muted-foreground">
           Total obra
         </span>

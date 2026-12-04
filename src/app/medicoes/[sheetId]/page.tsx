@@ -146,6 +146,19 @@ export default function MedicoesSheetPage() {
     router.replace(`/medicoes/${nextId}${qs ? `?${qs}` : ""}`);
   };
 
+  const sheetSubtitle = useMemo(() => {
+    if (!sheet) return "Detalhe da medição";
+    const units = sheet.groups.reduce((acc, g) => acc + g.rows.reduce((s, r) => s + r.qty, 0), 0);
+    return [
+      sheet.serviceNumber ? `N.º ${sheet.serviceNumber}` : null,
+      sheet.nsi ? `NSI ${sheet.nsi}` : null,
+      sheet.version != null ? `v${sheet.version}` : null,
+      `${sheet.groups.length} prod. / ${units} un.`,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  }, [sheet]);
+
   const pageHeader = (
     <header className={adminFullBleedShell.header}>
       <div className={adminFullBleedShell.headerInner}>
@@ -155,18 +168,10 @@ export default function MedicoesSheetPage() {
             <Ruler className="h-6 w-6 text-primary-ink" aria-hidden />
           </span>
           <div className="min-w-0">
-            <h1 className="text-xl font-black text-foreground">Ficha de medições</h1>
-            <p className="text-sm font-medium text-muted-foreground">
-              {sheet
-                ? [
-                    sheet.serviceNumber ? `N.º ${sheet.serviceNumber}` : null,
-                    sheet.nsi ? `NSI ${sheet.nsi}` : null,
-                    sheet.clientName,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")
-                : "Detalhe da medição"}
-            </p>
+            <h1 className="truncate text-xl font-black text-foreground">
+              {sheet?.clientName ?? "Ficha de medições"}
+            </h1>
+            <p className="text-sm font-medium text-muted-foreground">{sheetSubtitle}</p>
           </div>
         </div>
       </div>

@@ -5,6 +5,20 @@ import { CHANGELOG_ENTRIES_ARCHIVE } from "./entriesArchive";
 /** Mais recente primeiro. Validado em `changelog.test.ts`. */
 const CHANGELOG_ENTRIES_RECENT: ChangelogEntry[] = [
   {
+    id: "2026-12-04-medicoes-lista-ficha-ui",
+    date: "2026-12-04",
+    system: "app",
+    category: "melhoria",
+    audience: ["admin", "ceo"],
+    title: "Medições: lista e ficha mais organizadas",
+    summary:
+      "A lista de medições no admin passa a linhas compactas com filtros recolhíveis; ao abrir a ficha, as tabelas de medidas ficam em destaque com barra única de ações.",
+    highlights: [
+      "Menos duplicação (impressão, notas e exportações agrupadas).",
+      "Dados do cliente e da obra num resumo recolhível — medições importadas dos técnicos inalteradas.",
+    ],
+  },
+  {
     id: "2026-12-04-ceo-metricas-armazem",
     date: "2026-12-04",
     system: "app",
@@ -557,23 +571,6 @@ const CHANGELOG_ENTRIES_RECENT: ChangelogEntry[] = [
       "Dados do cliente (nome, morada, telefone) incluídos na ficha de medições, PDF e Excel.",
       "Nova exportação em PDF Vertical além do PDF Horizontal e Excel.",
       "Estrelas e comentário do cliente visíveis no histórico e nos detalhes do serviço (CRM só leitura fora de Admin).",
-    ],
-  },
-  {
-    id: "2026-11-20-updates-v3-horarios-tempo-medio-sos",
-    date: "2026-11-20",
-    system: "both",
-    category: "novidade",
-    audience: ["todos", "tecnicos", "admin"],
-    title: "V3: Hora de início/fim, tempo médio, som e medidas SOS",
-    summary:
-      "Agendamentos com hora de fim opcional e aviso de sobreposição, tempo médio realista por tipo de serviço, alertas com som/vibração e inserção manual de medidas pelo admin.",
-    highlights: [
-      "Primeiro feedback real de clientes via e-mail de avaliação após conclusão do serviço.",
-      "Tempo médio por tipo de serviço visível no agendamento e em visitas concluídas.",
-      "Hora de início e fim opcional (também no agendamento de rotas em massa) com aviso de conflitos.",
-      "Preferências de Som e Vibração para notificações na app.",
-      "Admin pode inserir medidas manualmente (modo SOS) e trocar o tipo de serviço já agendado em tempo real.",
     ],
   },
 ];

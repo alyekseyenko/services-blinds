@@ -5,6 +5,7 @@ import {
   markOutboxFailed,
   markOutboxProcessed,
 } from "./repo";
+import { publishMeasurementSheetToQuoting } from "@/lib/integrations/quoting/publishIngest";
 import { projectTwentyProdutosForSheet } from "./projectTwenty";
 
 export async function processMeasurementsOutboxBatch(): Promise<void> {
@@ -13,6 +14,8 @@ export async function processMeasurementsOutboxBatch(): Promise<void> {
     try {
       if (event.event_type === "project_twenty_produtos") {
         await projectTwentyProdutosForSheet(event.sheet_id);
+      } else if (event.event_type === "quoting_sheet_ingest") {
+        await publishMeasurementSheetToQuoting(event.sheet_id);
       } else if (event.event_type === "n8n_measurements_report") {
         const payload = event.payload as {
           taskId?: string;

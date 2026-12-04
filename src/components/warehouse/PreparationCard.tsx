@@ -22,12 +22,24 @@ import { PreparationNotesSection } from "./preparation/PreparationNotesSection";
 
 export type { Measurement, Group, Service };
 
+export type WarehouseItemStatusPatch = {
+  groupId: string;
+  rowIndex: number;
+  estadoDoArmazem: string;
+  isPrepared: boolean;
+};
+
 export interface PreparationCardProps {
   service: Service;
   onComplete: (serviceId: string) => Promise<unknown> | void;
+  onItemStatusUpdated?: (serviceId: string, patch: WarehouseItemStatusPatch) => void;
 }
 
-export default function PreparationCard({ service, onComplete }: PreparationCardProps) {
+export default function PreparationCard({
+  service,
+  onComplete,
+  onItemStatusUpdated,
+}: PreparationCardProps) {
   const toast = useToast();
   const confirm = useConfirm();
   const [isExpanded, setIsExpanded] = useState(false);
@@ -113,6 +125,13 @@ export default function PreparationCard({ service, onComplete }: PreparationCard
         setItemStatuses((prev) => ({ ...prev, [key]: oldStatus }));
         setCompletedItems((prev) => ({ ...prev, [key]: oldCompleted }));
         toast.error("Erro ao sincronizar", result.error || "Não foi possível atualizar o estado no CRM.");
+      } else {
+        onItemStatusUpdated?.(service.id, {
+          groupId,
+          rowIndex,
+          estadoDoArmazem: newStatus,
+          isPrepared,
+        });
       }
     } catch {
       setItemStatuses((prev) => ({ ...prev, [key]: oldStatus }));
@@ -241,6 +260,22 @@ export default function PreparationCard({ service, onComplete }: PreparationCard
                           {group.details?.material || group.details?.model || "Modelo Base"}
                           {group.details?.ral ? ` • RAL ${group.details.ral}` : ""}
                         </p>
+                        {group.details?.fabric ||
+                        group.details?.reference ||
+                        group.details?.observations ? (
+                          <p className="mt-1 text-xs font-semibold text-muted-foreground normal-case tracking-normal">
+                            {group.details.fabric ? `Tecido: ${group.details.fabric}` : null}
+                            {group.details.fabric && group.details.reference ? " · " : null}
+                            {group.details.reference ? `Ref.: ${group.details.reference}` : null}
+                            {(group.details.fabric || group.details.reference) &&
+                            group.details.observations
+                              ? " · "
+                              : null}
+                            {group.details.observations
+                              ? `Obs.: ${group.details.observations}`
+                              : null}
+                          </p>
+                        ) : null}
                       </div>
                     </div>
 

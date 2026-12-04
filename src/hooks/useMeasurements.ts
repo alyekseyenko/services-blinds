@@ -40,6 +40,7 @@ export function useMeasurements(
   seedPayload?: MeasurementsPayload | null
 ) {
   const [productGroups, setProductGroups] = useState<ProductGroup[]>([DEFAULT_GROUP()]);
+  const [generalNotes, setGeneralNotesState] = useState("");
   const [lastLocalSave, setLastLocalSave] = useState<string | null>(null);
   const [isDirty, setIsDirty] = useState(false);
   const userEditedRef = useRef(false);
@@ -79,18 +80,24 @@ export function useMeasurements(
         isOpen: index === 0,
       }));
       setProductGroups(seeded.length ? seeded : [DEFAULT_GROUP()]);
+      setGeneralNotesState(seedPayload.generalNotes?.trim() ?? "");
       return;
     }
     userEditedRef.current = false;
     setIsDirty(false);
+    setGeneralNotesState("");
     let cancelled = false;
 
     const savedDraft = localStorage.getItem(DRAFT_KEY);
     if (savedDraft) {
       try {
-        const draftData = JSON.parse(savedDraft) as { groups?: ProductGroup[] };
+        const draftData = JSON.parse(savedDraft) as {
+          groups?: ProductGroup[];
+          generalNotes?: string;
+        };
         if (draftData.groups?.length) {
           setProductGroups(draftData.groups);
+          setGeneralNotesState(draftData.generalNotes?.trim() ?? "");
           return () => {
             cancelled = true;
           };
@@ -114,6 +121,7 @@ export function useMeasurements(
             const mappedGroups = measurementsPayloadToProductGroups(res.data);
             if (mappedGroups.length > 0) {
               setProductGroups(mappedGroups);
+              setGeneralNotesState(res.data.generalNotes?.trim() ?? "");
               return;
             }
           }
@@ -158,12 +166,14 @@ export function useMeasurements(
   }, [taskId, oppKey, opportunityId, DRAFT_KEY, seedPayload]);
 
   const persistDraftNow = useCallback(() => {
-    if (!userEditedRef.current || productGroups.length === 0) return;
+    if (!userEditedRef.current) return;
+    if (productGroups.length === 0 && !generalNotes.trim()) return;
     try {
       localStorage.setItem(
         DRAFT_KEY,
         JSON.stringify({
           groups: productGroups,
+          generalNotes,
           updatedAt: new Date().toISOString(),
         })
       );
@@ -173,13 +183,14 @@ export function useMeasurements(
     } catch {
       /* quota / private mode */
     }
-  }, [DRAFT_KEY, productGroups]);
+  }, [DRAFT_KEY, productGroups, generalNotes]);
 
   useEffect(() => {
-    if (!userEditedRef.current || productGroups.length === 0) return;
+    if (!userEditedRef.current) return;
+    if (productGroups.length === 0 && !generalNotes.trim()) return;
     const timeout = setTimeout(persistDraftNow, 2000);
     return () => clearTimeout(timeout);
-  }, [productGroups, persistDraftNow]);
+  }, [productGroups, generalNotes, persistDraftNow]);
 
   useEffect(() => {
     const onHide = () => {
@@ -214,6 +225,11 @@ export function useMeasurements(
       }
       return [...prev.map((g) => ({ ...g, isOpen: false })), next];
     });
+  };
+
+  const setGeneralNotes = (value: string) => {
+    markAsDirty();
+    setGeneralNotesState(value.slice(0, 4000));
   };
 
   const setRemeasure = (needed: string, note?: string) => {
@@ -429,6 +445,8 @@ export function useMeasurements(
 
   return {
     productGroups,
+    generalNotes,
+    setGeneralNotes,
     lastLocalSave,
     isDirty,
     DRAFT_KEY,

@@ -216,6 +216,7 @@ export async function fetchAdminHistoryPage(
   let onSiteDurationTotalMs = 0;
   let onSiteDurationSampleCount = 0;
   for (const opp of dateFiltered) {
+    if (opp.visitClosedLateFromPreviousDay) continue;
     const ms = opp.visitOnSiteDurationMs;
     if (ms != null && ms > 0) {
       onSiteDurationTotalMs += ms;

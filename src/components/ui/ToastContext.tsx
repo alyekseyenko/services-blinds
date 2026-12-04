@@ -95,9 +95,11 @@ function ToastBodyIcon({ type }: { type: ToastType }) {
 function ToastBodyText({
   toast: t,
   onAction,
+  showAction = true,
 }: {
   toast: ToastMessage;
   onAction?: () => void;
+  showAction?: boolean;
 }) {
   return (
     <div className="min-w-0 flex-1 pr-1">
@@ -112,7 +114,7 @@ function ToastBodyText({
           {t.description}
         </p>
       )}
-      {t.action && (
+      {t.action && showAction && (
         <button
           type="button"
           onClick={(e) => {
@@ -120,7 +122,7 @@ function ToastBodyText({
             t.action?.onClick();
             onAction?.();
           }}
-          className="mt-2 text-xs font-black uppercase tracking-wider text-neon hover:underline"
+          className="mt-2 min-h-12 text-xs font-black uppercase tracking-wider text-neon hover:underline md:min-h-10"
         >
           {t.action.label}
         </button>
@@ -259,32 +261,45 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               DS_TOAST_CLASS[toastTypeToTone(t.type)]
             )}
           >
-            {t.onClick ? (
-              <button
-                type="button"
-                className="flex min-w-0 flex-1 items-start gap-3 text-left"
-                aria-label="Abrir aviso"
-                onClick={() => {
-                  hapticTap(10);
-                  t.onClick?.();
-                  removeToast(t.id);
-                }}
-              >
-                <ToastBodyIcon type={t.type} />
-                <ToastBodyText toast={t} />
-              </button>
-            ) : (
-              <>
-                <ToastBodyIcon type={t.type} />
-                <ToastBodyText toast={t} onAction={() => removeToast(t.id)} />
-              </>
-            )}
+            <div
+              role={t.onClick ? "button" : undefined}
+              tabIndex={t.onClick ? 0 : undefined}
+              className={cn(
+                "flex min-w-0 flex-1 items-start gap-3",
+                t.onClick && "cursor-pointer text-left"
+              )}
+              aria-label={t.onClick ? "Abrir aviso" : undefined}
+              onClick={
+                t.onClick
+                  ? () => {
+                      hapticTap(10);
+                      t.onClick?.();
+                      removeToast(t.id);
+                    }
+                  : undefined
+              }
+              onKeyDown={
+                t.onClick
+                  ? (e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        hapticTap(10);
+                        t.onClick?.();
+                        removeToast(t.id);
+                      }
+                    }
+                  : undefined
+              }
+            >
+              <ToastBodyIcon type={t.type} />
+              <ToastBodyText toast={t} onAction={() => removeToast(t.id)} showAction={!t.onClick} />
+            </div>
 
             <button
               type="button"
               onClick={() => removeToast(t.id)}
               aria-label="Fechar notificação"
-              className="shrink-0 rounded-lg p-1 opacity-70 transition-colors hover:bg-ink-foreground/10 hover:opacity-100"
+              className="min-h-12 min-w-12 shrink-0 rounded-lg p-1 opacity-70 transition-colors hover:bg-ink-foreground/10 hover:opacity-100 md:min-h-10 md:min-w-10"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>

@@ -28,9 +28,9 @@ function BottomNav({
       aria-label="Navegação Principal"
       data-tour="tech-bottom-nav"
       data-tech-bottom-nav
-      className="fixed bottom-0 left-0 z-40 w-full shrink-0 select-none border-t-2 border-border-strong bg-ink px-3 py-2 text-ink-foreground safe-bottom touch-manipulation max-md:landscape:py-1 md:px-6"
+      className="fixed bottom-0 left-0 z-40 flex min-h-[var(--tech-bottom-nav-h)] w-full shrink-0 select-none items-center border-t-2 border-border-strong bg-ink px-3 py-2 text-ink-foreground safe-bottom touch-manipulation max-md:landscape:py-1 md:px-6"
     >
-      <div className="mx-auto flex w-full max-w-3xl items-center justify-around md:max-w-2xl lg:max-w-3xl">
+      <div className="mx-auto flex w-full max-w-3xl items-center justify-around max-md:landscape:grid max-md:landscape:max-w-none max-md:landscape:grid-cols-4 max-md:landscape:gap-1.5 max-md:landscape:[&_button]:min-h-10 md:max-w-2xl lg:max-w-3xl">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = view === item.id;

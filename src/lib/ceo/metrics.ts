@@ -7,7 +7,6 @@ import {
   ceoMetricsYearCacheKey,
 } from "@/lib/crmCache";
 import { CeoMetrics, CeoMetricsSchema } from "@/lib/schemas/ceoMetrics";
-import { createEmptyCeoMetricsFallback } from "@/lib/ceo/constants";
 import {
   computeCeoFinancialMetrics,
   computeCeoMonthlyEvolution,
@@ -38,6 +37,13 @@ export async function fetchCeoMetricsFromCRM(
   options?: { fresh?: boolean }
 ): Promise<CeoMetrics> {
   const fresh = options?.fresh === true;
+
+  if (!fresh && selectedYear !== undefined) {
+    const earlyCacheKey = ceoMetricsYearCacheKey(selectedYear ?? "all");
+    const earlyCached = await cacheGet<CeoMetrics>(earlyCacheKey);
+    if (earlyCached) return earlyCached;
+  }
+
   const availableYears = await fetchCeoYearSample();
   const activeYear = selectedYear === undefined ? availableYears[0] : selectedYear;
   const cacheKey = ceoMetricsYearCacheKey(activeYear ?? "all");
@@ -49,11 +55,20 @@ export async function fetchCeoMetricsFromCRM(
   }
 
   try {
-    const [oppsRes, tasksRes, warehouseRes] = await Promise.allSettled([
-      fetchCeoOpportunityNodes(activeYear),
+    const oppsPromise = fetchCeoOpportunityNodes(activeYear);
+    const [oppsRes, tasksRes] = await Promise.allSettled([
+      oppsPromise,
       fetchCeoTaskNodes(activeYear),
-      fetchCeoWarehouseItemsFromCrm(),
     ]);
+
+    const opportunityIds =
+      oppsRes.status === "fulfilled"
+        ? oppsRes.value.map((node) => String((node as { id?: string }).id ?? "")).filter(Boolean)
+        : [];
+
+    const warehouseRes = await Promise.allSettled([
+      fetchCeoWarehouseItemsFromCrm(opportunityIds.length > 0 ? opportunityIds : undefined),
+    ]).then((results) => results[0]);
 
     if (oppsRes.status === "rejected") {
       throw new Error(
@@ -132,11 +147,12 @@ export async function fetchCeoMetricsFromCRM(
     return parsed;
   } catch (error) {
     console.error("❌ Erro ao compilar métricas do CEO no Twenty CRM:", error);
-    if (fresh) {
-      throw error instanceof Error
-        ? error
-        : new Error("Não foi possível atualizar as métricas do CRM.");
+    if (!fresh) {
+      const cached = await cacheGet<CeoMetrics>(cacheKey);
+      if (cached) return cached;
     }
-    return createEmptyCeoMetricsFallback(selectedYear ?? undefined);
+    throw error instanceof Error
+      ? error
+      : new Error("Não foi possível atualizar as métricas do CRM.");
   }
 }

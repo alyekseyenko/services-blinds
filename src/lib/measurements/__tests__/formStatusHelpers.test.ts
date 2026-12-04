@@ -3,6 +3,7 @@ import type { ProductGroup } from "@/types";
 import {
   buildMeasurementsFocusedStatus,
   formatMeasurementsProgressSummary,
+  formatNotesLocalDraftHint,
   getFormRemeasureState,
 } from "@/lib/measurements/formStatusHelpers";
 
@@ -33,7 +34,7 @@ describe("formStatusHelpers", () => {
       })
     ).toEqual({
       progressSummary: "1 produto",
-      draftLabel: "Rascunho · 14:30",
+      draftLabel: "No telemóvel · 14:30",
       draftTone: "success",
     });
     expect(
@@ -42,7 +43,21 @@ describe("formStatusHelpers", () => {
         lastLocalSave: null,
         hasDraft: true,
       }).draftLabel
-    ).toBe("Rascunho ativo");
+    ).toBe("Rascunho no telemóvel");
+  });
+
+  it("formatNotesLocalDraftHint distingue telemóvel e escritório", () => {
+    expect(
+      formatNotesLocalDraftHint({ locked: true, lastLocalSave: "14:30", isDirty: true })
+    ).toBeNull();
+    expect(
+      formatNotesLocalDraftHint({ locked: false, lastLocalSave: "14:30:01", isDirty: true })
+    ).toBe(
+      "Guardado neste telemóvel às 14:30:01. O escritório só vê depois de Guardar medições."
+    );
+    expect(
+      formatNotesLocalDraftHint({ locked: false, lastLocalSave: null, isDirty: true })
+    ).toBe("A guardar neste telemóvel…");
   });
 
   it("getFormRemeasureState lê o primeiro grupo com resposta", () => {

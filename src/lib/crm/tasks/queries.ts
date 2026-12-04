@@ -11,6 +11,8 @@ import { buildVisitServicesFromTaskNode, resolvePrimaryOpportunityId } from "../
 import { resolveCalendarEventEnd } from "@/lib/visits/calendarVisitSpan";
 import { canonicalTechnicianName } from "@/lib/technicianIdentity";
 import { resolveAppTeamFields } from "@/lib/visits/team";
+import { isVisitClosedLateFromPreviousDay } from "@/lib/visits/pendingClosure";
+import { parseVisitSiteTimes } from "@/lib/visits/siteTimes";
 
 export const PHONES_FIELDS = `
   primaryPhoneNumber
@@ -106,6 +108,7 @@ export function mapTaskNode(node: any): AppTask {
       ? personPhones
       : extractPhonesFromTwenty(oppTarget?.pointOfContact?.phones);
   const clientPhone = getPrimaryPhone(clientPhones);
+  const visitSiteTimes = parseVisitSiteTimes(node.bodyV2?.markdown);
 
   return {
     id: node.id,
@@ -198,6 +201,10 @@ export function mapTaskNode(node: any): AppTask {
       const parsed = new Date(node.updatedAt);
       return Number.isNaN(parsed.getTime()) ? undefined : parsed;
     })(),
+    visitClosedLateFromPreviousDay: isVisitClosedLateFromPreviousDay({
+      dueAt: node.dueAt,
+      siteTimes: visitSiteTimes,
+    }),
   };
 }
 export type OpportunityPipelineContext = {

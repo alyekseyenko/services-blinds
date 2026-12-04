@@ -23,7 +23,7 @@ function SegmentButton({
       type="button"
       onClick={onClick}
       className={cn(
-        "min-h-11 flex-1 rounded-lg px-3 text-xs font-black uppercase tracking-wide",
+        "min-h-10 shrink-0 rounded-md px-2.5 text-xs font-black uppercase tracking-wide",
         selected ? "bg-ink text-ink-foreground" : "text-muted-foreground hover:bg-card hover:text-foreground"
       )}
     >
@@ -40,9 +40,15 @@ function FilterGroup({
   children: ReactNode;
 }) {
   return (
-    <div className="min-w-0">
-      <p className="mb-1.5 text-xs font-black uppercase tracking-wider text-muted-foreground">{label}</p>
-      <div className="flex flex-wrap gap-1 rounded-xl border-2 border-border bg-muted/60 p-1">{children}</div>
+    <div
+      className="flex min-w-0 items-center gap-1 rounded-lg border border-border bg-muted/60 p-0.5"
+      role="group"
+      aria-label={label}
+    >
+      <span className="hidden shrink-0 px-2 text-xs font-black uppercase tracking-wider text-muted-foreground sm:inline">
+        {label}
+      </span>
+      {children}
     </div>
   );
 }
@@ -62,7 +68,7 @@ export function AdminMeasurementsListFilters(props: {
   const filtersDirty = props.priceFilter !== "todas" || props.printFilter !== "todas";
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <label className="relative block min-w-0 flex-1">
           <span className="sr-only">Pesquisar medições</span>
@@ -75,7 +81,7 @@ export function AdminMeasurementsListFilters(props: {
             value={props.search}
             onChange={(e) => props.onSearchChange(e.target.value)}
             placeholder="Pesquisar por cliente, NSI, morada ou técnico…"
-            className="min-h-12 w-full rounded-xl border-2 border-border bg-card pl-10 pr-3 text-sm font-medium"
+            className="min-h-11 w-full rounded-lg border border-border bg-card pl-10 pr-3 text-sm font-medium"
             data-tour="admin-medicoes-search"
           />
         </label>
@@ -84,13 +90,7 @@ export function AdminMeasurementsListFilters(props: {
         ) : null}
       </div>
 
-      <div
-        className={
-          props.mode === "ativas"
-            ? "grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
-            : "grid gap-3 sm:grid-cols-2"
-        }
-      >
+      <div className="flex flex-wrap gap-1.5">
         <FilterGroup label="Lista">
           <SegmentButton selected={props.mode === "ativas"} onClick={() => props.onModeChange("ativas")}>
             Ativas

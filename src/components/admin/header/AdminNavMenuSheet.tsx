@@ -13,6 +13,7 @@ import {
   UserPlus,
   type LucideIcon,
 } from "lucide-react";
+import { ChangelogMenuRow } from "@/components/changelog/ChangelogMenuRow";
 import type { Session } from "next-auth";
 import { signOutToAppLogin } from "@/lib/clientSignOut";
 import {
@@ -107,6 +108,8 @@ export function AdminNavMenuSheet(props: {
   onOpenCreateService?: () => void;
   openOverlayFromMenu: (action: () => void) => void;
   navigateFromAdminMenu: (path: string) => void;
+  onOpenChangelog?: () => void;
+  changelogUnreadCount?: number;
 }) {
   const {
     open,
@@ -128,6 +131,8 @@ export function AdminNavMenuSheet(props: {
     onOpenCreateService,
     openOverlayFromMenu,
     navigateFromAdminMenu,
+    onOpenChangelog,
+    changelogUnreadCount = 0,
   } = props;
 
   if (!open || !mounted) return null;
@@ -253,6 +258,17 @@ export function AdminNavMenuSheet(props: {
             )}
           </div>
         </section>
+
+        {onOpenChangelog ? (
+          <section className="space-y-2">
+            <p className="ds-kicker px-0.5">Informação</p>
+            <ChangelogMenuRow
+              variant="admin"
+              unreadCount={changelogUnreadCount}
+              onClick={() => openOverlayFromMenu(onOpenChangelog)}
+            />
+          </section>
+        ) : null}
 
         <section className="space-y-2">
           <p className="ds-kicker px-0.5">Preferências</p>

@@ -57,7 +57,7 @@ export async function getLatestMeasurementsPayload(
   if (!sheet) return null;
   const { groups, linesByGroup } = await loadGroupsAndLines(sheet.id);
   const { sheetRowsToMeasurementsPayload } = await import("../toPayload");
-  return sheetRowsToMeasurementsPayload(groups, linesByGroup);
+  return sheetRowsToMeasurementsPayload(groups, linesByGroup, sheet.general_notes);
 }
 
 export async function getLatestSheetMeta(opportunityId: string): Promise<{

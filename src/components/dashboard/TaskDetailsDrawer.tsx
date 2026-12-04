@@ -10,7 +10,7 @@ import { useSwipeToDismiss } from "@/hooks/useSwipeToDismiss";
 import { useBackToClose } from "@/hooks/useBackToClose";
 import type { MeasurementsFormHandle } from "@/components/features/measurements/MeasurementsForm";
 import type { MeasurementsFocusedStatus } from "@/components/features/measurements/MeasurementsFocusStatusBar";
-import AddVisitServiceSheet from "@/components/dashboard/AddVisitServiceSheet";
+import { TaskDrawerAddServiceOverlay } from "@/components/dashboard/drawer/TaskDrawerAddServiceOverlay";
 import { VisitPhotoTray } from "@/components/dashboard/VisitPhotoTray";
 import { VisitServiceFiles } from "@/components/dashboard/VisitServiceFiles";
 import type { VisitService } from "@/lib/schemas";
@@ -28,11 +28,8 @@ import { useTaskDrawerVisitActions } from "@/components/dashboard/drawer/useTask
 import { useRepairPaymentDrawerState } from "@/components/dashboard/drawer/useRepairPaymentDrawerState";
 import { useTaskDrawerVisitModel } from "@/components/dashboard/drawer/useTaskDrawerVisitModel";
 import { VisitTeamBanner } from "@/components/dashboard/drawer/VisitTeamBanner";
-import {
-  TaskDrawerMeasurementsTab,
-  TaskDrawerMeasurementsSaveBar,
-  TaskDrawerStatusSubmitBar,
-} from "@/components/dashboard/drawer/TaskDrawerMeasurementsTab";
+import { TaskDrawerMeasurementsTab, TaskDrawerMeasurementsSaveBar, TaskDrawerStatusSubmitBar } from "@/components/dashboard/drawer/TaskDrawerMeasurementsTab";
+import { TaskDrawerArrivalPrompt } from "@/components/dashboard/drawer/TaskDrawerArrivalPrompt";
 type QueueEnqueueResult = { success: boolean; queued: boolean; error?: string };
 
 interface TaskDetailsDrawerProps {
@@ -390,7 +387,7 @@ export default function TaskDetailsDrawer({
         data-tour="tech-drawer"
         className={
           mobileDrawerExpanded
-            ? "fixed inset-0 z-[60] flex min-h-0 max-h-[100dvh] w-full flex-col border-0 bg-background text-card-foreground shadow-none"
+            ? "safe-top fixed inset-0 z-[60] flex min-h-0 max-h-[100dvh] w-full flex-col border-0 bg-background text-card-foreground shadow-none"
             : "fixed inset-y-0 right-0 z-[60] flex h-[100dvh] w-full max-w-[min(100%,28rem)] min-h-0 flex-col border-l-2 border-border-strong bg-card text-card-foreground shadow-xl lg:max-w-[32rem]"
         }
         style={
@@ -444,16 +441,10 @@ export default function TaskDetailsDrawer({
               className={`animate-in fade-in duration-300 ${mobileDrawerExpanded ? "space-y-5" : "space-y-8"}`}
             >
               {needsArrivalCheckIn ? (
-                <div
-                  className="rounded-2xl border-2 border-warning-border bg-warning-surface px-4 py-3 text-sm font-semibold text-warning-fg dark:bg-ink/40"
-                  role="status"
-                >
-                  <p className="font-black uppercase tracking-wide text-xs">Passo obrigatório</p>
-                  <p className="mt-1 leading-snug">
-                    Toque em <span className="font-bold">«Cheguei ao local»</span> quando estiver na morada do
-                    cliente.
-                  </p>
-                </div>
+                <TaskDrawerArrivalPrompt
+                  onStartVisit={handleStartVisit}
+                  isStartingVisit={isStartingVisit}
+                />
               ) : null}
 
               {!isTaskActive(selectedTask.status) && showMeasurementsUi ? (
@@ -539,7 +530,7 @@ export default function TaskDetailsDrawer({
                 </div>
               ) : null}
 
-              {isTaskActive(selectedTask.status) ? (
+              {isTaskActive(selectedTask.status) && !isAssistantOnVisit ? (
                 <TaskDrawerFinalizeSection
                   finalizeSectionRef={finalizeSectionRef}
                   statusAction={statusAction}
@@ -594,22 +585,20 @@ export default function TaskDetailsDrawer({
           onSubmit={handleStatusUpdate}
         />
       </div>
-      {showAddService && !isAssistantOnVisit && (
-        <AddVisitServiceSheet
-          task={addServiceTask}
-          isOnline={isOnline}
-          editService={editingService}
-          onClose={() => {
-            setShowAddService(false);
-            setEditingService(null);
-          }}
-          onSaved={() => {
-            refreshVisit();
-          }}
-          enqueueVisitService={enqueueVisitService}
-          technicianId={technicianId}
-        />
-      )}
+      <TaskDrawerAddServiceOverlay
+        show={showAddService}
+        isAssistantOnVisit={isAssistantOnVisit}
+        task={addServiceTask}
+        isOnline={isOnline}
+        editingService={editingService}
+        onClose={() => {
+          setShowAddService(false);
+          setEditingService(null);
+        }}
+        onSaved={refreshVisit}
+        enqueueVisitService={enqueueVisitService}
+        technicianId={technicianId}
+      />
     </>
   );
 }

@@ -100,7 +100,8 @@ export function isPermanentBusinessSyncError(message: string): boolean {
     m.includes("ficheiro demasiado grande") ||
     m.includes("dados da foto inválidos") ||
     m.includes("ficheiro em falta") ||
-    m.includes("serviço não corresponde")
+    m.includes("serviço não corresponde") ||
+    m.includes("encomenda já em preparação no armazém")
   );
 }
 

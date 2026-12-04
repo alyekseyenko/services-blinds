@@ -1,4 +1,5 @@
 import type { InAppNotification } from "@/lib/inAppNotifications";
+import { dispatchOpenChangelogFromNotification } from "@/lib/inAppNotifications";
 
 export type NotificationActivateHandlers = {
   onInvestigate?: (notification: InAppNotification) => void;
@@ -16,6 +17,10 @@ export function runNotificationActivateSteps(
   n: InAppNotification,
   handlers: NotificationActivateHandlers
 ): void {
+  if (n.notificationKind === "changelog") {
+    dispatchOpenChangelogFromNotification();
+    return;
+  }
   if (n.href) {
     handlers.onNavigateHref?.(n.href);
     return;

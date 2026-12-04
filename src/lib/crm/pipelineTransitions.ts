@@ -291,10 +291,7 @@ function buildConflictResult(
   return { status: "conflict", currentStage, targetStage };
 }
 
-/**
- * Single entry point for app-driven opportunity stage writes (Twenty CRM).
- */
-export async function applyOpportunityStageTransition(
+async function evaluateOpportunityStageTransition(
   opportunityId: string,
   targetStage: string,
   reason: OpportunityStageTransitionReason,
@@ -366,14 +363,60 @@ export async function applyOpportunityStageTransition(
     return buildConflictResult(actualFrom, to);
   }
 
+  return { status: "applied", currentStage: actualFrom, targetStage: expectedTarget };
+}
+
+/** Read-only validation before scheduling creates a CRM task (avoids orphan tasks on conflict). */
+export async function preflightOpportunityStageTransition(
+  opportunityId: string,
+  targetStage: string,
+  reason: OpportunityStageTransitionReason,
+  context?: {
+    currentStage?: string | null;
+    taskStatus?: string | null;
+    opportunityName?: string | null;
+    taskTitle?: string | null;
+  }
+): Promise<OpportunityStageTransitionResult> {
+  return evaluateOpportunityStageTransition(opportunityId, targetStage, reason, context);
+}
+
+/**
+ * Single entry point for app-driven opportunity stage writes (Twenty CRM).
+ */
+export async function applyOpportunityStageTransition(
+  opportunityId: string,
+  targetStage: string,
+  reason: OpportunityStageTransitionReason,
+  context?: {
+    currentStage?: string | null;
+    taskStatus?: string | null;
+    opportunityName?: string | null;
+    taskTitle?: string | null;
+  }
+): Promise<OpportunityStageTransitionResult> {
+  const evaluation = await evaluateOpportunityStageTransition(
+    opportunityId,
+    targetStage,
+    reason,
+    context
+  );
+
+  if (evaluation.status !== "applied" || !evaluation.targetStage) {
+    return evaluation;
+  }
+
+  const fromN = normalizeStage(evaluation.currentStage);
+  const toN = normalizeStage(evaluation.targetStage);
+
   logger.info("[Pipeline] Opportunity stage transition", {
     opportunityId,
     from: fromN,
     to: toN,
     reason,
   });
-  await writeOpportunityStageToCrm(opportunityId, expectedTarget);
-  return { status: "applied", currentStage: actualFrom, targetStage: expectedTarget };
+  await writeOpportunityStageToCrm(opportunityId, evaluation.targetStage);
+  return evaluation;
 }
 
 export async function createVisitServiceOpportunity(

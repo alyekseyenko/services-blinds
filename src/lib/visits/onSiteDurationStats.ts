@@ -11,6 +11,7 @@ import {
   parseVisitSiteTimes,
   type VisitSiteTimes,
 } from "@/lib/visits/siteTimes";
+import { isOpportunityClosedLateFromPreviousDay } from "@/lib/visits/pendingClosure";
 
 /** @deprecated Limites removidos — mantido só para testes legados. */
 export const ON_SITE_DURATION_MIN_MS = 0;
@@ -22,7 +23,7 @@ export const FAIR_ON_SITE_DURATION_SHRINK_PRIOR = 5;
 export const FAIR_ON_SITE_DURATION_PERCENTILE = 0.8;
 
 export const FAIR_ON_SITE_DURATION_HELP_PT =
-  "Este tempo não é a média de todas as visitas. Para cada técnico olha-se o ponto em que 80% das visitas deste tipo já acabaram (referência Solo, com 1 técnico). Visitas em equipa têm referência à parte, quando há amostra suficiente; caso contrário usa-se a referência geral. Homens-hora multiplica o tempo em obra pelo número de técnicos na visita. Só entram visitas concluídas; o tempo soma cada ida ao local até ao fecho. Com menos de 5 visitas concluídas deste tipo no grupo (Solo ou Equipa), o tempo não aparece.";
+  "Este tempo não é a média de todas as visitas. Para cada técnico olha-se o ponto em que 80% das visitas deste tipo já acabaram (referência Solo, com 1 técnico). Visitas em equipa têm referência à parte, quando há amostra suficiente; caso contrário usa-se a referência geral. Homens-hora multiplica o tempo em obra pelo número de técnicos na visita. Só entram visitas concluídas; o tempo soma cada ida ao local até ao fecho. Visitas esquecidas de fechar no dia anterior (fecho num dia posterior ao agendamento) não entram no cálculo. Com menos de 5 visitas concluídas deste tipo no grupo (Solo ou Equipa), o tempo não aparece.";
 
 export type OnSiteDurationSample = {
   durationMs: number;
@@ -67,6 +68,7 @@ export type OpportunityForOnSiteSamples = {
           status?: string | null;
           technicianName?: string | null;
           title?: string | null;
+          dueAt?: string | null;
           equipaAuxiliarIds?: string | null;
           equipaAuxiliarNomes?: string | null;
           bodyV2?: { markdown?: string | null } | null;
@@ -149,6 +151,11 @@ export function collectOnSiteDurationSamplesFromOpportunities(
     const hasCompleted = tasks.some((task) => isTaskCompleted(task.status));
     if (!hasCompleted) continue;
 
+    const completedTasks = tasks.filter((task) => isTaskCompleted(task.status));
+    const repTask = completedTasks[0] ?? tasks[tasks.length - 1];
+    const hasLateClosure = isOpportunityClosedLateFromPreviousDay(tasks, repTask?.dueAt);
+    if (hasLateClosure) continue;
+
     let durationMs = 0;
     for (const task of tasks) {
       const partial = computeOnSiteDurationMs(parseVisitSiteTimes(task.bodyV2?.markdown));
@@ -156,8 +163,6 @@ export function collectOnSiteDurationSamplesFromOpportunities(
     }
     if (!isValidOnSiteDurationMs(durationMs)) continue;
 
-    const completedTasks = tasks.filter((task) => isTaskCompleted(task.status));
-    const repTask = completedTasks[0] ?? tasks[tasks.length - 1];
     const serviceType = deriveWorkflowMarkerKey(node.stage, repTask?.title ?? node.name);
     const size = 1 + parseAssistantIds(repTask?.equipaAuxiliarIds).length;
     samples.push({

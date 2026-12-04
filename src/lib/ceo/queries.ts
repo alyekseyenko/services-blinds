@@ -163,6 +163,8 @@ export async function fetchCeoTaskNodes(activeYear: number | null): Promise<Reco
                   id
                   status
                   technicianName
+                  equipaAuxiliarIds
+                  equipaAuxiliarNomes
                   createdAt
                   dueAt
                 }
@@ -179,6 +181,8 @@ export async function fetchCeoTaskNodes(activeYear: number | null): Promise<Reco
                   id
                   status
                   technicianName
+                  equipaAuxiliarIds
+                  equipaAuxiliarNomes
                   createdAt
                   dueAt
                 }
@@ -227,12 +231,14 @@ export type CeoWarehouseDbStats = {
   preparationRate: number;
 };
 
-export async function fetchCeoWarehouseItemsFromCrm(): Promise<{
+export async function fetchCeoWarehouseItemsFromCrm(
+  opportunityIds?: string[]
+): Promise<{
   dbWarehouseStats: CeoWarehouseDbStats | null;
   itemNodes: Record<string, unknown>[];
 }> {
   const { fetchCeoWarehouseItemStatsFromDb } = await import("@/lib/measurements/warehouseQueries");
-  const dbWarehouseStats = await fetchCeoWarehouseItemStatsFromDb();
+  const dbWarehouseStats = await fetchCeoWarehouseItemStatsFromDb(opportunityIds);
   if (dbWarehouseStats) {
     return { dbWarehouseStats, itemNodes: [] };
   }

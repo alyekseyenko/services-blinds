@@ -24,6 +24,7 @@ import type { WarehouseService } from "@/lib/warehouse/types";
 import WarehouseHeader from "@/components/warehouse/WarehouseHeader";
 import WarehouseFooter from "@/components/warehouse/WarehouseFooter";
 import WarehouseDashboardView from "@/components/warehouse/views/WarehouseDashboardView";
+import type { WarehouseItemStatusPatch } from "@/components/warehouse/PreparationCard";
 
 export default function WarehouseDashboard() {
   const router = useRouter();
@@ -100,6 +101,35 @@ export default function WarehouseDashboard() {
     await signOutToAppLogin();
   };
 
+  const handleItemStatusUpdated = useCallback(
+    (serviceId: string, patch: WarehouseItemStatusPatch) => {
+      setServices((prev) =>
+        prev.map((service) => {
+          if (service.id !== serviceId || !service.measurements?.groups) return service;
+          const groups = service.measurements.groups.map((group) => {
+            if (group.id !== patch.groupId) return group;
+            return {
+              ...group,
+              measurements: group.measurements.map((line, rowIndex) => {
+                if (rowIndex !== patch.rowIndex) return line;
+                return {
+                  ...line,
+                  isPrepared: patch.isPrepared,
+                  estadoDoArmazem: patch.estadoDoArmazem,
+                };
+              }),
+            };
+          });
+          return {
+            ...service,
+            measurements: { ...service.measurements, groups },
+          };
+        })
+      );
+    },
+    []
+  );
+
   const handleComplete = async (opportunityId: string) => {
     const result = await completeWarehouseOrderAction(opportunityId);
     if (!result.success) {
@@ -161,6 +191,7 @@ export default function WarehouseDashboard() {
         stats={stats}
         services={filteredServices}
         onComplete={handleComplete}
+        onItemStatusUpdated={handleItemStatusUpdated}
       />
 
       </div>

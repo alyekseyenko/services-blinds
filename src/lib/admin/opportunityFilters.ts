@@ -180,8 +180,7 @@ export function filterCalendarOpportunities(
     });
 
   if (selectedTechnician !== "all") {
-    const wanted = canonicalTechnicianName(selectedTechnician);
-    filtered = filtered.filter((opp) => canonicalTechnicianName(opp.technician) === wanted);
+    filtered = filtered.filter((opp) => matchesTechnicianFilter(opp, selectedTechnician));
   }
 
   return filtered;

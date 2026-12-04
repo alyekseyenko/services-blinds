@@ -81,7 +81,7 @@ export function PendingClosureListScreen({ tasks, setSelectedTask, onBack }: Lis
         </p>
       </Panel>
 
-      <div className="space-y-5 md:grid md:grid-cols-2 lg:gap-5 lg:space-y-0">
+      <div className="space-y-5 md:grid md:grid-cols-2 md:gap-5 md:space-y-0 lg:gap-5">
         {tasks.map((task) => (
           <TaskCard key={task.id} task={task} setSelectedTask={setSelectedTask} />
         ))}

@@ -35,4 +35,22 @@ describe("preservePricesForTechnicianSubmit", () => {
     const out = preservePricesForTechnicianSubmit(incoming, null);
     expect(out.groups[0].measurements[0].price).toBeUndefined();
   });
+
+  it("mantém as notas gerais da obra ao gravar pelo técnico", () => {
+    const incoming = {
+      generalNotes: "Acesso pela garagem.",
+      groups: [
+        {
+          type: "ESTORE_EXTERIOR",
+          measurements: [{ qty: 1, width: 100, height: 100 }],
+        },
+      ],
+    };
+    const withExisting = preservePricesForTechnicianSubmit(incoming, {
+      groups: incoming.groups,
+    });
+    const firstSave = preservePricesForTechnicianSubmit(incoming, null);
+    expect(withExisting.generalNotes).toBe("Acesso pela garagem.");
+    expect(firstSave.generalNotes).toBe("Acesso pela garagem.");
+  });
 });

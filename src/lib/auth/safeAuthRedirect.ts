@@ -31,7 +31,7 @@ export function resolveAuthRedirectUrl(url: string, baseUrl: string): string {
     effectiveBase = publicOrigin ?? baseUrl;
   }
 
-  if (url.startsWith("/")) {
+  if (url.startsWith("/") && !url.startsWith("//")) {
     return url;
   }
 

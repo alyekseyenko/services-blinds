@@ -24,11 +24,16 @@ import {
 } from "@/lib/measurements/printStatus";
 import { appendMeasurementSheetDeParam } from "@/lib/measurements/sheetPageBack";
 import { adminFullBleedShell } from "@/lib/admin/fullBleedShell";
+import { cn } from "@/lib/cn";
 import { AdminManualMeasurementsDialog } from "@/components/admin/AdminManualMeasurementsDialog";
 import {
   AdminMeasurementsListFilters,
   type MeasurementPriceFilter,
 } from "@/components/admin/AdminMeasurementsListFilters";
+import {
+  AdminMeasurementQuoteActions,
+  formatQuoteStatusLabel,
+} from "@/components/admin/AdminMeasurementQuoteActions";
 
 function daysUntilPurge(deletedAt?: string | null): number | null {
   if (!deletedAt) return null;
@@ -136,7 +141,7 @@ export default function AdminMeasurementsList() {
       </header>
 
       <main className={adminFullBleedShell.scrollMain} data-tour="admin-medicoes-list">
-        <div className={adminFullBleedShell.content}>
+        <div className={cn(adminFullBleedShell.content, "mx-auto max-w-[100rem]")}>
         {loading ? (
           <div className="flex min-h-32 items-center justify-center gap-2 text-sm font-medium text-muted-foreground">
             <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
@@ -269,7 +274,7 @@ export default function AdminMeasurementsList() {
                 key={item.sheetId}
                 className={`rounded-2xl border-2 bg-card p-4 ${checked ? "border-primary" : "border-border"}`}
               >
-                <div className="flex items-start gap-2">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
                 <label className="flex min-h-12 min-w-12 shrink-0 items-center justify-center">
                   <input
                     type="checkbox"
@@ -301,15 +306,20 @@ export default function AdminMeasurementsList() {
                       <p className="flex flex-wrap items-center gap-2 text-sm font-black text-foreground">
                         <span className="truncate">{item.clientName}</span>
                         {mode === "ativas" ? (
-                          <span
-                            className={`rounded-lg border px-2 py-0.5 text-xs font-black ${
-                              isMeasurementSheetPrinted(item.printedAt)
-                                ? "border-success-border bg-success-surface text-success-fg"
-                                : "border-border bg-muted text-muted-foreground"
-                            }`}
-                          >
-                            {isMeasurementSheetPrinted(item.printedAt) ? "Impressa" : "Por imprimir"}
-                          </span>
+                          <>
+                            <span
+                              className={`rounded-lg border px-2 py-0.5 text-xs font-black ${
+                                isMeasurementSheetPrinted(item.printedAt)
+                                  ? "border-success-border bg-success-surface text-success-fg"
+                                  : "border-border bg-muted text-muted-foreground"
+                              }`}
+                            >
+                              {isMeasurementSheetPrinted(item.printedAt) ? "Impressa" : "Por imprimir"}
+                            </span>
+                            <span className="rounded-lg border border-info-border bg-info-surface px-2 py-0.5 text-xs font-black text-info-fg">
+                              {formatQuoteStatusLabel(item)}
+                            </span>
+                          </>
                         ) : null}
                       </p>
                       <p className="text-xs font-bold text-muted-foreground">
@@ -380,16 +390,19 @@ export default function AdminMeasurementsList() {
                   </dl>
                 </Link>
                 {mode === "ativas" ? (
-                  <Link
-                    href={buildAgendaNotificationDeepLink("admin", {
-                      opportunityId: item.opportunityId,
-                    })}
-                    className="flex min-h-12 min-w-12 shrink-0 items-center justify-center rounded-xl border-2 border-border bg-card text-primary-ink transition-colors hover:border-primary"
-                    aria-label={`Abrir obra de ${item.clientName} no painel`}
-                    title="Abrir obra no painel"
-                  >
-                    <MapPin className="h-5 w-5" aria-hidden />
-                  </Link>
+                  <>
+                    <AdminMeasurementQuoteActions item={item} />
+                    <Link
+                      href={buildAgendaNotificationDeepLink("admin", {
+                        opportunityId: item.opportunityId,
+                      })}
+                      className="flex min-h-12 min-w-12 shrink-0 items-center justify-center rounded-xl border-2 border-border bg-card text-primary-ink transition-colors hover:border-primary"
+                      aria-label={`Abrir obra de ${item.clientName} no painel`}
+                      title="Abrir obra no painel"
+                    >
+                      <MapPin className="h-5 w-5" aria-hidden />
+                    </Link>
+                  </>
                 ) : null}
                 <button
                   type="button"

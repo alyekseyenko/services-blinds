@@ -84,6 +84,10 @@ N8N_FORM_CONFIRM_URL=https://n8n.yourcompany.com/form/confirm-technical-visit
 
 **Minimum for scheduling only:** `N8N_AGENDAMENTO_WEBHOOK_URL` alone covers visit booking and client cancellation. All other events still need `N8N_WEBHOOK_URL` and `N8N_WEBHOOK_URL_REPORTS`.
 
+### Weekly team changelog email (pull)
+
+The app serves `GET /api/changelog/digest` (header `X-Webhook-Secret`) for n8n to build the weekly “Atualizações” email from `src/lib/changelog/entries.ts`. Setup: [docs/n8n/WEEKLY_CHANGELOG_EMAIL.md](docs/n8n/WEEKLY_CHANGELOG_EMAIL.md).
+
 ---
 
 ## Event catalog

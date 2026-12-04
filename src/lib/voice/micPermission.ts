@@ -46,6 +46,16 @@ export function microphoneBlockedInstructions(): string {
   return "Clique no cadeado junto ao endereço do site e permita o microfone. Depois tente outra vez.";
 }
 
+/** Filename extension Whisper/STT infer from upload — iOS often records mp4/aac, not webm. */
+export function audioRecordingUploadFilename(mimeType: string | undefined): string {
+  const mime = (mimeType ?? "").toLowerCase();
+  if (mime.includes("mp4") || mime.includes("m4a")) return "recording.m4a";
+  if (mime.includes("aac")) return "recording.aac";
+  if (mime.includes("ogg")) return "recording.ogg";
+  if (mime.includes("wav")) return "recording.wav";
+  return "recording.webm";
+}
+
 export function pickRecordingMimeType(): string | undefined {
   if (typeof MediaRecorder === "undefined") return undefined;
   const candidates = [

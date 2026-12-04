@@ -81,4 +81,6 @@ export interface AppTask {
   personId?: string;
   /** CRM `updatedAt` — ordenar histórico por encerramento recente. */
   updatedAt?: Date;
+  /** Fechada num dia posterior ao agendamento/chegada (fora das médias). */
+  visitClosedLateFromPreviousDay?: boolean;
 }

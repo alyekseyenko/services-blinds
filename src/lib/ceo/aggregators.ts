@@ -1,13 +1,13 @@
 import { CRM_STAGES, CRM_TASK_STATUS, parseCrmClientRating } from "@/lib/crm/contract";
 import { canonicalTechnicianName } from "@/lib/technicianIdentity";
 import { formatServiceNumber } from "@/lib/crm/serviceNumber";
-import { HQ_COORDINATES } from "@/lib/hq";
 import {
   applyTeamSupportVisitsToRankings,
   creditTeamSupportVisits,
   teamFieldsFromCeoServiceTask,
 } from "@/lib/ceo/teamStats";
 export { computeCeoOnSiteDuration } from "@/lib/ceo/onSiteDurationMetrics";
+export { computeCeoFleetKmStats } from "@/lib/ceo/fleetKmStats";
 import type {
   ClientFollowUp,
   CeoServiceItem,
@@ -23,7 +23,6 @@ import {
   MONTH_SHORTS,
   formatEUR,
   formatCrmDateOnly,
-  haversineDistanceKm,
 } from "@/lib/ceo/constants";
 
 type OppNode = Record<string, unknown>;
@@ -137,78 +136,6 @@ export function computeCeoMonthlyEvolution(filteredOpps: OppNode[]): MonthlyData
   });
 
   return monthlyEvolution;
-}
-
-export function computeCeoFleetKmStats(filteredOpps: OppNode[]): {
-  totalFleetKm: number;
-  technicians: TechnicianKmStat[];
-} {
-  const techDailyVisits: Record<string, Record<string, Array<{ coords: [number, number] | null; time: number }>>> = {};
-
-  filteredOpps.forEach((opp) => {
-    const morada = opp.moradaDeServico as { addressLat?: number; addressLng?: number } | undefined;
-    const coords: [number, number] | null =
-      morada?.addressLat && morada?.addressLng ? [morada.addressLat, morada.addressLng] : null;
-
-    const taskTargets = opp.taskTargets as { edges?: Array<{ node?: { task?: TaskNode } }> } | undefined;
-    if (!taskTargets?.edges?.length) return;
-
-    taskTargets.edges.forEach((edge) => {
-      const task = edge.node?.task;
-      if (!task) return;
-      const tech = canonicalTechnicianName(String(task.technicianName ?? ""));
-      if (!tech) return;
-
-      const dueAt = task.dueAt as string | undefined;
-      const createdAt = opp.createdAt as string | undefined;
-      const dateStr = dueAt ? dueAt.split("T")[0] : createdAt ? createdAt.split("T")[0] : null;
-      if (!dateStr) return;
-
-      if (!techDailyVisits[tech]) techDailyVisits[tech] = {};
-      if (!techDailyVisits[tech][dateStr]) techDailyVisits[tech][dateStr] = [];
-
-      techDailyVisits[tech][dateStr].push({
-        coords,
-        time: dueAt ? new Date(dueAt).getTime() : 0,
-      });
-    });
-  });
-
-  const technicianKmStats: TechnicianKmStat[] = [];
-  let totalFleetKm = 0;
-
-  for (const [tech, daysMap] of Object.entries(techDailyVisits)) {
-    let techKm = 0;
-    let servicesCount = 0;
-    const days = Object.keys(daysMap);
-
-    for (const visits of Object.values(daysMap)) {
-      servicesCount += visits.length;
-      visits.sort((a, b) => a.time - b.time);
-
-      let prevCoords: [number, number] = HQ_COORDINATES;
-      for (const visit of visits) {
-        const visitCoords = visit.coords || [HQ_COORDINATES[0] + 0.12, HQ_COORDINATES[1] + 0.08];
-        techKm += haversineDistanceKm(prevCoords, visitCoords) * 1.28;
-        prevCoords = visitCoords;
-      }
-      techKm += haversineDistanceKm(prevCoords, HQ_COORDINATES) * 1.28;
-    }
-
-    const roundedKm = Math.round(techKm);
-    totalFleetKm += roundedKm;
-    technicianKmStats.push({
-      name: tech,
-      totalKm: roundedKm,
-      servicesCount,
-      daysOnRoad: days.length,
-      avgKmPerService: servicesCount > 0 ? Number((roundedKm / servicesCount).toFixed(1)) : 0,
-      avgKmPerDay: days.length > 0 ? Number((roundedKm / days.length).toFixed(1)) : 0,
-    });
-  }
-
-  technicianKmStats.sort((a, b) => b.totalKm - a.totalKm);
-  return { totalFleetKm, technicians: technicianKmStats };
 }
 
 export function computeCeoServicesList(filteredOpps: OppNode[]): CeoServiceItem[] {

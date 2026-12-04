@@ -65,7 +65,7 @@ export default function CeoSummaryView({
                       Ganhas
                     </span>
                   </div>
-                  <div className="text-3xl font-black text-foreground tracking-tight">
+                  <div className="ds-num text-3xl font-black text-foreground tracking-tight">
                     {metrics.financial.formattedWonRevenue}
                   </div>
                   <div className="text-xs font-black text-success-fg uppercase tracking-wider mt-1">
@@ -87,7 +87,7 @@ export default function CeoSummaryView({
                       Pipeline Ativo
                     </span>
                   </div>
-                  <div className="text-3xl font-black text-foreground tracking-tight">
+                  <div className="ds-num text-3xl font-black text-foreground tracking-tight">
                     {metrics.financial.formattedForecastPipeline}
                   </div>
                   <div className="text-xs font-black text-info-fg uppercase tracking-wider mt-1">
@@ -109,7 +109,7 @@ export default function CeoSummaryView({
                       Perdidas
                     </span>
                   </div>
-                  <div className="text-3xl font-black text-foreground tracking-tight">
+                  <div className="ds-num text-3xl font-black text-foreground tracking-tight">
                     {metrics.financial.formattedLostRevenue}
                   </div>
                   <div className="text-xs font-black text-danger-solid uppercase tracking-wider mt-1">
@@ -131,7 +131,7 @@ export default function CeoSummaryView({
                       Taxa de vitória
                     </span>
                   </div>
-                  <div className="text-3xl font-black text-foreground tracking-tight flex items-baseline gap-1">
+                  <div className="ds-num text-3xl font-black text-foreground tracking-tight flex items-baseline gap-1">
                     <span>{metrics.financial.financialWinRate}</span>
                     <span className="text-sm font-bold text-muted-foreground">%</span>
                   </div>

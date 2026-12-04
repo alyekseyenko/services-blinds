@@ -14,7 +14,7 @@ export function buildMeasurementSheetFromDb(
   groups: MeasurementGroupRow[],
   linesByGroup: Map<string, MeasurementLineRow[]>
 ): MeasurementSheet & PersistedMeasurementSheetMeta {
-  const payload = sheetRowsToMeasurementsPayload(groups, linesByGroup);
+  const payload = sheetRowsToMeasurementsPayload(groups, linesByGroup, sheet.general_notes);
   const built = buildMeasurementSheetFromPayload(sheetHeaderFromRow(sheet), payload);
 
   const groupsWithLineIds = built.groups.map((g, gIdx) => {

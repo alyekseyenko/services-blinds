@@ -46,6 +46,24 @@ describe("computeCeoFieldEfficiencyAndRankings", () => {
     expect(technicianRankings[0].name).toBe("Ana");
     expect(technicianRankings[0].completedCount).toBe(2);
   });
+
+  it("conta visitas de apoio quando o CRM envia equipa auxiliar", () => {
+    const tasks = [
+      {
+        status: "CONCLUIDO",
+        technicianName: "David Monteiro",
+      },
+      {
+        status: "CONCLUIDO",
+        technicianName: "Hugo Lança",
+        equipaAuxiliarIds: "uuid-1",
+        equipaAuxiliarNomes: "David Monteiro",
+      },
+    ];
+    const { technicianRankings } = computeCeoFieldEfficiencyAndRankings(tasks, []);
+    const david = technicianRankings.find((row) => row.name === "David Monteiro");
+    expect(david?.teamSupportVisits).toBe(1);
+  });
 });
 
 describe("computeCeoUpcomingFollowUps", () => {

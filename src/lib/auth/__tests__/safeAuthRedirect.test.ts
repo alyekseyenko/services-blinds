@@ -16,6 +16,10 @@ describe("resolveAuthRedirectUrl", () => {
     expect(resolveAuthRedirectUrl("/dashboard", "http://localhost:3005")).toBe("/dashboard");
   });
 
+  it("bloqueia open redirect com //", () => {
+    expect(resolveAuthRedirectUrl("//evil.example/phishing", "http://localhost:3005")).toBe("/");
+  });
+
   it("blocks absolute localhost when public app URL is set", () => {
     process.env.NEXT_PUBLIC_APP_URL = "https://app.example.com";
     expect(

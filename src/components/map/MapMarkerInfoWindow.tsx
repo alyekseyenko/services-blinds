@@ -141,11 +141,21 @@ export function MapMarkerInfoWindow({
         </div>
       )}
 
-      {(scheduledLabel || technicianName) && (
-        <p className="mt-2 text-xs text-muted-foreground">
-          {[scheduledLabel, technicianName].filter(Boolean).join(" · ")}
-        </p>
-      )}
+      {scheduledLabel || technicianName ? (
+        <div className="mt-2 space-y-0.5 text-xs text-muted-foreground">
+          {scheduledLabel ? <p>{scheduledLabel}</p> : null}
+          {technicianName ? (
+            <p>
+              <span className="font-semibold text-foreground">
+                {showSchedule || canSchedule
+                  ? "Último técnico que visitou o local:"
+                  : "Técnico:"}
+              </span>{" "}
+              {technicianName}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
 
       <div
         className={`mt-3 grid gap-2 ${

@@ -21,6 +21,7 @@ import { ProductGroupCard } from "./ProductGroupCard";
 import type { MeasurementsFocusedStatus } from "./MeasurementsFocusStatusBar";
 import { MeasurementsFormHeader } from "./form/MeasurementsFormHeader";
 import { MeasurementsRemeasureCard } from "./form/MeasurementsRemeasureCard";
+import { MeasurementsProjectNotesCard } from "./form/MeasurementsProjectNotesCard";
 
 import { useToast } from "@/components/ui/ToastContext";
 
@@ -106,6 +107,8 @@ const MeasurementsForm = forwardRef<MeasurementsFormHandle, MeasurementsFormProp
 
     const {
       productGroups,
+      generalNotes,
+      setGeneralNotes,
       lastLocalSave,
       DRAFT_KEY,
       addGroup,
@@ -128,6 +131,7 @@ const MeasurementsForm = forwardRef<MeasurementsFormHandle, MeasurementsFormProp
     const { loading, handleSave } = useMeasurementsFormSave({
       onSave,
       productGroups,
+      generalNotes,
       clearDraft,
       setLastLocalSave,
       collapseAllGroups,
@@ -175,8 +179,8 @@ const MeasurementsForm = forwardRef<MeasurementsFormHandle, MeasurementsFormProp
     const showInlineSave = !isAdmin && onSave && saveBarMode === "inline";
 
     const remeasure = useMemo(
-      () => getFormRemeasureState(productGroups, isAdmin || readOnly),
-      [productGroups, isAdmin, readOnly]
+      () => getFormRemeasureState(productGroups, readOnly),
+      [productGroups, readOnly]
     );
 
     return (
@@ -237,6 +241,13 @@ const MeasurementsForm = forwardRef<MeasurementsFormHandle, MeasurementsFormProp
               Adicionar outro produto nesta obra
             </button>
           ) : null}
+          <MeasurementsProjectNotesCard
+            value={generalNotes}
+            locked={readOnly}
+            onChange={setGeneralNotes}
+            lastLocalSave={isAdmin ? null : lastLocalSave}
+            isDirty={!isAdmin && isDirty}
+          />
         </div>
 
         {showInlineSave ? (

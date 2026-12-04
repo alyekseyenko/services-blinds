@@ -23,6 +23,11 @@ describe("syncQueuePolicy", () => {
   it("classifica erros permanentes de negócio", () => {
     expect(isPermanentBusinessSyncError("Não está atribuído a esta visita.")).toBe(true);
     expect(isPermanentBusinessSyncError("Dados de medidas inválidos.")).toBe(true);
+    expect(
+      isPermanentBusinessSyncError(
+        "Encomenda já em preparação no armazém. Contacte o armazém antes de alterar as medições."
+      )
+    ).toBe(true);
   });
 
   it("classifica sessão expirada e cliente desatualizado", () => {

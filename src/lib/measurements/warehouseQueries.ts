@@ -157,8 +157,17 @@ export type CeoWarehouseItemStats = {
   preparationRate: number;
 };
 
-export async function fetchCeoWarehouseItemStatsFromDb(): Promise<CeoWarehouseItemStats | null> {
+export async function fetchCeoWarehouseItemStatsFromDb(
+  opportunityIds?: string[]
+): Promise<CeoWarehouseItemStats | null> {
   if (!isMeasurementsDbConfigured()) return null;
+
+  const scopedIds =
+    opportunityIds?.map((id) => id.trim()).filter((id) => id.length > 0) ?? [];
+  const oppFilter =
+    scopedIds.length > 0
+      ? ` AND ms.opportunity_id = ANY($1::text[])`
+      : "";
 
   const rows = await measurementsQuery<{ is_prepared: boolean; warehouse_state: string }>(
     `WITH latest AS (
@@ -172,7 +181,9 @@ export async function fetchCeoWarehouseItemStatsFromDb(): Promise<CeoWarehouseIt
      INNER JOIN measurement_sheet ms
        ON ms.opportunity_id = l.opportunity_id AND ms.version = l.version
      INNER JOIN measurement_group mg ON mg.sheet_id = ms.id
-     INNER JOIN measurement_line ml ON ml.group_id = mg.id`
+     INNER JOIN measurement_line ml ON ml.group_id = mg.id
+     WHERE 1=1${oppFilter}`,
+    scopedIds.length > 0 ? [scopedIds] : undefined
   );
 
   let preparedItems = 0;

@@ -1,9 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { LogOut } from "lucide-react";
+import { LogOut, Sparkles } from "lucide-react";
 import { APP_NAME, APP_SHORT_NAME, APP_LOGO_PATH } from "@/lib/branding";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { ChangelogSheet } from "@/components/changelog/ChangelogSheet";
+import { ChangelogUnreadDot } from "@/components/changelog/ChangelogUnreadDot";
+import { useChangelogSheet } from "@/components/changelog/useChangelogSheet";
+import { useChangelogViewerRole } from "@/hooks/useChangelogViewerRole";
 
 export interface WarehouseHeaderProps {
   greeting: string;
@@ -12,6 +16,15 @@ export interface WarehouseHeaderProps {
 }
 
 export default function WarehouseHeader({ greeting, userName, onLogout }: WarehouseHeaderProps) {
+  const changelogViewerRole = useChangelogViewerRole("warehouse");
+  const {
+    changelogOpen,
+    openChangelog,
+    closeChangelog,
+    changelogHasUnread,
+    changelogLastSeenIdAtOpen,
+  } = useChangelogSheet(changelogViewerRole);
+
   return (
     <header className="safe-top sticky top-0 z-50 border-b-2 border-border-strong bg-card transition-all duration-300">
       <div className="mx-auto flex h-16 max-w-full items-center justify-between px-3 md:h-24 md:px-12">
@@ -43,6 +56,17 @@ export default function WarehouseHeader({ greeting, userName, onLogout }: Wareho
         </div>
 
         <div className="flex items-center gap-3 md:gap-8">
+          <span className="relative inline-flex">
+            <button
+              type="button"
+              onClick={openChangelog}
+              className="flex h-12 min-h-12 w-12 min-w-12 items-center justify-center rounded-xl border-2 border-border-strong bg-card transition-all hover:bg-muted active:scale-95"
+              aria-label="Atualizações da app e do CRM"
+            >
+              <Sparkles className="h-5 w-5 text-primary-ink" />
+            </button>
+            {changelogHasUnread ? <ChangelogUnreadDot /> : null}
+          </span>
           <ThemeToggle />
           <div className="hidden md:block text-right">
             <p className="text-xs text-muted-foreground font-black uppercase tracking-widest">{greeting},</p>
@@ -58,6 +82,12 @@ export default function WarehouseHeader({ greeting, userName, onLogout }: Wareho
           </button>
         </div>
       </div>
+      <ChangelogSheet
+        open={changelogOpen}
+        onClose={closeChangelog}
+        viewerRole={changelogViewerRole}
+        lastSeenIdAtOpen={changelogLastSeenIdAtOpen}
+      />
     </header>
   );
 }

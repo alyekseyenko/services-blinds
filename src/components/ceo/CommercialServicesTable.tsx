@@ -69,7 +69,7 @@ export default function CommercialServicesTable({
     <div className="glass-panel-light rounded-[2.5rem] border border-white p-6 shadow-sm sm:p-8">
       <div className="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
-          <h2 className="ds-title flex items-center gap-2 text-xl tracking-tight text-primary-foreground">
+          <h2 className="ds-title flex items-center gap-2 text-xl tracking-tight text-foreground">
             <Package className="h-5 w-5 text-info-solid" />
             Lista de Serviços ({selectedYear || "Geral"})
           </h2>

@@ -13,6 +13,10 @@ export const CLIENT_PREF_KEYS = {
   FEEDBACK_VIBRATION: "feedback_vibration_enabled",
   /** App de navegação preferida no campo. Valores: "google" | "waze". */
   NAV_PROVIDER: "nav_provider",
+  /** Id da entrada de changelog mais recente já vista (`YYYY-MM-DD-slug`). */
+  CHANGELOG_LAST_SEEN_ID: "changelog_last_seen_id",
+  /** Histórico admin: cartões por linha (1–4). */
+  ADMIN_HISTORY_CARD_DENSITY: "admin_history_card_density",
 } as const;
 
 export type NavProviderPreference = "google" | "waze";
@@ -27,6 +31,8 @@ const PRESERVED_ON_LOGOUT: string[] = [
   CLIENT_PREF_KEYS.FEEDBACK_SOUND,
   CLIENT_PREF_KEYS.FEEDBACK_VIBRATION,
   CLIENT_PREF_KEYS.NAV_PROVIDER,
+  CLIENT_PREF_KEYS.CHANGELOG_LAST_SEEN_ID,
+  CLIENT_PREF_KEYS.ADMIN_HISTORY_CARD_DENSITY,
 ];
 
 /** How long "Not now" suppresses the PWA install banner before it may reappear. */
@@ -116,6 +122,20 @@ export function clearSessionStoragePreservingPreferences(): void {
   for (const key of PRESERVED_ON_LOGOUT) {
     const value = localStorage.getItem(key);
     if (value !== null) preserved[key] = value;
+  }
+  if (typeof localStorage !== "undefined") {
+    const changelogRolePrefixes = [
+      `${CLIENT_PREF_KEYS.CHANGELOG_LAST_SEEN_ID}:`,
+      "changelog_bell_announced_id:",
+    ] as const;
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key) continue;
+      if (changelogRolePrefixes.some((prefix) => key.startsWith(prefix))) {
+        const value = localStorage.getItem(key);
+        if (value !== null) preserved[key] = value;
+      }
+    }
   }
 
   localStorage.clear();

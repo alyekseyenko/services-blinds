@@ -141,6 +141,7 @@ Supporting docs: [README.md](./README.md), [ARCHITECTURE_MASTER_BLUEPRINT.md](./
 - Use `credentials: "include"` on client `fetch` calls that need the session cookie.
 - Use env-driven branding (`src/lib/branding.ts`, `src/lib/hq.ts`) — never hardcode production domains or IPs in committed code.
 - Prefer `getAppSession()` in API routes over ad-hoc session parsing.
+- **Changelog (Atualizações):** follow [.cursor/rules/changelog-updates.mdc](./.cursor/rules/changelog-updates.mdc) — any user-visible change in the app or Twenty CRM gets a new entry at the top of [`src/lib/changelog/entries.ts`](src/lib/changelog/entries.ts) (pt-PT, team-facing copy). **Same change must ship with that entry** — the app then shows a sininho card + toast («saiu uma nova atualização») that opens the Atualizações sheet (`useChangelogBellNotifications`).
 - **When a change affects the field agenda or visit lifecycle** (new status, reschedule/cancel paths, mass schedule, on-site services, assignments), **extend in-app notifications in the same change** — see [Agenda & in-app notifications](#agenda--in-app-notifications) below. Do not wait for the user to ask.
 
 ### Agenda & in-app notifications
@@ -165,6 +166,7 @@ Technician (`/dashboard`) and admin (`/admin`) get **toasts + sininho** when the
 | Dedupe (2 min) | `src/lib/agendaNotifyDedupe.ts` |
 | Visit lifecycle & timeline | `src/lib/agendaVisitLifecycle.ts`, `src/lib/agendaNotificationPanel.ts`, `src/components/ui/AgendaVisitNotificationCard.tsx` |
 | Bell UI | `src/components/ui/InAppNotificationBell.tsx` (Centro de avisos: filtros, agrupamento por dia) |
+| Changelog no sininho | `src/hooks/useChangelogBellNotifications.ts`, `src/lib/changelog/changelogBellSync.ts`, `ChangelogNotificationCard` — cartão «Atualizações» abre o painel |
 | Storage & scope | `src/lib/inAppNotifications.ts` (admin cap 50), `src/lib/agendaSnapshotStorage.ts` (`v2` snapshots + pipeline), `getNotificationScope()` |
 | Zod | `src/lib/schemas/inAppNotification.ts`, `src/lib/schemas/agendaFeed.ts` |
 | Suppress self-authored events | `src/lib/agendaLocalChanges.ts` — `markLocalAgendaChange(scope, key, kinds[])` after successful **local** mutations (admin actions, `useSyncQueue`, direct server actions the user triggered) |

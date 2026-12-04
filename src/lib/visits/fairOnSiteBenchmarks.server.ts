@@ -10,7 +10,7 @@ import {
   type ServiceTypeDurationAverage,
 } from "@/lib/visits/onSiteDurationStats";
 
-const CACHE_KEY = "on-site-benchmarks-v2";
+const CACHE_KEY = "on-site-benchmarks-v3";
 const CACHE_TTL_SEC = 300;
 
 export type OnSiteDurationBenchmarks = {

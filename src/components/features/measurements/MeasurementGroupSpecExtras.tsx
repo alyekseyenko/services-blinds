@@ -29,13 +29,13 @@ const inputClass =
 
 type Props = {
   group: ProductGroup;
-  isAdmin: boolean;
+  readOnly: boolean;
   onUpdateGroupDetails: (id: number, field: string, value: string) => void;
 };
 
 export function MeasurementGroupSpecExtras({
   group,
-  isAdmin,
+  readOnly,
   onUpdateGroupDetails,
 }: Props) {
   const d = group.details;
@@ -57,7 +57,7 @@ export function MeasurementGroupSpecExtras({
     return null;
   }
 
-  const adminSpecLines = isAdmin
+  const adminSpecLines = readOnly
     ? getGroupSpecDetailEntries(group.type, d)
     : [];
 
@@ -71,7 +71,7 @@ export function MeasurementGroupSpecExtras({
             <label className="text-xs font-black text-muted-foreground uppercase tracking-widest px-1">
               Tipo compacto
             </label>
-            {isAdmin ? (
+            {readOnly ? (
               <div className="text-sm font-black text-foreground border-b border-border pb-2 px-1">
                 {adminSpecByLabel["Tipo compacto"] || "—"}
               </div>
@@ -97,7 +97,7 @@ export function MeasurementGroupSpecExtras({
             <label className="text-xs font-black text-muted-foreground uppercase tracking-widest px-1">
               Material compacto
             </label>
-            {isAdmin ? (
+            {readOnly ? (
               <div className="text-sm font-black text-foreground border-b border-border pb-2 px-1">
                 {adminSpecByLabel["Material compacto"] || "—"}
               </div>
@@ -130,7 +130,7 @@ export function MeasurementGroupSpecExtras({
           <label className="text-xs font-black text-muted-foreground uppercase tracking-widest px-1">
             Se é manual
           </label>
-          {isAdmin ? (
+          {readOnly ? (
             <div className="text-sm font-black text-foreground border-b border-border pb-2 px-1">
               {adminSpecByLabel["Tipo manual"] || "—"}
             </div>
@@ -154,12 +154,12 @@ export function MeasurementGroupSpecExtras({
 
       {showRts ? (
         <>
-          <RtsCommandsEditor details={d} readOnly={isAdmin} onChange={set} />
+          <RtsCommandsEditor details={d} readOnly={readOnly} onChange={set} />
           <div className="space-y-1">
             <label className="text-xs font-black text-muted-foreground uppercase tracking-widest px-1">
               Marca motor / comando
             </label>
-            {isAdmin ? (
+            {readOnly ? (
               <div className="text-sm font-black text-foreground border-b border-border pb-2 px-1">
                 {adminSpecByLabel["Marca motor / comando"] || "—"}
               </div>
@@ -167,7 +167,7 @@ export function MeasurementGroupSpecExtras({
               <select
                 className={selectClass}
                 value={d.rtsMotorBrand ?? ""}
-                disabled={isAdmin}
+                disabled={readOnly}
                 onChange={(e) => set("rtsMotorBrand", e.target.value)}
               >
                 <option value="">Somfy, Gaviota…</option>
@@ -177,7 +177,7 @@ export function MeasurementGroupSpecExtras({
               </select>
             )}
           </div>
-          {d.rtsMotorBrand === "OUTRO" && !isAdmin ? (
+          {d.rtsMotorBrand === "OUTRO" && !readOnly ? (
             <div className="space-y-1">
               <label className="text-xs font-black text-muted-foreground uppercase tracking-widest px-1">
                 Outra marca
@@ -198,7 +198,7 @@ export function MeasurementGroupSpecExtras({
           <label className="text-xs font-black text-muted-foreground uppercase tracking-widest px-1">
             Abertura (porta América)
           </label>
-          {isAdmin ? (
+          {readOnly ? (
             <div className="text-sm font-black text-foreground border-b border-border pb-2 px-1">
               {formatMosquitoOpeningDisplay(d.mosquitoOpening) || "—"}
             </div>

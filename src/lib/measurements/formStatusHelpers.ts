@@ -34,13 +34,29 @@ export function buildMeasurementsFocusedStatus(input: {
   let draftLabel: string | null = null;
   let draftTone: "success" | "warning" | null = null;
   if (lastLocalSave) {
-    draftLabel = `Rascunho · ${lastLocalSave}`;
+    draftLabel = `No telemóvel · ${lastLocalSave}`;
     draftTone = "success";
   } else if (hasDraft) {
-    draftLabel = "Rascunho ativo";
+    draftLabel = "Rascunho no telemóvel";
     draftTone = "warning";
   }
   return { progressSummary, draftLabel, draftTone };
+}
+
+/** Texto junto das notas gerais: rascunho local vs envio ao escritório. */
+export function formatNotesLocalDraftHint(input: {
+  locked: boolean;
+  lastLocalSave: string | null;
+  isDirty: boolean;
+}): string | null {
+  if (input.locked) return null;
+  if (input.lastLocalSave) {
+    return `Guardado neste telemóvel às ${input.lastLocalSave}. O escritório só vê depois de Guardar medições.`;
+  }
+  if (input.isDirty) {
+    return "A guardar neste telemóvel…";
+  }
+  return "O texto fica no telemóvel sozinho. O escritório só vê depois de Guardar medições.";
 }
 
 export function getFormRemeasureState(

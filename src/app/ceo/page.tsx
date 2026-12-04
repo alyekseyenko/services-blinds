@@ -18,6 +18,7 @@ import CeoSummaryView from "@/components/ceo/views/CeoSummaryView";
 import CeoCommercialView from "@/components/ceo/views/CeoCommercialView";
 import CeoOperationsView from "@/components/ceo/views/CeoOperationsView";
 import CeoFeedbackView from "@/components/ceo/views/CeoFeedbackView";
+import { AppPageContainer } from "@/components/ui/AppPageShell";
 
 export default function CeoDashboard() {
   const router = useRouter();
@@ -33,10 +34,15 @@ export default function CeoDashboard() {
   const [stageFilter, setStageFilter] = useState<string>("ALL");
   const [activeTab, setActiveTab] = useState<CeoTab>("summary");
 
-  const loadMetrics = useCallback(async (year: number | null, showToast = false) => {
+  const loadMetrics = useCallback(async (
+    year: number | null,
+    options?: { fresh?: boolean; toast?: boolean }
+  ) => {
+    const fresh = options?.fresh === true;
+    const showToast = options?.toast === true;
     try {
       if (showToast) setRefreshing(true);
-      const res = await getCeoMetricsAction(year, { fresh: showToast });
+      const res = await getCeoMetricsAction(year, { fresh });
       if (res.success && res.data) {
         setLoadFailed(false);
         setMetrics(res.data);
@@ -82,7 +88,8 @@ export default function CeoDashboard() {
 
   const handleYearChange = (year: number | null) => {
     setSelectedMonth(null);
-    loadMetrics(year, true);
+    setSelectedYear(year);
+    void loadMetrics(year);
   };
 
   const yearOptions = useMemo(
@@ -125,13 +132,13 @@ export default function CeoDashboard() {
   return (
     <div className="min-h-dvh w-full brutal-grid-bg bg-background pb-24 font-sans text-foreground">
       <ServerConnectionBanner visible={serverUnreachable} />
-      <div className="relative z-10 w-full px-4 pt-6 sm:px-6 lg:px-8 xl:px-10">
+      <AppPageContainer width="wide" className="relative z-10 pt-6 sm:pt-8">
         <CeoHeader
           lastUpdated={lastUpdated}
           selectedYear={selectedYear}
           yearOptions={yearOptions}
           onYearChange={handleYearChange}
-          onRefresh={() => loadMetrics(selectedYear, true)}
+          onRefresh={() => loadMetrics(selectedYear, { fresh: true, toast: true })}
           refreshing={refreshing || loading}
           metricsLoaded={!!metrics}
         />
@@ -143,7 +150,7 @@ export default function CeoDashboard() {
             <p className="text-sm font-black text-danger-fg">Não foi possível carregar as métricas.</p>
             <button
               type="button"
-              onClick={() => loadMetrics(selectedYear, true)}
+              onClick={() => loadMetrics(selectedYear, { fresh: true, toast: true })}
               className="mt-4 rounded-xl bg-danger-solid px-4 py-2 text-xs font-black uppercase text-ink-foreground"
             >
               Tentar de novo
@@ -186,7 +193,7 @@ export default function CeoDashboard() {
             {activeTab === "feedback" && <CeoFeedbackView metrics={metrics} />}
           </div>
         ) : null}
-      </div>
+      </AppPageContainer>
     </div>
   );
 }

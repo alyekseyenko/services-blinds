@@ -43,7 +43,7 @@ export default function TechCalendarView({
     <div
       ref={scrollRef}
       data-tour="tech-calendar"
-      className="flex h-full min-h-0 flex-col overflow-hidden overscroll-contain bg-background p-4 pb-8 custom-scrollbar touch-manipulation md:p-6"
+      className="flex h-full min-h-0 flex-col overflow-hidden overscroll-contain bg-background p-2 pb-8 custom-scrollbar touch-manipulation sm:p-4 md:p-6"
     >
       <div className="tech-calendar-shell mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col rounded-2xl border-2 border-border-strong bg-card p-4 md:p-6">
         <BigCalendar
@@ -60,7 +60,7 @@ export default function TechCalendarView({
           min={new Date(0, 0, 0, 8, 0, 0)}
           max={new Date(0, 0, 0, 19, 0, 0)}
           className="text-foreground"
-          style={{ height: "100%", minHeight: 360, flex: 1 }}
+          style={{ height: "100%", minHeight: 0, flex: 1 }}
           onSelectEvent={onSelectEvent}
           date={calendarDate}
           view={calendarView}

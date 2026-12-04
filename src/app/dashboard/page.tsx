@@ -225,7 +225,7 @@ export default function Dashboard() {
           "flex min-h-0 flex-1 overflow-hidden",
           streetViewOpen
             ? "pb-0"
-            : "pb-[max(4.75rem,calc(env(safe-area-inset-bottom)+3.75rem))]"
+            : "pb-[calc(var(--tech-bottom-nav-h)+env(safe-area-inset-bottom,0px))]"
         )}
       >
         <div

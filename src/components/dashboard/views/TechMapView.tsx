@@ -65,9 +65,9 @@ export function TechMapView(props: {
       className={viewPanelStackClass(active, "absolute inset-0 flex min-h-0 flex-col")}
       aria-hidden={!active}
     >
-      <div className="pointer-events-none absolute top-2 left-2 right-2 z-10 flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="z-10 flex shrink-0 flex-col gap-1.5 border-b-2 border-border-strong bg-card p-2 sm:flex-row sm:items-center sm:justify-between sm:px-3">
         <div
-          className="pointer-events-auto flex min-h-12 w-full min-w-0 items-center gap-1 rounded-xl border-2 border-border-strong bg-card px-1.5 py-1 touch-manipulation sm:flex-1"
+          className="flex min-h-12 w-full min-w-0 items-center gap-1 rounded-xl border-2 border-border-strong bg-card px-1.5 py-1 touch-manipulation sm:flex-1"
           data-tour="tech-map-day"
         >
           <button
@@ -81,7 +81,7 @@ export function TechMapView(props: {
 
           <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 text-center sm:flex-row sm:flex-wrap sm:gap-1">
             <div className="flex min-w-0 items-center justify-center gap-1">
-              <CalendarIcon className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
+              <CalendarIcon className="h-3.5 w-3.5 shrink-0 text-primary-ink" aria-hidden />
               <span
                 className="truncate text-xs font-bold capitalize text-foreground"
                 suppressHydrationWarning
@@ -124,7 +124,7 @@ export function TechMapView(props: {
           <button
             type="button"
             onClick={() => setCalendarDate(new Date())}
-            className="pointer-events-auto min-h-12 w-full shrink-0 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-bold text-primary shadow-md touch-manipulation sm:w-auto"
+            className="min-h-12 w-full shrink-0 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-bold text-primary-ink shadow-md touch-manipulation sm:w-auto"
           >
             Hoje
           </button>
@@ -157,7 +157,7 @@ export function TechMapView(props: {
       </div>
 
       {dayTasks.length === 0 && isOnline && (
-        <div className="pointer-events-none absolute inset-x-4 top-20 z-10 flex justify-center">
+        <div className="pointer-events-none absolute inset-x-4 top-3 z-10 flex justify-center">
           <p className="rounded-2xl border-2 border-border-strong bg-card px-4 py-3 text-center text-sm font-bold text-foreground shadow-lg">
             Sem visitas neste dia — use as setas para mudar o dia.
           </p>

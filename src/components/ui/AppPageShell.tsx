@@ -2,6 +2,15 @@ import * as React from "react";
 import { cn } from "@/lib/cn";
 import { Panel, type PanelProps } from "@/components/ui/Panel";
 
+export type AppPageWidth = "narrow" | "default" | "wide" | "full";
+
+const APP_PAGE_WIDTH_CLASS: Record<AppPageWidth, string> = {
+  narrow: "max-w-3xl",
+  default: "max-w-5xl",
+  wide: "max-w-[100rem]",
+  full: "max-w-none",
+};
+
 export interface AppPageShellProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Inclui grelha brutalista de fundo (login, técnico, admin, CEO, armazém). */
   grid?: boolean;
@@ -19,6 +28,31 @@ export function AppPageShell({
       className={cn(
         "min-h-dvh bg-background font-sans text-foreground",
         grid && "brutal-grid-bg",
+        className
+      )}
+      {...props}
+    >
+      {children}
+    </div>
+  );
+}
+
+export interface AppPageContainerProps extends React.HTMLAttributes<HTMLDivElement> {
+  width?: AppPageWidth;
+}
+
+/** Largura híbrida no desktop + padding horizontal unificado. */
+export function AppPageContainer({
+  width = "default",
+  className = "",
+  children,
+  ...props
+}: AppPageContainerProps) {
+  return (
+    <div
+      className={cn(
+        "mx-auto w-full px-4 sm:px-6 lg:px-8",
+        APP_PAGE_WIDTH_CLASS[width],
         className
       )}
       {...props}

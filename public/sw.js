@@ -40,6 +40,34 @@ async function resolveBuildId() {
   }
 }
 
+/** Build id from install meta — avoids /api/app-version on every static asset fetch (offline-safe). */
+async function readCachedBuildId() {
+  try {
+    const meta = await caches.open(META_CACHE);
+    const buildResponse = await meta.match(SHELL_BUILD_KEY);
+    if (buildResponse) {
+      const id = (await buildResponse.text()).trim();
+      if (id && id !== 'unknown') return id;
+    }
+  } catch (_e) {
+    /* ignore */
+  }
+  return null;
+}
+
+async function resolveBuildIdForAssetCache() {
+  const cached = await readCachedBuildId();
+  if (cached) return cached;
+  return resolveBuildId();
+}
+
+async function matchStaticAsset(request, buildId) {
+  const cache = await caches.open(staticCacheName(buildId));
+  const hit = await cache.match(request);
+  if (hit) return hit;
+  return caches.match(request);
+}
+
 async function cacheDashboardShell(buildId) {
   const shellCache = await caches.open(shellCacheName(buildId));
   try {
@@ -113,12 +141,12 @@ self.addEventListener('fetch', (event) => {
   if (url.includes('/_next/static/')) {
     event.respondWith(
       (async () => {
-        const buildId = await resolveBuildId();
-        const cache = await caches.open(staticCacheName(buildId));
-        const cached = await cache.match(event.request);
+        const buildId = await resolveBuildIdForAssetCache();
+        const cached = await matchStaticAsset(event.request, buildId);
         if (cached) return cached;
         const response = await fetch(event.request);
         if (isCacheableResponse(response)) {
+          const cache = await caches.open(staticCacheName(buildId));
           void cache.put(event.request, response.clone());
         }
         return response;
@@ -134,12 +162,12 @@ self.addEventListener('fetch', (event) => {
   if (isStaticPrecacheUrl(url)) {
     event.respondWith(
       (async () => {
-        const buildId = await resolveBuildId();
-        const cache = await caches.open(staticCacheName(buildId));
-        const cached = await cache.match(event.request);
+        const buildId = await resolveBuildIdForAssetCache();
+        const cached = await matchStaticAsset(event.request, buildId);
         if (cached) return cached;
         const response = await fetch(event.request);
         if (isCacheableResponse(response)) {
+          const cache = await caches.open(staticCacheName(buildId));
           void cache.put(event.request, response.clone());
         }
         return response;

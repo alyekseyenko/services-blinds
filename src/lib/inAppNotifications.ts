@@ -23,14 +23,23 @@ export type InAppNotification = {
   agendaProgress?: AgendaDiffKind[];
   visit?: AgendaNotificationVisit;
   agendaTimeline?: AgendaTimelineEntry[];
-  notificationKind?: "agenda" | "observability";
+  notificationKind?: "agenda" | "observability" | "changelog";
   href?: string;
+  changelogEntryId?: string;
+  changelogUnreadCount?: number;
 };
 
 const VISIT_CARD_MERGE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 function isAgendaInAppNotification(n: InAppNotification): boolean {
-  return n.notificationKind !== "observability";
+  return n.notificationKind !== "observability" && n.notificationKind !== "changelog";
+}
+
+export const IN_APP_NOTIFICATION_OPEN_CHANGELOG_EVENT = "app:inapp-notification-open-changelog";
+
+export function dispatchOpenChangelogFromNotification(): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent(IN_APP_NOTIFICATION_OPEN_CHANGELOG_EVENT));
 }
 
 /** Chave da “thread” de uma visita no sininho (um cartão por visita). */
@@ -309,6 +318,46 @@ export function patchAgendaVisitNumbers(
 }
 
 /** Um único cartão técnico SRE — substitui o anterior em vez de empilhar. */
+const CHANGELOG_BELL_CARD_ID = "changelog-updates-bell";
+
+/** Um cartão «Atualizações» no sininho — substitui o anterior ao subir nova entrada. */
+export function pushOrMergeChangelogInAppNotification(
+  scope: string,
+  entry: Omit<InAppNotification, "id" | "createdAt" | "read">
+): InAppNotification[] {
+  const loaded = loadInAppNotifications(scope);
+  const existingIdx = loaded.findIndex((n) => n.notificationKind === "changelog");
+  const now = Date.now();
+  const payload: InAppNotification = {
+    ...entry,
+    notificationKind: "changelog",
+    id: existingIdx >= 0 ? loaded[existingIdx].id : CHANGELOG_BELL_CARD_ID,
+    createdAt: now,
+    read: false,
+  };
+  const cap = notificationCapForScope(scope);
+  if (existingIdx >= 0) {
+    const rest = loaded.filter((_, i) => i !== existingIdx);
+    const items = [payload, ...rest].slice(0, cap);
+    saveInAppNotifications(scope, items);
+    notifyInAppListeners(scope);
+    return items;
+  }
+  const items = [payload, ...loaded].slice(0, cap);
+  saveInAppNotifications(scope, items);
+  notifyInAppListeners(scope);
+  return items;
+}
+
+export function markChangelogInAppNotificationsRead(scope: string): void {
+  if (typeof window === "undefined" || !scope) return;
+  const next = loadInAppNotifications(scope).map((n) =>
+    n.notificationKind === "changelog" ? { ...n, read: true } : n
+  );
+  saveInAppNotifications(scope, next);
+  notifyInAppListeners(scope);
+}
+
 export function pushOrMergeObservabilityInAppNotification(
   scope: string,
   entry: Omit<InAppNotification, "id" | "createdAt" | "read">

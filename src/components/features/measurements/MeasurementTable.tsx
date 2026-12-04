@@ -48,7 +48,7 @@ export function MeasurementTable({
 }: MeasurementTableProps) {
   const useWideTable = useMeasurementsWideLayout();
   const [focusRowIndex, setFocusRowIndex] = useState<number | null>(null);
-  const fieldsLocked = isAdmin || readOnly;
+  const fieldsLocked = readOnly;
   const dimensionMode = lineDimensionMode(group.type, group.details);
   const showChannel = group.details.activation === "MOTOR_RTS";
   const rtsSpecs = getRtsCommandSpecs(group.details);

@@ -7,6 +7,7 @@ export function preservePricesForTechnicianSubmit(
 ): MeasurementsPayload {
   if (!existing?.groups?.length) {
     return {
+      ...incoming,
       groups: incoming.groups.map((g) => ({
         ...g,
         measurements: g.measurements.map((m) => ({ ...m, price: undefined })),
@@ -15,6 +16,7 @@ export function preservePricesForTechnicianSubmit(
   }
 
   return {
+    ...incoming,
     groups: incoming.groups.map((g, gi) => ({
       ...g,
       measurements: g.measurements.map((m, mi) => {

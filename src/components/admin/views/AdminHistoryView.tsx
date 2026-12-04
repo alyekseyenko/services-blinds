@@ -23,6 +23,14 @@ import type { Opportunity } from "@/types/admin";
 import { NOT_AVAILABLE_LABEL } from "@/lib/ui/ptPtDisplay";
 import { historyFilterQuery, historyTechnicianFilterOptions } from "@/lib/visits/historyFilters";
 import { ClientRatingSummary } from "@/components/visits/ClientRatingSummary";
+import { CLIENT_PREF_KEYS } from "@/lib/clientPreferences";
+import {
+  DEFAULT_HISTORY_CARD_DENSITY,
+  historyCardGridClass,
+  parseHistoryCardDensity,
+  type HistoryCardDensity,
+} from "@/lib/visits/historyLayout";
+import { cn } from "@/lib/cn";
 
 interface HistoryPageData {
   items: Opportunity[];
@@ -59,6 +67,16 @@ export default function AdminHistoryView({
   const [submittedQuery, setSubmittedQuery] = useState("");
   const [technicianFilter, setTechnicianFilter] = useState("all");
   const filters = useHistoryListFilters();
+  const [density, setDensity] = useState<HistoryCardDensity>(DEFAULT_HISTORY_CARD_DENSITY);
+
+  useEffect(() => {
+    setDensity(parseHistoryCardDensity(localStorage.getItem(CLIENT_PREF_KEYS.ADMIN_HISTORY_CARD_DENSITY)));
+  }, []);
+
+  const handleDensityChange = (value: HistoryCardDensity) => {
+    setDensity(value);
+    localStorage.setItem(CLIENT_PREF_KEYS.ADMIN_HISTORY_CARD_DENSITY, String(value));
+  };
 
   useEffect(() => {
     if (!initialOutcomes?.length) return;
@@ -151,30 +169,30 @@ export default function AdminHistoryView({
       </div>
 
       <form
-        className="shrink-0 border-b border-border bg-card px-3 py-3 md:px-4 lg:px-5"
+        className="shrink-0 space-y-2 border-b border-border bg-card px-3 py-2 md:px-4 lg:px-5"
         onSubmit={(e: FormEvent) => {
           e.preventDefault();
           setSubmittedQuery(textQuery.trim());
         }}
       >
-        <div className="flex flex-col gap-3 md:flex-row md:items-end">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <label className="min-w-0 flex-1">
-            <span className="ds-kicker">Pesquisar</span>
+            <span className="sr-only">Pesquisar</span>
             <input
               value={textQuery}
               onChange={(e) => setTextQuery(e.target.value)}
               placeholder="Cliente, morada, NSI ou telefone…"
-              className="mt-1 min-h-12 w-full rounded-xl border border-border bg-muted px-3 text-sm font-semibold text-foreground"
+              className="min-h-11 w-full rounded-lg border border-border bg-muted px-3 text-sm font-semibold text-foreground"
             />
           </label>
-          <label className="md:w-56">
-            <span className="ds-kicker">Técnico</span>
+          <label className="sm:w-44">
+            <span className="sr-only">Técnico</span>
             <select
               value={technicianFilter}
               onChange={(e) => setTechnicianFilter(e.target.value)}
-              className="mt-1 min-h-12 w-full rounded-xl border border-border bg-muted px-3 text-sm font-semibold text-foreground"
+              className="min-h-11 w-full rounded-lg border border-border bg-muted px-3 text-sm font-semibold text-foreground"
             >
-              <option value="all">Todos</option>
+              <option value="all">Todos os técnicos</option>
               {technicianOptions.map((tech) => (
                 <option key={tech} value={tech}>
                   {tech}
@@ -184,14 +202,11 @@ export default function AdminHistoryView({
           </label>
           <button
             type="submit"
-            className="min-h-12 rounded-xl border-2 border-border-strong bg-card px-4 text-xs font-bold uppercase tracking-wider text-foreground"
+            className="min-h-11 rounded-lg border-2 border-border-strong bg-card px-4 text-xs font-bold uppercase tracking-wider text-foreground"
           >
             Aplicar
           </button>
         </div>
-      </form>
-
-      <div className="shrink-0 border-b border-border bg-card px-3 pb-3 md:px-4 lg:px-5">
         <HistoryListFilters
           datePreset={filters.datePreset}
           onDatePresetChange={filters.setPreset}
@@ -204,10 +219,12 @@ export default function AdminHistoryView({
           onClear={filters.clear}
           resultCount={historyData?.total}
           totalCount={undefined}
+          density={density}
+          onDensityChange={handleDensityChange}
         />
-      </div>
+      </form>
 
-      <div className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-6">
+      <div className="mx-auto w-full max-w-[100rem] flex-1 overflow-y-auto p-4 md:p-6 lg:p-6">
         {loadingHistory && (
           <div className="h-48 flex items-center justify-center">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -215,7 +232,7 @@ export default function AdminHistoryView({
         )}
 
         {!loadingHistory && historyOpportunities.length > 0 && (
-          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-4">
+          <div className={cn("mx-auto w-full", historyCardGridClass(density))}>
           {historyOpportunities.map((opp) => (
             <div
               key={opp.id}
@@ -266,7 +283,12 @@ export default function AdminHistoryView({
                     <span className="flex items-center gap-1.5">
                       <MapPin className="w-3 h-3" /> {opp.addressCity || NOT_AVAILABLE_LABEL}
                     </span>
-                    {opp.visitOnSiteDurationLabel ? (
+                    {opp.visitClosedLateFromPreviousDay ? (
+                      <span className="flex items-center gap-1.5 rounded-md border border-warning-border bg-warning-surface px-2 py-0.5 text-xs font-bold normal-case tracking-normal text-warning-fg">
+                        <Clock className="w-3 h-3 shrink-0" aria-hidden />
+                        Esquecida de fechar no dia anterior · fora da média
+                      </span>
+                    ) : opp.visitOnSiteDurationLabel ? (
                       <span className="flex items-center gap-1.5 text-info-fg">
                         <Clock className="w-3 h-3" aria-hidden />
                         {opp.visitOnSiteDurationLabel} no local
@@ -304,7 +326,7 @@ export default function AdminHistoryView({
         )}
 
         {!loadingHistory && (historyData?.totalPages ?? 0) > 1 && (
-          <div className="mx-auto flex max-w-7xl items-center justify-between border-t border-border pt-4 lg:col-span-2">
+          <div className="flex items-center justify-between border-t border-border pt-4 lg:col-span-2">
             <p className="text-xs font-black text-muted-foreground uppercase tracking-widest">
               Página {historyData?.page ?? 1} de {historyData?.totalPages ?? 1} ·{" "}
               {historyData?.total ?? 0} registos

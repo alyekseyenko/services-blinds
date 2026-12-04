@@ -121,7 +121,7 @@ export function AdminManualMeasurementsDialog({
       open={open}
       onClose={onClose}
       size="wide"
-      scrollBody={step === "pick"}
+      scrollBody
       title="Inserir medidas (SOS)"
       description="Ligar medições a um serviço do pipeline, como no terreno — sem criar visita nova."
       footer={

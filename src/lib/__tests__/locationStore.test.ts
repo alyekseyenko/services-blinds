@@ -1,4 +1,6 @@
+import fs from 'fs';
 import { describe, it, expect, beforeEach } from 'vitest';
+import { resolveAppDataFile } from '@/lib/server/scratchPath';
 import { locationStore, TechnicianLocation } from '../locationStore';
 
 describe('LocationStore Module', () => {
@@ -39,5 +41,23 @@ describe('LocationStore Module', () => {
     const active = await locationStore.getActive(60 * 60 * 1000); // 1 hour threshold
 
     expect(active.length).toBe(0);
+  });
+
+  it('remove entradas antigas do ficheiro ao filtrar getActive', async () => {
+    const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
+    const staleLoc: TechnicianLocation = {
+      technicianId: 'tech-stale-file',
+      technicianName: 'Antigo',
+      lat: 39.0,
+      lng: -9.0,
+      lastUpdate: twoHoursAgo,
+    };
+
+    await locationStore.save(staleLoc);
+    await locationStore.getActive(60 * 60 * 1000);
+
+    const cacheFile = resolveAppDataFile('locations_cache.json');
+    const persisted = JSON.parse(fs.readFileSync(cacheFile, 'utf8')) as TechnicianLocation[];
+    expect(persisted.some((row) => row.technicianId === 'tech-stale-file')).toBe(false);
   });
 });

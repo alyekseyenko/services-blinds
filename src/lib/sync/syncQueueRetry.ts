@@ -42,7 +42,7 @@ export async function applySyncQueueItemFailure(
     return;
   }
 
-  if (isSessionExpiredSyncError(message)) {
+  if (errorCode === "session" || isSessionExpiredSyncError(message)) {
     deps.onSessionExpired("Sessão expirada — inicie sessão para sincronizar.");
     await db.syncQueue.update(item.id, {
       lastError: message,

@@ -34,6 +34,7 @@ import {
   enqueueVisitServiceOp,
   type SyncQueueEnqueueContext,
 } from "@/lib/sync/syncQueueEnqueue";
+import { probeAuthSession } from "@/lib/auth/confirmSession";
 
 export interface UseSyncQueueOptions {
   technicianId?: string;
@@ -177,7 +178,12 @@ export function useSyncQueue(options: UseSyncQueueOptions = {}) {
           syncedAny = true;
         }
 
-        const pendingItems = await db.syncQueue.where("status").equals("pending").toArray();
+        const pendingItems = (
+          await db.syncQueue.where("status").equals("pending").toArray()
+        ).filter(
+          (item) =>
+            !item.technicianId || !technicianId || item.technicianId === technicianId
+        );
         pendingItems.sort((a, b) => (a.id || 0) - (b.id || 0));
 
         if (pendingItems.length === 0) {
@@ -309,6 +315,28 @@ export function useSyncQueue(options: UseSyncQueueOptions = {}) {
   useEffect(() => {
     if (!technicianId || typeof window === "undefined") return;
     void refreshCountsRef.current();
+  }, [technicianId]);
+
+  useEffect(() => {
+    if (!technicianId || typeof window === "undefined") return;
+
+    const tryResumeAfterSession = async () => {
+      const probe = await probeAuthSession(8000);
+      if (probe.hasUser && queuePausedReasonRef.current === "session") {
+        queuePausedReasonRef.current = null;
+        void processQueueRef.current();
+      }
+    };
+
+    void tryResumeAfterSession();
+
+    const onVisible = () => {
+      if (document.visibilityState === "visible") {
+        void tryResumeAfterSession();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
   }, [technicianId]);
 
   useEffect(() => {

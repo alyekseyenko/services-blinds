@@ -198,11 +198,13 @@ export async function updateTaskStatus(
   }
 
   if (n8nSideEffects.length > 0) {
+    const { n8nSideEffectFailureMessages } = await import("./n8nSideEffectEnqueue");
     const results = await Promise.allSettled(n8nSideEffects);
-    for (const result of results) {
-      if (result.status === 'rejected') {
-        console.warn('Falha ao enfileirar automação n8n (visita já gravada no CRM):', result.reason);
-      }
+    for (const message of n8nSideEffectFailureMessages(results)) {
+      console.warn(
+        "Falha ao enfileirar automação n8n (visita já gravada no CRM):",
+        message
+      );
     }
   }
 

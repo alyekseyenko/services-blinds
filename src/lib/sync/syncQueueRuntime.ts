@@ -102,7 +102,11 @@ export async function dispatchSyncQueueAction(item: SyncQueueItem): Promise<void
       )
     );
     if (!result.success) {
-      throw new Error(result.error || "Falha ao sincronizar medições.");
+      const err = new Error(result.error || "Falha ao sincronizar medições.");
+      if (result.errorCode) {
+        (err as Error & { errorCode?: ActionErrorCode }).errorCode = result.errorCode;
+      }
+      throw err;
     }
     return;
   }

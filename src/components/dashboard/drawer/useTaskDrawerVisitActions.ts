@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { formatMeasurementsReport, getMeasurementsDraftKey } from "@/lib/measurementsUtils";
 import {
-  hasValidMeasurements,
-  formatMeasurementsReport,
-  getMeasurementsDraftKey,
-} from "@/lib/measurementsUtils";
+  evaluateMeasurementsCloseReadiness,
+  measurementsCloseBlockMessage,
+} from "@/lib/measurements/visitCloseReadiness";
 import { formatIncompleteReason } from "@/lib/taskReasons";
 import {
   missingRepairPayments,
@@ -23,7 +23,10 @@ import { cueClick } from "@/lib/feedbackCue";
 import type { VisitService } from "@/lib/schemas";
 import { useToast } from "@/components/ui/ToastContext";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
-import { db } from "@/lib/db";
+import {
+  getVisitSyncBlockers,
+  visitSyncBlockerMessage,
+} from "@/lib/sync/syncQueueVisitGuard";
 
 type QueueEnqueueResult = { success: boolean; queued: boolean; error?: string };
 
@@ -162,35 +165,16 @@ export function useTaskDrawerVisitActions(params: {
       if (showMeasurementsTab) {
         const oppId = measurementOppId || selectedTask.opportunityId;
         const draftKey = getMeasurementsDraftKey(selectedTask.id, oppId);
-        const draftStr =
-          typeof window !== "undefined" ? localStorage.getItem(draftKey) : null;
-        const draftSaved =
-          typeof window !== "undefined" && localStorage.getItem(`${draftKey}_saved`) === "true";
-
-        let hasQueuedMeasurements = false;
-        if (typeof window !== "undefined") {
-          const pending = await db.syncQueue
-            .where("taskId")
-            .equals(selectedTask.id)
-            .filter(
-              (i) =>
-                i.action === "SAVE_MEASUREMENTS" &&
-                (i.status === "pending" || i.status === "failed") &&
-                String(i.payload?.opportunityId ?? "") === oppId
-            )
-            .count();
-          hasQueuedMeasurements = pending > 0;
-        }
-
-        const measurementsReady =
-          hasValidMeasurements(selectedTask?.report, draftStr) ||
-          draftSaved ||
-          hasQueuedMeasurements;
-
-        if (!measurementsReady) {
+        const closeReadiness = evaluateMeasurementsCloseReadiness(
+          selectedTask?.report,
+          draftKey
+        );
+        if (!closeReadiness.ok) {
           toast.error(
-            "Medições Obrigatórias",
-            "Este serviço é de Tirar Medidas. É estritamente obrigatório preencher e guardar as medidas na aba «Medições» antes de concluir a visita."
+            closeReadiness.reason === "unsaved_draft"
+              ? "Medições por guardar"
+              : "Medições obrigatórias",
+            measurementsCloseBlockMessage(closeReadiness.reason)
           );
           setActiveTab("measurements");
           return;
@@ -276,6 +260,20 @@ export function useTaskDrawerVisitActions(params: {
         destructive: true,
       });
       if (!ok) return;
+    }
+
+    const isTerminalStatus =
+      statusAction === "Concluído" ||
+      statusAction === "Incompleto" ||
+      statusAction === "Cancelado";
+
+    if (isTerminalStatus && typeof window !== "undefined") {
+      const oppId = measurementOppId || selectedTask.opportunityId;
+      const blockers = await getVisitSyncBlockers(selectedTask.id, oppId);
+      if (blockers.length > 0) {
+        toast.warning("Sincronização pendente", visitSyncBlockerMessage(blockers));
+        return;
+      }
     }
 
     if (statusAction === "Cancelado") {

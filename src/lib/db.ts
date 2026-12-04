@@ -11,6 +11,7 @@ export interface LocalTask {
 export interface SyncQueueItem {
   id?: number;
   taskId: string;
+  technicianId?: string;
   action: 'UPDATE_STATUS' | 'SAVE_MEASUREMENTS' | 'ADD_NOTE' | 'CREATE_VISIT_SERVICE';
   payload: any;
   timestamp: number;
@@ -52,6 +53,11 @@ export class FieldOpsDB extends Dexie {
     this.version(4).stores({
       tasks: '++id, twentyId, status, lastSync',
       syncQueue: '++id, taskId, status, timestamp',
+      visitPhotoQueue: '++id, taskId, status, capturedAt, clientRequestId',
+    });
+    this.version(5).stores({
+      tasks: '++id, twentyId, status, lastSync',
+      syncQueue: '++id, taskId, status, timestamp, technicianId',
       visitPhotoQueue: '++id, taskId, status, capturedAt, clientRequestId',
     });
   }

@@ -10,7 +10,10 @@ export function isSessionExpiredSyncError(message: string): boolean {
     m.includes("não autenticado") ||
     m.includes("nao autenticado") ||
     m.includes("faça login") ||
-    m.includes("faca login")
+    m.includes("faca login") ||
+    m.includes("unauthorized") ||
+    m.includes("http error: 401") ||
+    (m.includes("unexpected response") && m.includes("401"))
   );
 }
 
@@ -33,6 +36,7 @@ export function isTransientUserMessage(message: string): boolean {
 export function resolveActionErrorCode(message: string): ActionErrorCode | undefined {
   if (isStaleServerActionError(message)) return undefined;
   if (isSessionExpiredSyncError(message)) return "session";
+  if (message.toLowerCase().includes("unexpected response")) return "session";
   if (isPermanentBusinessSyncError(message)) return "business";
   if (isTransientSyncError(message) || isTransientUserMessage(message)) return "transient";
   return undefined;

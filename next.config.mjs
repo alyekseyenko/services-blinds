@@ -10,7 +10,6 @@ const nextConfig = {
       'scripts/**',
       'docs/**',
       'e2e/**',
-      '**/*.sql',
       '**/*.md',
       '**/*.docx',
       '**/*.jpg',

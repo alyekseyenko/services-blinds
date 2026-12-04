@@ -5,6 +5,35 @@ import { CHANGELOG_ENTRIES_ARCHIVE } from "./entriesArchive";
 /** Mais recente primeiro. Validado em `changelog.test.ts`. */
 const CHANGELOG_ENTRIES_RECENT: ChangelogEntry[] = [
   {
+    id: "2026-12-04-medicoes-guardar-antes-fechar",
+    date: "2026-12-04",
+    system: "app",
+    category: "melhoria",
+    audience: ["tecnicos"],
+    title: "Medições: obrigatório «Guardar» antes de concluir",
+    summary:
+      "Já não basta ter medidas escritas no ecrã: é preciso tocar em Guardar. O logout também avisa se ficou algum rascunho de medições só no telemóvel.",
+    highlights: [
+      "Concluir visita de tirar medidas só depois de Guardar ou com medições já no CRM.",
+      "Terminar sessão com rascunho por guardar mostra aviso, tal como a fila de sync.",
+    ],
+  },
+  {
+    id: "2026-12-04-fila-sync-visita",
+    date: "2026-12-04",
+    system: "app",
+    category: "melhoria",
+    audience: ["tecnicos"],
+    title: "Fila de sincronização mais segura ao fechar visitas",
+    summary:
+      "A app só deixa concluir ou cancelar quando medições, fotos e serviços no local já sincronizaram. Depois de guardar online, entradas antigas na fila deixam de voltar a gravar por cima.",
+    highlights: [
+      "Se a sessão expirar com alterações pendentes, a fila pausa até voltares a iniciar sessão.",
+      "Tablets partilhados: a fila fica associada ao técnico que criou cada entrada.",
+      "Serviço extra offline mantém a ordem certa (em curso antes do fecho).",
+    ],
+  },
+  {
     id: "2026-12-04-imprimir-nota-crm-cliente",
     date: "2026-12-04",
     system: "app",

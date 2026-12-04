@@ -30,6 +30,12 @@ describe("syncQueuePolicy", () => {
     ).toBe(true);
   });
 
+  it("classifica unexpected response como sessão", () => {
+    expect(resolveActionErrorCode("An unexpected response was received from the server.")).toBe(
+      "session"
+    );
+  });
+
   it("classifica sessão expirada e cliente desatualizado", () => {
     expect(isSessionExpiredSyncError("Não autenticado.")).toBe(true);
     expect(isStaleServerActionError("Server Action \"x\" was not found on the server.")).toBe(true);

@@ -27,14 +27,20 @@ function loadInitialState() {
       if (Array.isArray(data)) {
         const now = Date.now();
         const MAX_AGE_MS = 60 * 60 * 1000; // 60 minutos
+        let prunedOnLoad = false;
         data.forEach((loc: TechnicianLocation) => {
           if (loc.technicianId && loc.lastUpdate) {
             const age = now - new Date(loc.lastUpdate).getTime();
             if (age < MAX_AGE_MS) {
               memoryStore.set(loc.technicianId, loc);
+            } else {
+              prunedOnLoad = true;
             }
           }
         });
+        if (prunedOnLoad) {
+          persistToFile();
+        }
       }
     }
   } catch {
@@ -72,6 +78,7 @@ export const locationStore = {
     loadInitialState();
     const now = Date.now();
     const active: TechnicianLocation[] = [];
+    let staleRemoved = false;
 
     memoryStore.forEach((loc, id) => {
       const age = now - new Date(loc.lastUpdate).getTime();
@@ -79,10 +86,11 @@ export const locationStore = {
         active.push(loc);
       } else {
         memoryStore.delete(id);
+        staleRemoved = true;
       }
     });
 
-    if (memoryStore.size !== active.length) {
+    if (staleRemoved) {
       persistToFile();
     }
 

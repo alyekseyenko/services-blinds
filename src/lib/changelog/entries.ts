@@ -5,6 +5,19 @@ import { CHANGELOG_ENTRIES_ARCHIVE } from "./entriesArchive";
 /** Mais recente primeiro. Validado em `changelog.test.ts`. */
 const CHANGELOG_ENTRIES_RECENT: ChangelogEntry[] = [
   {
+    id: "2026-12-04-mapa-gps-nao-reaparece",
+    date: "2026-12-04",
+    system: "app",
+    category: "correcao",
+    audience: ["admin"],
+    title: "Mapa: GPS antigo deixa de voltar após reinício",
+    summary:
+      "Quando o mapa descarta um GPS antigo, a posição também sai do ficheiro no servidor — já não reaparece fantasma após reinício do contentor.",
+    highlights: [
+      "Comportamento alinhado com o que o painel já filtrava em memória.",
+    ],
+  },
+  {
     id: "2026-12-04-seguranca-operacao-mes1",
     date: "2026-12-04",
     system: "app",

@@ -7,7 +7,16 @@ const optionalUrl = z.preprocess((value) => {
   return trimmed === '' ? undefined : trimmed;
 }, z.string().url().optional());
 
-const envSchema = z.object({
+/** `.env.example` leaves optional secrets as `KEY=` — treat as undefined, not invalid. */
+function optionalNonemptyString<T extends z.ZodTypeAny>(schema: T) {
+  return z.preprocess((value) => {
+    if (typeof value !== 'string') return value;
+    const trimmed = value.trim();
+    return trimmed === '' ? undefined : trimmed;
+  }, schema);
+}
+
+export const envSchema = z.object({
   TWENTY_API_URL: z.string().url(),
   TWENTY_API_KEY: z.string().min(10),
   TWENTY_METADATA_URL: optionalUrl,
@@ -15,12 +24,12 @@ const envSchema = z.object({
   NEXTAUTH_URL: optionalUrl,
   NEXTAUTH_SECRET: z.string().min(16, 'NEXTAUTH_SECRET must be at least 16 characters'),
   N8N_WEBHOOK_URL: z.string().url().optional().or(z.literal('')),
-  N8N_WEBHOOK_SECRET: z.string().min(16).optional(),
+  N8N_WEBHOOK_SECRET: optionalNonemptyString(z.string().min(16).optional()),
   NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: z.string().optional(),
   NEXT_PUBLIC_APP_URL: optionalUrl,
-  VAPID_PUBLIC_KEY: z.string().min(10).optional(),
-  VAPID_PRIVATE_KEY: z.string().min(10).optional(),
-  PUBLIC_LINK_SECRET: z.string().min(16).optional(),
+  VAPID_PUBLIC_KEY: optionalNonemptyString(z.string().min(10).optional()),
+  VAPID_PRIVATE_KEY: optionalNonemptyString(z.string().min(10).optional()),
+  PUBLIC_LINK_SECRET: optionalNonemptyString(z.string().min(16).optional()),
   PUBLIC_LINK_TTL_DAYS: z.coerce.number().int().positive().optional(),
   VOICE_PROVIDER: z.preprocess((value) => {
     if (typeof value !== 'string') return value;
@@ -28,8 +37,8 @@ const envSchema = z.object({
     if (trimmed === '' || (trimmed !== 'openai' && trimmed !== 'google')) return undefined;
     return trimmed;
   }, z.enum(['openai', 'google']).optional()),
-  OPENAI_API_KEY: z.string().min(1).optional(),
-  GOOGLE_SPEECH_API_KEY: z.string().min(1).optional(),
+  OPENAI_API_KEY: optionalNonemptyString(z.string().min(1).optional()),
+  GOOGLE_SPEECH_API_KEY: optionalNonemptyString(z.string().min(1).optional()),
 });
 
 const isServer = typeof window === 'undefined';

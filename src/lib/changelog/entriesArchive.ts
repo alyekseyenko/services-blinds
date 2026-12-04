@@ -3,6 +3,19 @@ import type { ChangelogEntry } from "./schema";
 /** Arquivo (out/2026 e anteriores). Continua a ordem de `entries.ts` — mais recente primeiro. */
 export const CHANGELOG_ENTRIES_ARCHIVE: ChangelogEntry[] = [
   {
+    id: "2026-11-20-correcao-v3-versoes-medicoes",
+    date: "2026-11-20",
+    system: "app",
+    category: "correcao",
+    audience: ["tecnicos", "admin"],
+    title: "V3: Correção de versões duplicadas ao guardar medidas",
+    summary:
+      "Corrigido o bug em que cada clique em Guardar nas medições criava uma nova versão (v1, v2, v3…).",
+    highlights: [
+      "Guardar medidas durante a mesma visita atualiza a mesma versão (uma versão por visita).",
+    ],
+  },
+  {
     id: "2026-11-16-updates-v2-validacao-anexos-lembretes",
     date: "2026-11-16",
     system: "both",

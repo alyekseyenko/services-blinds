@@ -5,6 +5,19 @@ import { CHANGELOG_ENTRIES_ARCHIVE } from "./entriesArchive";
 /** Mais recente primeiro. Validado em `changelog.test.ts`. */
 const CHANGELOG_ENTRIES_RECENT: ChangelogEntry[] = [
   {
+    id: "2026-12-04-ceo-metricas-armazem",
+    date: "2026-12-04",
+    system: "app",
+    category: "correcao",
+    audience: ["ceo", "admin"],
+    title: "Painel CEO: métricas voltam a carregar",
+    summary:
+      "O painel executivo falhava por um erro técnico nas estatísticas de armazém; as métricas comerciais e de operações voltam a aparecer.",
+    highlights: [
+      "Tentar de novo deixa de ser necessário após este deploy.",
+    ],
+  },
+  {
     id: "2026-12-04-csp-enforce",
     date: "2026-12-04",
     system: "app",
@@ -561,19 +574,6 @@ const CHANGELOG_ENTRIES_RECENT: ChangelogEntry[] = [
       "Hora de início e fim opcional (também no agendamento de rotas em massa) com aviso de conflitos.",
       "Preferências de Som e Vibração para notificações na app.",
       "Admin pode inserir medidas manualmente (modo SOS) e trocar o tipo de serviço já agendado em tempo real.",
-    ],
-  },
-  {
-    id: "2026-11-20-correcao-v3-versoes-medicoes",
-    date: "2026-11-20",
-    system: "app",
-    category: "correcao",
-    audience: ["tecnicos", "admin"],
-    title: "V3: Correção de versões duplicadas ao guardar medidas",
-    summary:
-      "Corrigido o bug em que cada clique em Guardar nas medições criava uma nova versão (v1, v2, v3…).",
-    highlights: [
-      "Guardar medidas durante a mesma visita atualiza a mesma versão (uma versão por visita).",
     ],
   },
 ];

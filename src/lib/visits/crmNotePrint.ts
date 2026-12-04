@@ -186,44 +186,44 @@ export function buildCrmNotePrintHtml(
 </html>`;
 }
 
-export type PrintCrmNoteResult = "printed" | "popup_blocked";
-
-/** Abre janela de impressão do browser (só painel admin / escritório). */
-export function printCrmNoteSheet(
-  ctx: CrmNotePrintContext,
-  note: CrmNotePrintNote
-): PrintCrmNoteResult {
-  if (typeof window === "undefined") return "popup_blocked";
+/** Dispara impressão via iframe oculto (evita bloqueio de pop-ups). */
+export function printCrmNoteSheet(ctx: CrmNotePrintContext, note: CrmNotePrintNote): void {
+  if (typeof document === "undefined") return;
 
   const html = buildCrmNotePrintHtml(ctx, note);
-  const printWindow = window.open("", "_blank", "noopener,noreferrer,width=800,height=900");
-  if (!printWindow) return "popup_blocked";
+  const iframe = document.createElement("iframe");
+  iframe.setAttribute("title", "Impressão da nota do CRM");
+  iframe.setAttribute("aria-hidden", "true");
+  iframe.style.cssText =
+    "position:fixed;width:0;height:0;border:0;clip:rect(0,0,0,0);overflow:hidden";
+  document.body.appendChild(iframe);
 
-  printWindow.document.open();
-  printWindow.document.write(html);
-  printWindow.document.close();
+  const frameWindow = iframe.contentWindow;
+  const frameDoc = frameWindow?.document;
+  if (!frameWindow || !frameDoc) {
+    iframe.remove();
+    return;
+  }
+
+  frameDoc.open();
+  frameDoc.write(html);
+  frameDoc.close();
 
   const runPrint = () => {
     try {
-      printWindow.focus();
-      printWindow.print();
+      frameWindow.focus();
+      frameWindow.print();
     } catch {
       /* ignore */
     }
     window.setTimeout(() => {
-      try {
-        printWindow.close();
-      } catch {
-        /* ignore */
-      }
-    }, 500);
+      iframe.remove();
+    }, 1500);
   };
 
-  if (printWindow.document.readyState === "complete") {
-    runPrint();
+  if (frameDoc.readyState === "complete") {
+    window.setTimeout(runPrint, 0);
   } else {
-    printWindow.addEventListener("load", runPrint, { once: true });
+    iframe.addEventListener("load", runPrint, { once: true });
   }
-
-  return "printed";
 }

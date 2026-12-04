@@ -95,7 +95,11 @@ export function OpportunityNotesSection(props: {
         ) : (
           <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
             {notes.map((note) => (
-              <div key={note.id} className="rounded-xl border-2 border-border bg-muted p-3">
+              <div
+                key={note.id}
+                tabIndex={0}
+                className="group/note rounded-xl border-2 border-border bg-muted p-3 outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
+              >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">

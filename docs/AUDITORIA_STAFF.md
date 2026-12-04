@@ -225,4 +225,16 @@ Foi executado `npx vitest run src/lib/__tests__/_audit_repro.tmp.test.ts` (10 te
 
 ---
 
+## Apêndice C — Estado de implementação (2026-12-04)
+
+| Faixa | Itens | Notas |
+|-------|--------|--------|
+| Semana 1 | D-01–D-11, D-07–D-10 | Deploy + CI migrações |
+| Mês 1 | D-15–D-18, D-22–D-28, D-30 | APIs seguras, armazém, alertas webhook (2× CRITICAL) |
+| Fecho | D-12–D-14, D-19–D-21, D-31–D-40, ADR 014–018 | Concorrência medições, soft-delete quoting, backup doc |
+
+**Em aberto / decisão operacional:** D-32 (`git filter-repo` ou aceitar repo privado), D-37 (remover `@google-cloud/speech` só se streaming Google descontinuado), D-28 (CSP em *enforce* após revistar report-only), E2E completo offline→online com sessão real (credenciais CI).
+
+---
+
 *Documento gerado no âmbito da auditoria staff. Não substitui pentest externo nem revisão legal RGPD.*

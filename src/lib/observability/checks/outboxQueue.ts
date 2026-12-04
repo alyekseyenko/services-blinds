@@ -14,7 +14,7 @@ export const outboxQueueCheck = defineE2ECheck({
   remediation:
     "Open failed events in outbox scratch data, fix webhook URL, then Reprocess Outbox.",
   async run() {
-    const stats = outboxQueue.getStats();
+    const stats = await outboxQueue.getStats();
     const missingWebhookSecret =
       process.env.NODE_ENV === "production" && !getN8nWebhookSecret();
 

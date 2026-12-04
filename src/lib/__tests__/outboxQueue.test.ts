@@ -56,7 +56,7 @@ describe('Transactional Outbox Pattern & Idempotency', () => {
     expect(result.eventId).toBeDefined();
     expect(elapsed).toBeLessThan(500);
 
-    const stats = outboxQueue.getStats();
+    const stats = await outboxQueue.getStats();
     expect(stats.pending).toBeGreaterThanOrEqual(1);
   });
 
@@ -170,7 +170,7 @@ describe('Transactional Outbox Pattern & Idempotency', () => {
     expect(headers['Idempotency-Key']).toBe('idemp-1');
   });
 
-  it('prunes stale pending events that still target localhost', () => {
+  it('prunes stale pending events that still target localhost', async () => {
     const staleCreatedAt = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString();
     const events = [
       {
@@ -201,10 +201,10 @@ describe('Transactional Outbox Pattern & Idempotency', () => {
     fs.mkdirSync(path.dirname(outboxFile), { recursive: true });
     fs.writeFileSync(outboxFile, JSON.stringify(events, null, 2));
 
-    const result = outboxQueue.pruneStalePending();
+    const result = await outboxQueue.pruneStalePending();
     expect(result.pruned).toBe(1);
 
-    const stats = outboxQueue.getStats();
+    const stats = await outboxQueue.getStats();
     expect(stats.pending).toBe(1);
   });
 

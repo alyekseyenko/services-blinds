@@ -23,6 +23,10 @@ const PT_BUSINESS_PATTERNS: { test: (m: string) => boolean; message: string }[] 
     message: "Dados de medições inválidos. Verifique os campos obrigatórios.",
   },
   {
+    test: (m) => m.includes("atualizada noutro ecrã"),
+    message: "A ficha foi atualizada noutro ecrã. Actualize a agenda e volte a guardar.",
+  },
+  {
     test: (m) => m.includes("pipeline") && m.includes("conflito"),
     message: "O CRM recusou a alteração de fase. Verifique o estado no painel.",
   },

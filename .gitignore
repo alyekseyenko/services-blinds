@@ -80,6 +80,7 @@ foto_gostosa.jpg
 .n8n-*
 .twenty-*
 .n8n-workflow-*.json
+docs/n8n/
 
 # local migration / dedupe logs
 dedupe-live.log

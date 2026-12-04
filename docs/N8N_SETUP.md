@@ -4,7 +4,7 @@ This app uses **n8n** for outbound automations: client notifications (WhatsApp, 
 
 The app **never blocks the UI** on n8n. Events go through a **transactional outbox** (`src/lib/outboxQueue.ts`): `enqueue` persists a `PENDING` event and returns immediately; `outboxDrain` (every 30s) and a fire-and-forget `processEvent` deliver to n8n with exponential backoff, idempotency keys, and dead-letter reprocessing from `/admin/observabilidade`.
 
-> **Security:** Use placeholder URLs in Git. Set real webhook URLs only in the server `.env.local`. See [docs/PRODUCTION_ENV.md](docs/PRODUCTION_ENV.md).
+> **Security:** Use placeholder URLs in Git. Set real webhook URLs only in the server `.env.local`. See [PRODUCTION_ENV.md](./PRODUCTION_ENV.md).
 
 ---
 
@@ -60,7 +60,7 @@ Set these in `.env.local` on the server (copy from `.env.example`):
 | `http://localhost:5678/webhook-test/blinds-service-reports` | Service reports |
 | `http://localhost:5678/webhook-test/app-push-subscription` | Push subscriptions |
 
-> **Docker production:** n8n runs in a **separate container**. The app container cannot reach `localhost:5678` on the host. You **must** set HTTPS webhook URLs in `.env.local` — see [docs/PRODUCTION_ENV.md](docs/PRODUCTION_ENV.md).
+> **Docker production:** n8n runs in a **separate container**. The app container cannot reach `localhost:5678` on the host. You **must** set HTTPS webhook URLs in `.env.local` — see [PRODUCTION_ENV.md](./PRODUCTION_ENV.md).
 
 ### Production checklist
 
@@ -86,7 +86,7 @@ N8N_FORM_CONFIRM_URL=https://n8n.yourcompany.com/form/confirm-technical-visit
 
 ### Weekly team changelog email (pull)
 
-The app serves `GET /api/changelog/digest` (header `X-Webhook-Secret`) for n8n to build the weekly “Atualizações” email from `src/lib/changelog/entries.ts`. Setup: [docs/n8n/WEEKLY_CHANGELOG_EMAIL.md](docs/n8n/WEEKLY_CHANGELOG_EMAIL.md).
+The app serves `GET /api/changelog/digest` (header `X-Webhook-Secret`) for n8n to build the weekly “Atualizações” email from `src/lib/changelog/entries.ts`. Setup: optional weekly changelog digest email via n8n (local ops runbook only — not in this public repo).
 
 ---
 
@@ -232,7 +232,7 @@ flowchart TB
 
 Relevant checks: `env-scheduling-webhook`, `n8n-webhook-routing`, `n8n-scheduling-webhook-live`, `n8n-form-endpoint-live`, `outbox-queue-health`.
 
-See [docs/E2E_OBSERVABILITY_SUITE.md](docs/E2E_OBSERVABILITY_SUITE.md).
+See [E2E_OBSERVABILITY_SUITE.md](./E2E_OBSERVABILITY_SUITE.md).
 
 **Manual smoke test:**
 
@@ -269,7 +269,7 @@ See [docs/E2E_OBSERVABILITY_SUITE.md](docs/E2E_OBSERVABILITY_SUITE.md).
 
 ## Related docs
 
-- [README.md](README.md) — project overview
-- [docs/END_TO_END_BUSINESS_FLOW.md](docs/END_TO_END_BUSINESS_FLOW.md) — full business lifecycle
-- [TWENTY_CRM_SETUP.md](TWENTY_CRM_SETUP.md) — CRM field mapping
-- [docs/PRODUCTION_ENV.md](docs/PRODUCTION_ENV.md) — server-only configuration
+- [README.md](../README.md) — project overview
+- [END_TO_END_BUSINESS_FLOW.md](./END_TO_END_BUSINESS_FLOW.md) — full business lifecycle
+- [TWENTY_CRM_SETUP.md](./TWENTY_CRM_SETUP.md) — CRM field mapping
+- [PRODUCTION_ENV.md](./PRODUCTION_ENV.md) — server-only configuration

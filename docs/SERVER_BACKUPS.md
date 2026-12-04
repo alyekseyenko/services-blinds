@@ -8,7 +8,7 @@ Executar **apenas no servidor** (`/root/app-tecnicos`). Não commitar dumps.
 |------|------|
 | Medições (Postgres) | `docker exec technician-measurements-db pg_dump -U measurements measurements` |
 | Dados da app (outbox, cache) | volume Docker `technician-app-data` → tar |
-| Twenty CRM | já documentado em `DEPLOY_HETZNER.md` (`twenty-db`) |
+| Twenty CRM | já documentado em [DEPLOY_HETZNER.md](./DEPLOY_HETZNER.md) (`twenty-db`) |
 
 ## Cron diário (exemplo 03:15)
 

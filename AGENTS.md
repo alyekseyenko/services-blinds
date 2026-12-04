@@ -126,7 +126,7 @@ src/
 └── proxy.ts           # Auth middleware + route RBAC
 ```
 
-Supporting docs: [README.md](./README.md), [ARCHITECTURE_MASTER_BLUEPRINT.md](./ARCHITECTURE_MASTER_BLUEPRINT.md), [docs/PRODUCTION_ENV.md](./docs/PRODUCTION_ENV.md), [docs/adrs/](./docs/adrs/).
+Supporting docs: [README.md](./README.md), [ARCHITECTURE_MASTER_BLUEPRINT.md](./docs/ARCHITECTURE_MASTER_BLUEPRINT.md), [docs/PRODUCTION_ENV.md](./docs/PRODUCTION_ENV.md), [docs/adrs/](./docs/adrs/).
 
 ---
 

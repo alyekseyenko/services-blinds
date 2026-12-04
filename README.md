@@ -14,6 +14,10 @@ UI copy is **Portuguese (Portugal)**. This README is English so a recruiter can 
 
 > No customer PII, no real company name, no production hosts or keys. Secrets live only in server `.env.local`.
 
+### Role & scope
+
+**Sole architect and lead engineer** (design → build → operate) for this production system: multi-role offline PWA, Twenty CRM integration, warehouse and CEO surfaces, HMAC public portals, transactional outbox to n8n, and SRE observability. **~20 daily users** across technicians, warehouse, ops, executive, and support — real field operations, anonymized in this public repo.
+
 ---
 
 ## Why it exists (the business problem)
@@ -241,10 +245,10 @@ Older entries remain in `entriesArchive.ts` inside the repo (still anonymized pr
 | Doc | When to open it |
 |-----|-----------------|
 | [END_TO_END_BUSINESS_FLOW.md](docs/END_TO_END_BUSINESS_FLOW.md) | Stage machine across CRM, field, n8n |
-| [ARCHITECTURE_MASTER_BLUEPRINT.md](ARCHITECTURE_MASTER_BLUEPRINT.md) | Long-form design |
+| [ARCHITECTURE_MASTER_BLUEPRINT.md](docs/ARCHITECTURE_MASTER_BLUEPRINT.md) | Long-form design |
 | [E2E_OBSERVABILITY_SUITE.md](docs/E2E_OBSERVABILITY_SUITE.md) | How we know automations still work |
 | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) | Outdoor PWA UX (48px targets, contrast) |
-| [DEPLOY_HETZNER.md](DEPLOY_HETZNER.md) | Docker / VPS pattern (no real IPs) |
+| [DEPLOY_HETZNER.md](docs/DEPLOY_HETZNER.md) | Docker / VPS pattern (no real IPs) |
 | [AGENTS.md](AGENTS.md) | How the codebase is supposed to grow |
 
 ---
@@ -254,7 +258,6 @@ Older entries remain in `entriesArchive.ts` inside the repo (still anonymized pr
 - Never commit `.env.local`, keys, or production URLs.
 - This GitHub copy uses placeholders (`yourcompany.com`). Deploy scripts stay gitignored.
 - Internal ops notes are not a live incident log.
-- Untracked `docs/n8n/` may contain production hostnames — keep it local; do not publish real domains in commits.
 
 ## License
 

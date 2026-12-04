@@ -351,7 +351,7 @@ export default function AdminMapView({
             />
 
             {mapDisplayMode === "map" && !streetViewOpen ? (
-              <div className="pointer-events-none absolute left-4 right-16 top-4 z-10 flex flex-wrap items-center gap-2 sm:right-20">
+              <div className="pointer-events-none absolute left-4 right-4 top-4 z-10 flex flex-wrap items-center gap-2">
                 <AdminMapFiltersBar {...filtersBarProps} layout="overlay" />
 
                 {techniciansLocations.length > 0 && (

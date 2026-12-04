@@ -4,6 +4,13 @@ import type { WarehouseGroup, WarehouseService } from "@/lib/warehouse/types";
 import { getProductTypeLabel } from "@/lib/measurements/labels";
 import { isMeasurementsDbConfigured, measurementsQuery } from "./db/client";
 
+const POSTGRES_UUID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function isPostgresUuid(id: string): boolean {
+  return POSTGRES_UUID.test(id);
+}
+
 type CrmPrepOpportunity = {
   id: string;
   name: string;
@@ -163,10 +170,10 @@ export async function fetchCeoWarehouseItemStatsFromDb(
   if (!isMeasurementsDbConfigured()) return null;
 
   const scopedIds =
-    opportunityIds?.map((id) => id.trim()).filter((id) => id.length > 0) ?? [];
+    opportunityIds?.map((id) => id.trim()).filter((id) => isPostgresUuid(id)) ?? [];
   const oppFilter =
     scopedIds.length > 0
-      ? ` AND ms.opportunity_id = ANY($1::text[])`
+      ? ` AND ms.opportunity_id = ANY($1::uuid[])`
       : "";
 
   const rows = await measurementsQuery<{ is_prepared: boolean; warehouse_state: string }>(

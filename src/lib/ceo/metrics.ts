@@ -85,16 +85,18 @@ export async function fetchCeoMetricsFromCRM(
       );
     }
     if (warehouseRes.status === "rejected") {
-      throw new Error(
-        warehouseRes.reason instanceof Error
-          ? warehouseRes.reason.message
-          : "Não foi possível carregar itens de armazém para o painel CEO."
+      console.error(
+        "[fetchCeoMetricsFromCRM] Armazém indisponível; métricas comerciais continuam:",
+        warehouseRes.reason
       );
     }
 
     const filteredOpps = oppsRes.value;
     const allTaskNodes = tasksRes.value;
-    const { dbWarehouseStats, itemNodes } = warehouseRes.value;
+    const { dbWarehouseStats, itemNodes } =
+      warehouseRes.status === "fulfilled"
+        ? warehouseRes.value
+        : { dbWarehouseStats: null, itemNodes: [] };
 
     const financial = computeCeoFinancialMetrics(filteredOpps);
     const monthlyEvolution = computeCeoMonthlyEvolution(filteredOpps);

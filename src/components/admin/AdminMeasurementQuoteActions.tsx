@@ -7,6 +7,20 @@ function quotePublicBase(): string {
   return (process.env.NEXT_PUBLIC_QUOTING_URL || "").replace(/\/$/, "");
 }
 
+export function measurementQuoteActionLink(
+  item: MeasurementSheetListEntry
+): { href: string; label: string } | null {
+  const base = quotePublicBase();
+  if (!base) return null;
+  const hasBudget = Boolean(item.quoteBudgetId);
+  return {
+    href: item.quoteBudgetUrl
+      ? item.quoteBudgetUrl
+      : `${base}/?measurement_sheet_id=${encodeURIComponent(item.sheetId)}`,
+    label: hasBudget ? "Abrir orçamento" : "Orçamentar",
+  };
+}
+
 export function formatQuoteStatusLabel(item: MeasurementSheetListEntry): string {
   if (!item.quoteBudgetNumber) return "Sem orçamento";
   const stale =
@@ -24,15 +38,9 @@ export function AdminMeasurementQuoteActions({
   item: MeasurementSheetListEntry;
   compact?: boolean;
 }) {
-  const base = quotePublicBase();
-  if (!base) return null;
-
-  const href = item.quoteBudgetUrl
-    ? item.quoteBudgetUrl
-    : `${base}/?measurement_sheet_id=${encodeURIComponent(item.sheetId)}`;
-
-  const hasBudget = Boolean(item.quoteBudgetId);
-  const label = hasBudget ? "Abrir orçamento" : "Orçamentar";
+  const action = measurementQuoteActionLink(item);
+  if (!action) return null;
+  const { href, label } = action;
 
   return (
     <a

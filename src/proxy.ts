@@ -30,6 +30,10 @@ export default withAuth(
     const role = roleFromToken(token?.role);
 
     if (isApiRoute) {
+      if (pathname.startsWith("/api/csp-report")) {
+        return NextResponse.next();
+      }
+
       if (!token || !role) {
         return NextResponse.json(
           { error: "Não autenticado. Faça login para aceder a esta API." },
@@ -104,7 +108,14 @@ export default withAuth(
   {
     callbacks: {
       authorized: ({ token, req }) => {
-        const publicPaths = ["/api/auth", "/api/health", "/avaliacao", "/cancelamento"];
+        const publicPaths = [
+          "/api/auth",
+          "/api/health",
+          "/api/csp-report",
+          "/avaliacao",
+          "/cancelamento",
+          "/privacidade",
+        ];
         const pathname = req.nextUrl.pathname;
         if (publicPaths.some((p) => pathname.startsWith(p))) {
           return true;
@@ -127,6 +138,8 @@ export const config = {
     "/medicoes/:path*",
     "/avaliacao/:path*",
     "/cancelamento/:path*",
+    "/privacidade",
+    "/api/csp-report",
     "/api/opportunities/:path*",
     "/api/tasks/:path*",
     "/api/members/:path*",

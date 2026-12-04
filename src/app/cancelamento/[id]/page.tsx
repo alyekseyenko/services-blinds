@@ -5,6 +5,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import { XCircle, Send, CheckCircle2, AlertTriangle, Home } from "lucide-react";
 import { cancelAppointmentAction } from "@/actions/public-portal-actions";
 import { COMPANY_LABEL, COMPANY_WEBSITE } from "@/lib/branding";
+import { PrivacyFooterLink } from "@/components/ui/PrivacyFooterLink";
 
 export default function ClienteCancelamento() {
   const { id } = useParams<{ id: string }>();
@@ -147,6 +148,9 @@ export default function ClienteCancelamento() {
 
           <p className="text-center text-xs text-muted-foreground font-bold uppercase tracking-widest pt-2">
             {COMPANY_LABEL} — Assistência Técnica
+          </p>
+          <p className="text-center">
+            <PrivacyFooterLink />
           </p>
         </form>
       </div>

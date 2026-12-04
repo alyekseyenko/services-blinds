@@ -1,6 +1,7 @@
 "use client";
 
 import { Dialog } from "@/components/ui/Dialog";
+import { PrivacyFooterLink } from "@/components/ui/PrivacyFooterLink";
 
 type VoiceDictationConsentDialogProps = {
   open: boolean;
@@ -49,6 +50,9 @@ export function VoiceDictationConsentDialog({
         <p>
           Pode recusar e continuar a escrever à mão. A escolha fica guardada neste dispositivo
           (mesmo após fechar a app).
+        </p>
+        <p>
+          <PrivacyFooterLink />
         </p>
       </div>
     </Dialog>

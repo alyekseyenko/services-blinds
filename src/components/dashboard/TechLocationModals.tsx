@@ -2,6 +2,7 @@
 
 import { MapPin, X } from "lucide-react";
 import { CLIENT_PREF_KEYS } from "@/lib/clientPreferences";
+import { PrivacyFooterLink } from "@/components/ui/PrivacyFooterLink";
 
 export function TechLocationConsentBanner({
   onOpenRgpd,
@@ -104,7 +105,8 @@ export function TechRgpdModal({ onClose }: { onClose: () => void }) {
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-border bg-muted p-4">
+        <div className="flex flex-col items-end gap-3 border-t border-border bg-muted p-4 sm:flex-row sm:items-center sm:justify-between">
+          <PrivacyFooterLink />
           <button
             type="button"
             onClick={onClose}

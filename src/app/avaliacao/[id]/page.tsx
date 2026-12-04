@@ -5,6 +5,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import { Star, Send, CheckCircle2, MessageSquare, Heart, AlertTriangle } from "lucide-react";
 import { submitEvaluationAction } from "@/actions/public-portal-actions";
 import { COMPANY_LABEL, COMPANY_WEBSITE } from "@/lib/branding";
+import { PrivacyFooterLink } from "@/components/ui/PrivacyFooterLink";
 
 export default function ClienteAvaliacao() {
   const { id } = useParams<{ id: string }>();
@@ -185,6 +186,9 @@ export default function ClienteAvaliacao() {
 
           <p className="text-center text-xs text-muted-foreground font-bold uppercase tracking-widest">
             {COMPANY_LABEL} — Qualidade e Confiança
+          </p>
+          <p className="text-center">
+            <PrivacyFooterLink />
           </p>
         </form>
       </div>

@@ -5,6 +5,21 @@ import { CHANGELOG_ENTRIES_ARCHIVE } from "./entriesArchive";
 /** Mais recente primeiro. Validado em `changelog.test.ts`. */
 const CHANGELOG_ENTRIES_RECENT: ChangelogEntry[] = [
   {
+    id: "2026-12-04-privacidade-csp-backups",
+    date: "2026-12-04",
+    system: "app",
+    category: "novidade",
+    audience: ["todos"],
+    title: "Página de privacidade e reforços de segurança",
+    summary:
+      "Nova página pública /privacidade (RGPD), relatórios de Content-Security-Policy e documentação de backups com alertas opcionais.",
+    highlights: [
+      "Portais de avaliação/cancelamento e login com link para privacidade.",
+      "CSP em modo relatório antes de bloquear scripts externos legítimos (Maps).",
+      "Operação: restore de backup e webhooks de alerta documentados no servidor.",
+    ],
+  },
+  {
     id: "2026-12-04-medicoes-concorrencia-orcamentos",
     date: "2026-12-04",
     system: "app",
@@ -562,38 +577,6 @@ const CHANGELOG_ENTRIES_RECENT: ChangelogEntry[] = [
       "Fotos e ficheiros anexados no CRM/App passam a ficar acessíveis ao técnico na ficha.",
       "E-mail automático (n8n) e vista de Pagamentos Pendentes com tabela de pedidos com vários serviços.",
       "Visualização de fotos nos detalhes do serviço melhorada.",
-    ],
-  },
-  {
-    id: "2026-11-12-updates-v1-streetview-medicoes-notas",
-    date: "2026-11-12",
-    system: "both",
-    category: "novidade",
-    audience: ["admin", "tecnicos", "armazem"],
-    title: "V1: Street View, notas no mapa e medições com reciclagem 90 dias",
-    summary:
-      "Vista de rua (Pegman) no mapa, notas do CRM diretamente no serviço, edição/eliminação de medições com recuperação até 90 dias e método de pagamento visível.",
-    highlights: [
-      "Boneco Pegman no mapa para abrir Street View no local do serviço.",
-      "Admin pode editar e apagar medições (com registo de quem alterou) e recuperar em Apagadas até 90 dias.",
-      "Método de pagamento da reparação (TPA local/sede, transferência, numerário) visível após conclusão.",
-      "Notas do CRM na ficha do mapa e correção do bug em que a nota não aparecia ao criar serviço.",
-      "Técnicos passam a consultar o histórico de medições em modo só leitura.",
-    ],
-  },
-  {
-    id: "2026-11-11-rota-hoje-urgentes-versoes",
-    date: "2026-11-11",
-    system: "app",
-    category: "melhoria",
-    audience: ["tecnicos", "admin"],
-    title: "Rota do dia (Maps/Waze), visitas urgentes e hora por versão",
-    summary:
-      "Atalho direto para abrir a rota do dia no Google Maps ou Waze, destaque a vermelho para visitas urgentes e data/hora própria em cada versão de medição.",
-    highlights: [
-      "«Ver rota de hoje» no mapa do técnico com botões Sair da rota, Google Maps e Waze.",
-      "Visitas marcadas como urgentes destacam-se a vermelho no aviso do técnico.",
-      "Cada versão da ficha de medições (v1, v2, v3…) guarda a sua própria data e hora.",
     ],
   },
 ];

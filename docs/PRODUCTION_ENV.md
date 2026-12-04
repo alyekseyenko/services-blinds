@@ -206,6 +206,39 @@ Configurar fora da VPS (UptimeRobot ou Better Stack, plano gratuito):
 
 O endpoint público devolve `503` se o Twenty ou a base de medições falharem.
 
+## Alertas operacionais (webhook n8n)
+
+Quando escolheres o canal (email, Telegram, etc.):
+
+1. Criar workflow n8n **`alertas-ops`**: nó **Webhook** (POST, path secreto) → nó de notificação.
+2. Copiar o URL do webhook para:
+   - **`OBSERVABILITY_ALERT_WEBHOOK_URL`** em `.env.local` (app — lido em runtime; `docker compose up -d` recria o contentor).
+   - **`BACKUP_ALERT_WEBHOOK_URL`** em `/root/.backup-technician-app.env` (scripts de backup no host).
+3. Payload JSON sem PII (campos `source`, `stage`/`message`, `host`, `timestamp`).
+
+## Privacidade (RGPD)
+
+Preencher no `.env.local` da VPS (sem rebuild):
+
+```env
+PRIVACY_CONTROLLER_NAME=…
+PRIVACY_CONTROLLER_NIF=…
+PRIVACY_CONTROLLER_ADDRESS=…
+PRIVACY_CONTACT_EMAIL=privacidade@…
+```
+
+Checklist organizacional: [RGPD_CHECKLIST.md](./RGPD_CHECKLIST.md).
+
+## CSP (fase B)
+
+Após 5–7 dias em report-only, rever `/app/data/csp_violation_reports.json` e activar bloqueio:
+
+```env
+CSP_ENFORCE=true
+```
+
+Rebuild: `docker compose --env-file .env.local up -d --build`. Ver [adrs/019-csp-enforcement.md](./adrs/019-csp-enforcement.md).
+
 ## Backups
 
 Ver [SERVER_BACKUPS.md](./SERVER_BACKUPS.md) para cron de `measurements-db` e volume `technician-app-data`.

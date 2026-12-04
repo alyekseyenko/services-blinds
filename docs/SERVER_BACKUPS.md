@@ -97,13 +97,102 @@ set -a && . /root/.backup-technician-app.env && set +a
 aws s3 ls "s3://${S3_BUCKET}/${S3_PREFIX%/}/" --endpoint-url "$S3_ENDPOINT" | wc -l   # ≤5 pastas
 ```
 
-Restore de prova trimestral: ver tabela em `RESTORE_LOG.md` (isso é o que falta para dizer «à prova de balas» operacionalmente).
+Restore de prova trimestral: ver tabela em `RESTORE_LOG.md`.
+
+## Alertas de falha (webhook opcional)
+
+Em `/root/.backup-technician-app.env` (opcional):
+
+```bash
+# Mesmo URL que OBSERVABILITY_ALERT_WEBHOOK_URL (n8n/Slack) quando definires o canal
+BACKUP_ALERT_WEBHOOK_URL=
+```
+
+Sem URL, só logs (comportamento actual).
+
+### `/root/check-backup-freshness.sh` (cron `0 9 * * *`)
+
+```bash
+#!/bin/bash
+set -euo pipefail
+if [[ -f /root/.backup-technician-app.env ]]; then
+  set -a
+  # shellcheck disable=SC1091
+  source /root/.backup-technician-app.env
+  set +a
+fi
+
+WEBHOOK="${BACKUP_ALERT_WEBHOOK_URL:-}"
+ALERT=0
+MSG=""
+
+last_ok() {
+  local file="$1"
+  local pattern="$2"
+  grep -E "$pattern" "$file" 2>/dev/null | tail -1 || true
+}
+
+TECH=$(last_ok /var/log/technician-backup.log 'Backup OK')
+TWENTY=$(last_ok /var/log/twenty-backup.log ' OK ')
+if [[ -n "$TECH" ]]; then
+  TECH_TS=$(echo "$TECH" | grep -oE '[0-9]{8}-[0-9]{4}' | tail -1 || true)
+  if [[ -n "$TECH_TS" ]]; then
+    TECH_EPOCH=$(date -d "${TECH_TS:0:8} ${TECH_TS:9:2}:${TECH_TS:11:2}" +%s 2>/dev/null || echo 0)
+    NOW=$(date +%s)
+    if (( NOW - TECH_EPOCH > 26 * 3600 )); then
+      ALERT=1
+      MSG="${MSG} backup app antigo; "
+    fi
+  fi
+else
+  ALERT=1
+  MSG="${MSG} sem Backup OK no log app; "
+fi
+
+if [[ -z "$TWENTY" ]]; then
+  ALERT=1
+  MSG="${MSG} sem backup Twenty no log; "
+fi
+
+USED=$(df / | awk 'NR==2 {print $5}' | tr -d '%')
+if [[ "$USED" -ge 85 ]]; then
+  ALERT=1
+  MSG="${MSG} disco ${USED}%; "
+fi
+
+if [[ "$ALERT" -eq 1 ]]; then
+  echo "ALERTA backup: $MSG" >&2
+  if [[ -n "$WEBHOOK" ]]; then
+    curl -sf -X POST -H 'Content-Type: application/json' \
+      -d "{\"source\":\"backup-freshness\",\"message\":\"${MSG}\",\"host\":\"$(hostname)\",\"timestamp\":\"$(date -Is)\"}" \
+      --max-time 15 "$WEBHOOK" || true
+  fi
+  exit 1
+fi
+echo "backup freshness OK"
+```
+
+```bash
+chmod 700 /root/check-backup-freshness.sh
+(crontab -l 2>/dev/null | grep -v check-backup-freshness.sh; echo '0 9 * * * /root/check-backup-freshness.sh >> /var/log/backup-freshness.log 2>&1') | crontab -
+```
+
+Workflow n8n: ver [PRODUCTION_ENV.md](./PRODUCTION_ENV.md) (secção alertas).
 
 ## Script `/root/backup-technician-app.sh`
 
 ```bash
 #!/bin/bash
 set -euo pipefail
+
+backup_alert() {
+  local stage="$1"
+  if [[ -z "${BACKUP_ALERT_WEBHOOK_URL:-}" ]]; then return 0; fi
+  curl -sf -X POST -H 'Content-Type: application/json' \
+    -d "{\"source\":\"technician-backup\",\"stage\":\"${stage}\",\"host\":\"$(hostname)\",\"timestamp\":\"$(date -Is)\"}" \
+    --max-time 15 "${BACKUP_ALERT_WEBHOOK_URL}" || true
+}
+trap 'backup_alert failed' ERR
 
 STAMP=$(date +%Y%m%d-%H%M)
 DEST=/root/backups/technician-app

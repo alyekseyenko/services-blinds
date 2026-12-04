@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAppSession } from "@/lib/auth/session.server";
+import { apiRouteErrorMessage } from "@/lib/server/apiRouteError";
 import { canViewMeasurementSheets } from "@/actions/measurements/shared";
 import {
   attachOpportunityServiceNumber,
@@ -105,8 +106,10 @@ export async function GET(request: NextRequest, context: RouteContext) {
       },
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Erro desconhecido";
     console.error("[measurements/export] Error:", error);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json(
+      { error: apiRouteErrorMessage(error, "Não foi possível exportar medições.") },
+      { status: 500 }
+    );
   }
 }

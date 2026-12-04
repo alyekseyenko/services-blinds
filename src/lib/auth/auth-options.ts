@@ -9,6 +9,16 @@ import {
   recordFailedLoginAttempt,
 } from "@/lib/auth/loginRateLimit";
 import { resolveAuthRedirectUrl } from "@/lib/auth/safeAuthRedirect";
+import { headers } from "next/headers";
+
+function clientIpFromRequestHeaders(headerStore: Headers): string {
+  const forwarded = headerStore.get("x-forwarded-for");
+  if (forwarded) {
+    const first = forwarded.split(",")[0]?.trim();
+    if (first) return first;
+  }
+  return headerStore.get("x-real-ip")?.trim() || "unknown";
+}
 
 const SESSION_MAX_AGE_SEC = 12 * 60 * 60;
 const ROLE_REFRESH_MS = 30 * 60 * 1000;
@@ -25,7 +35,10 @@ export const authOptions = {
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) return null;
 
-        if (isLoginRateLimited(credentials.email)) {
+        const headerStore = await headers();
+        const clientIp = clientIpFromRequestHeaders(headerStore);
+
+        if (isLoginRateLimited(credentials.email, clientIp)) {
           return null;
         }
 
@@ -35,7 +48,7 @@ export const authOptions = {
         );
 
         if (user) {
-          clearLoginAttempts(credentials.email);
+          clearLoginAttempts(credentials.email, clientIp);
           return {
             id: user.id,
             name: user.name,
@@ -45,7 +58,7 @@ export const authOptions = {
             twentyRoleLabel: user.twentyRoleLabel,
           };
         }
-        recordFailedLoginAttempt(credentials.email);
+        recordFailedLoginAttempt(credentials.email, clientIp);
         return null;
       },
     }),

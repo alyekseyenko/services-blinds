@@ -4,6 +4,7 @@ import { locationStore } from '@/lib/locationStore';
 import { isAdminRole } from '@/lib/auth/session';
 import { getAppSession } from '@/lib/auth/session.server';
 import { canonicalTechnicianName } from '@/lib/technicianIdentity';
+import { apiRouteErrorMessage } from '@/lib/server/apiRouteError';
 
 // Rate limiting: mínimo de 5 segundos entre atualizações do mesmo técnico
 const rateLimitMap = new Map<string, number>();
@@ -117,9 +118,12 @@ export async function POST(request: NextRequest) {
     });
 
     return NextResponse.json({ status: "ok" });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("[Location API] Error:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json(
+      { error: apiRouteErrorMessage(error, "Não foi possível guardar a localização.") },
+      { status: 500 }
+    );
   }
 }
 
@@ -143,9 +147,12 @@ export async function GET() {
       technicianName: canonicalTechnicianName(tech.technicianName) || tech.technicianName,
     }));
     return NextResponse.json({ technicians: activeTechnicians });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("[Location API] Error:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json(
+      { error: apiRouteErrorMessage(error, "Não foi possível obter localizações.") },
+      { status: 500 }
+    );
   }
 }
 
@@ -170,8 +177,11 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ status: "removed" });
     }
     return NextResponse.json({ error: "O identificador do técnico é obrigatório." }, { status: 400 });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("[Location API DELETE] Error:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json(
+      { error: apiRouteErrorMessage(error, "Não foi possível remover a localização.") },
+      { status: 500 }
+    );
   }
 }

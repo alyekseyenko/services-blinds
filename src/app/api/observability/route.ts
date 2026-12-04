@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isStrictAdminRole } from '@/lib/auth/rbac';
 import { getAppSession } from '@/lib/auth/session.server';
+import { apiRouteErrorMessage } from '@/lib/server/apiRouteError';
 import { crmCircuitBreaker } from '@/lib/crm/circuitBreaker';
 import { outboxQueue } from '@/lib/outboxQueue';
 import { locationStore } from '@/lib/locationStore';
@@ -75,8 +76,10 @@ export async function GET() {
       }
     });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'Erro interno';
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json(
+      { error: apiRouteErrorMessage(error, 'Não foi possível obter observabilidade.') },
+      { status: 500 }
+    );
   }
 }
 
@@ -150,7 +153,9 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: `Ação desconhecida: ${action}` }, { status: 400 });
     }
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'Erro interno';
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json(
+      { error: apiRouteErrorMessage(error, 'Não foi possível executar a suite.') },
+      { status: 500 }
+    );
   }
 }

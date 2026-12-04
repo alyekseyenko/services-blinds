@@ -3,6 +3,7 @@ import { fetchAdminHistoryPage } from "@/lib/crm/opportunities";
 import { invalidateAdminCrmCache } from "@/lib/crmCache";
 import { isAdminRole } from "@/lib/auth/session";
 import { getAppSession } from '@/lib/auth/session.server';
+import { apiRouteErrorMessage } from '@/lib/server/apiRouteError';
 import type { MapHistoryOutcome } from "@/lib/admin/mapHistoryStatus";
 import { parseHistoryYmd } from "@/lib/visits/historyFilters";
 
@@ -66,8 +67,10 @@ export async function GET(request: NextRequest) {
     });
     return NextResponse.json(result);
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Erro desconhecido";
     console.error("Error in opportunities history API:", error);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json(
+      { error: apiRouteErrorMessage(error, "Não foi possível carregar o histórico.") },
+      { status: 500 }
+    );
   }
 }

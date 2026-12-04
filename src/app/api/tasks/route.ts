@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { fetchTechnicianTasks } from '@/lib/crm/tasks';
 import { isAdminRole, technicianIdMatchesSession } from '@/lib/auth/session';
 import { getAppSession } from '@/lib/auth/session.server';
+import { apiRouteErrorMessage } from '@/lib/server/apiRouteError';
 import { CRMError } from '@/lib/crm/errors';
 import { CircuitBreakerOpenException } from '@/lib/crm/circuitBreaker';
 import type { AppTask } from '@/lib/crm/schemas';
@@ -57,20 +58,22 @@ export async function GET(request: NextRequest) {
     const tasks = await fetchTechnicianTasks(sessionMemberId);
     return tasksJsonResponse(tasks);
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Erro desconhecido';
     console.error('Error fetching tasks:', error);
     if (error instanceof CircuitBreakerOpenException) {
       return NextResponse.json(
-        { error: 'O CRM está temporariamente indisponível. Tente novamente em instantes.', details: message },
+        { error: 'O CRM está temporariamente indisponível. Tente novamente em instantes.' },
         { status: 503 }
       );
     }
     if (error instanceof CRMError) {
       return NextResponse.json(
-        { error: 'Não foi possível obter as tarefas no Twenty CRM.', details: message },
+        { error: 'Não foi possível obter as tarefas no Twenty CRM.' },
         { status: 502 }
       );
     }
-    return NextResponse.json({ error: 'Não foi possível obter as tarefas.', details: message }, { status: 500 });
+    return NextResponse.json(
+      { error: apiRouteErrorMessage(error, 'Não foi possível obter as tarefas.') },
+      { status: 500 }
+    );
   }
 }

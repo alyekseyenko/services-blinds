@@ -5,6 +5,21 @@ import { CHANGELOG_ENTRIES_ARCHIVE } from "./entriesArchive";
 /** Mais recente primeiro. Validado em `changelog.test.ts`. */
 const CHANGELOG_ENTRIES_RECENT: ChangelogEntry[] = [
   {
+    id: "2026-12-04-seguranca-operacao-mes1",
+    date: "2026-12-04",
+    system: "app",
+    category: "melhoria",
+    audience: ["todos"],
+    title: "Segurança e operação (armazém, anexos, login)",
+    summary:
+      "Reforços da auditoria interna: armazém só mexe em serviços em preparação, anexos perigosos abrem em download, técnicos deixam de ver preços nas leituras de medições, e o login limita tentativas por IP.",
+    highlights: [
+      "Armazém: notas e estados de artigo só em oportunidades em fase Preparação.",
+      "Fotos e PDFs continuam a abrir no ecrã; outros ficheiros pedem guardar.",
+      "Escritório pode configurar alerta automático quando a suite SRE fica crítica (webhook opcional).",
+    ],
+  },
+  {
     id: "2026-12-04-medicoes-guardar-antes-fechar",
     date: "2026-12-04",
     system: "app",

@@ -3,6 +3,8 @@ import { fetchOpportunityAttachmentFileMeta } from "@/lib/crm/visitFiles";
 import { isOnboardingDemoId } from "@/lib/demo/demoIds";
 import { contentTypeForVisitFileExtension } from "@/lib/visits/visitServiceFiles";
 import { assertVisitServiceFilesAccess } from "@/lib/visits/visitServiceFilesAccess";
+import { attachmentContentDispositionHeader } from "@/lib/visits/attachmentContentDisposition";
+import { apiRouteErrorMessage } from "@/lib/server/apiRouteError";
 
 type RouteContext = { params: Promise<{ id: string; attachmentId: string }> };
 
@@ -46,6 +48,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
     const contentType =
       upstream.headers.get("content-type")?.split(";")[0]?.trim() ||
       contentTypeForVisitFileExtension(meta.extension);
+    const contentDisposition = attachmentContentDispositionHeader(contentType, meta.name);
 
     const body = upstream.body;
     if (!body) {
@@ -55,7 +58,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
         headers: {
           "Content-Type": contentType,
           "Cache-Control": "private, max-age=300",
-          "Content-Disposition": `inline; filename="${encodeURIComponent(meta.name)}"`,
+          "Content-Disposition": contentDisposition,
         },
       });
     }
@@ -65,11 +68,11 @@ export async function GET(request: NextRequest, context: RouteContext) {
       headers: {
         "Content-Type": contentType,
         "Cache-Control": "private, max-age=300",
-        "Content-Disposition": `inline; filename="${encodeURIComponent(meta.name)}"`,
+        "Content-Disposition": contentDisposition,
       },
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Erro desconhecido";
+    const message = apiRouteErrorMessage(error, "Não foi possível obter o ficheiro.");
     console.error("[opportunities/files/attachment] Error:", error);
     return NextResponse.json({ error: message }, { status: 500 });
   }

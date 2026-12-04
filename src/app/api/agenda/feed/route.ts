@@ -5,6 +5,7 @@ import { CRMError } from "@/lib/crm/errors";
 import { CircuitBreakerOpenException } from "@/lib/crm/circuitBreaker";
 import { isAdminRole } from "@/lib/auth/session";
 import { getAppSession } from "@/lib/auth/session.server";
+import { apiRouteErrorMessage } from "@/lib/server/apiRouteError";
 
 export async function GET(request: NextRequest) {
   try {
@@ -25,23 +26,22 @@ export async function GET(request: NextRequest) {
     const feed = await fetchAdminAgendaFeed(fresh ? { fresh: true } : undefined);
     return NextResponse.json(feed);
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Erro desconhecido";
     console.error("Error in agenda feed API:", error);
     if (error instanceof CircuitBreakerOpenException) {
       return NextResponse.json(
-        {
-          error: "O CRM está temporariamente indisponível. Tente novamente em instantes.",
-          details: message,
-        },
+        { error: "O CRM está temporariamente indisponível. Tente novamente em instantes." },
         { status: 503 }
       );
     }
     if (error instanceof CRMError) {
       return NextResponse.json(
-        { error: "Não foi possível obter a agenda no Twenty CRM.", details: message },
+        { error: "Não foi possível obter a agenda no Twenty CRM." },
         { status: 502 }
       );
     }
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json(
+      { error: apiRouteErrorMessage(error, "Não foi possível carregar a agenda.") },
+      { status: 500 }
+    );
   }
 }

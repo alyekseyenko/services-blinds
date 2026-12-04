@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAppSession } from '@/lib/auth/session.server';
+import { apiRouteErrorMessage } from '@/lib/server/apiRouteError';
 import { isStrictAdminRole } from '@/lib/auth/session';
 import { E2ESuiteDepthSchema } from '@/lib/observability/e2eTypes';
 import { getLuxuryJob } from '@/lib/observability/luxury/luxuryJobStore';
@@ -114,8 +115,10 @@ export async function POST(request: NextRequest) {
       { status: 400 }
     );
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'Erro interno';
     console.error('QA Execution failed:', error);
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
+    return NextResponse.json(
+      { success: false, error: apiRouteErrorMessage(error, 'Não foi possível executar o QA.') },
+      { status: 500 }
+    );
   }
 }

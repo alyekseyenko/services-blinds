@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getAppSession } from "@/lib/auth/session.server";
 import { isAdminRole, resolveWorkspaceMemberId } from "@/lib/auth/session";
 import { fetchRecentClientRatings } from "@/lib/agenda/clientRatingFeed";
+import { apiRouteErrorMessage } from "@/lib/server/apiRouteError";
 
 export async function GET() {
   try {
@@ -24,8 +25,10 @@ export async function GET() {
     });
     return NextResponse.json({ ratings: own });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Erro desconhecido";
     console.error("[agenda/ratings]", error);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json(
+      { error: apiRouteErrorMessage(error, "Não foi possível carregar avaliações.") },
+      { status: 500 }
+    );
   }
 }

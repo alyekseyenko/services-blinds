@@ -168,7 +168,11 @@ async function markDeliveryFailure(eventId: string, message: string): Promise<'f
       writeOutbox(events);
       logger.error(
         `[OutboxQueue] Evento ${stored.id} excedeu o limite máximo de ${stored.maxRetries} tentativas. Movido para Dead-Letter.`,
-        { event: stored }
+        {
+          eventId: stored.id,
+          eventType: stored.eventType,
+          retryCount: stored.retryCount,
+        }
       );
       return 'failed';
     }

@@ -80,5 +80,9 @@ export async function runAndPersistObservabilitySuite(
     previousChecks,
   });
   appendObservabilityReport(report);
+  const { maybeSendObservabilityCriticalAlert } = await import(
+    "@/lib/server/observabilityCriticalAlert"
+  );
+  await maybeSendObservabilityCriticalAlert(report);
   return report;
 }

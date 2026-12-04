@@ -5,6 +5,21 @@ import { CHANGELOG_ENTRIES_ARCHIVE } from "./entriesArchive";
 /** Mais recente primeiro. Validado em `changelog.test.ts`. */
 const CHANGELOG_ENTRIES_RECENT: ChangelogEntry[] = [
   {
+    id: "2026-12-04-imprimir-nota-crm-cliente",
+    date: "2026-12-04",
+    system: "app",
+    category: "novidade",
+    audience: ["admin"],
+    title: "Imprimir nota do CRM com dados do cliente",
+    summary:
+      "Na ficha do serviço (mapa ou histórico), cada nota do Twenty tem um botão Imprimir que abre uma folha com N.º de serviço, cliente, morada, telefone, email, NIF e o texto da nota — útil para incompletos ou encomendas ao armazém.",
+    highlights: [
+      "Só no painel de escritório (Member, CEO e Admin); os técnicos na PWA não veem este botão.",
+      "Podes guardar em PDF pelo diálogo de impressão do browser.",
+      "Se o pop-up for bloqueado, o browser pede permissão para este site.",
+    ],
+  },
+  {
     id: "2026-12-04-layout-responsivo-equipa",
     date: "2026-12-04",
     system: "app",

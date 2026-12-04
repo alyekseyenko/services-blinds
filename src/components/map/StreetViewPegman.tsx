@@ -74,8 +74,8 @@ export function StreetViewPegman({
 
   const stackClass =
     layout === "stacked"
-      ? "pointer-events-none flex flex-col items-end gap-2"
-      : "absolute right-16 top-[max(0.75rem,env(safe-area-inset-top))] z-20 flex flex-col gap-2 sm:right-20";
+      ? "pointer-events-none flex w-full flex-col items-end gap-2"
+      : "absolute right-3 top-[max(0.75rem,env(safe-area-inset-top))] z-20 flex flex-col items-end gap-2 md:right-4";
 
   return (
     <>

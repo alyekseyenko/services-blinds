@@ -5,6 +5,7 @@ import {
   isGoogleStreamingConfigured,
   isSpeechProviderConfigured,
   isSummarizeConfigured,
+  voiceProviderDisplayName,
 } from "@/lib/voice/provider";
 
 export async function GET() {
@@ -20,6 +21,7 @@ export async function GET() {
     success: true,
     data: {
       available: isSpeechProviderConfigured(),
+      providerDisplayName: isSpeechProviderConfigured() ? voiceProviderDisplayName() : null,
       streamingAvailable: isGoogleStreamingConfigured(),
       summarizeAvailable: isSummarizeConfigured(),
     },

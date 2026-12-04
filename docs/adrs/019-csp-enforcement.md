@@ -9,7 +9,7 @@ Cabeçalhos mínimos não reflectiam o uso real de Google Maps, fontes e scripts
 ## Decisão
 
 1. **Fase A (deploy):** política completa em `Content-Security-Policy-Report-Only`, construída em [`src/lib/security/cspPolicy.mjs`](../src/lib/security/cspPolicy.mjs), com `report-uri /api/csp-report` e armazenamento rotativo em `/app/data/csp_violation_reports.json`.
-2. **Fase B (5–7 dias depois):** rever relatórios; ajustar directivas se necessário; activar bloqueio com `CSP_ENFORCE=true` no build Docker (`docker compose build`) — o header passa a `Content-Security-Policy`.
+2. **Fase B:** rever relatórios em `APP_DATA_DIR/csp_violation_reports.json`; ajustar `cspPolicy.mjs` se necessário; `CSP_ENFORCE=true` em `.env.local` + `docker compose --env-file .env.local up -d --build` (passa `CSP_ENFORCE` como build arg no `Dockerfile`). O header passa a `Content-Security-Policy` (sem `-Report-Only`).
 3. **`unsafe-inline` em `script-src`:** aceite como compromisso até eventual refactor com nonces (fora de âmbito).
 
 ## Verificação pós-fase B

@@ -13,7 +13,7 @@ export function buildContentSecurityPolicy(options = {}) {
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' data: https://fonts.gstatic.com",
     "img-src 'self' data: blob: https://*.googleapis.com https://*.gstatic.com https://*.google.com",
-    "connect-src 'self' https://maps.googleapis.com",
+    "connect-src 'self' https://maps.googleapis.com https://*.googleapis.com https://maps.gstatic.com",
     "worker-src 'self' blob:",
     `report-uri ${reportUri}`,
   ];

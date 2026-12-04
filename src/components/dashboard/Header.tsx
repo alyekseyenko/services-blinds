@@ -36,6 +36,11 @@ import { useChangelogSheet } from "@/components/changelog/useChangelogSheet";
 import { useChangelogViewerRole } from "@/hooks/useChangelogViewerRole";
 import { useChangelogBellNotifications } from "@/hooks/useChangelogBellNotifications";
 import { IN_APP_NOTIFICATION_OPEN_CHANGELOG_EVENT } from "@/lib/inAppNotifications";
+import { countUnsavedMeasurementsDraftsWithData } from "@/lib/measurements/visitCloseReadiness";
+import {
+  logoutBlockedDescription,
+  logoutBlockedTitle,
+} from "@/lib/auth/logoutBlockedCopy";
 
 interface HeaderProps {
   userName: string;
@@ -114,6 +119,7 @@ function Header({
   const [queueOpen, setQueueOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [logoutBlockedOpen, setLogoutBlockedOpen] = useState(false);
+  const [logoutUnsavedDraftCount, setLogoutUnsavedDraftCount] = useState(0);
   const [loggingOut, setLoggingOut] = useState(false);
 
   useBackToClose(mobileMenuOpen, () => setMobileMenuOpen(false), "tech-mobile-menu");
@@ -127,7 +133,9 @@ function Header({
   const pendingSyncTotal = pendingCount + failedCount;
 
   const handleLogout = async () => {
-    if (pendingSyncTotal > 0) {
+    const unsavedDrafts = countUnsavedMeasurementsDraftsWithData();
+    if (pendingSyncTotal > 0 || unsavedDrafts > 0) {
+      setLogoutUnsavedDraftCount(unsavedDrafts);
       setLogoutBlockedOpen(true);
       return;
     }
@@ -200,12 +208,8 @@ function Header({
       <Dialog
         open={logoutBlockedOpen}
         onClose={() => setLogoutBlockedOpen(false)}
-        title="Alterações por sincronizar"
-        description={
-          pendingSyncTotal === 1
-            ? "Tem 1 alteração por enviar ao CRM. Termine a sincronização ou use «Tentar sincronizar» antes de sair."
-            : `Tem ${pendingSyncTotal} alterações por enviar ao CRM. Termine a sincronização ou use «Tentar sincronizar» antes de sair.`
-        }
+        title={logoutBlockedTitle(pendingSyncTotal, logoutUnsavedDraftCount)}
+        description={logoutBlockedDescription(pendingSyncTotal, logoutUnsavedDraftCount)}
         footer={
           <div className="flex flex-wrap justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => setLogoutBlockedOpen(false)}>

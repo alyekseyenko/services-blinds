@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { env } from '@/lib/env';
+import { getMeasurementsMigrationStatus } from '@/lib/measurements/db/migrate';
 import {
   probeAppDataDir,
   probeGraphql,
@@ -21,6 +22,24 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   if (url.searchParams.get('probe') === 'live') {
     return NextResponse.json({ status: 'healthy', probe: 'live' }, { status: 200 });
+  }
+
+  if (url.searchParams.get('probe') === 'ready') {
+    const measurements = await probeMeasurementsDb();
+    const migration = await getMeasurementsMigrationStatus();
+    const migrationsOk =
+      !migration.configured ||
+      (migration.migrationsDirFound && migration.pending.length === 0);
+    const healthy = measurements.status === 'connected' && migrationsOk;
+    return NextResponse.json(
+      {
+        status: healthy ? 'healthy' : 'unhealthy',
+        probe: 'ready',
+        measurements,
+        migrations: migration,
+      },
+      { status: healthy ? 200 : 503 }
+    );
   }
 
   const auth = await getAppSession();

@@ -21,7 +21,12 @@ export async function publishMeasurementSheetToQuoting(sheetId: string): Promise
     headers["Ngrok-Skip-Browser-Warning"] = "true";
   }
 
-  const res = await fetch(url, { method: "POST", headers, body: rawBody });
+  const res = await fetch(url, {
+    method: "POST",
+    headers,
+    body: rawBody,
+    signal: AbortSignal.timeout(30_000),
+  });
   if (!res.ok) {
     const text = await res.text();
     throw new Error(`Orçamentos ingest (${res.status}): ${text.slice(0, 400)}`);

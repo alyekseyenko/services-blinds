@@ -1,6 +1,7 @@
 import "server-only";
 import type { Pool, PoolClient, QueryResultRow } from "pg";
 import { Pool as PgPool } from "pg";
+import { logger } from "@/lib/logger";
 
 let pool: Pool | null = null;
 
@@ -18,6 +19,13 @@ export function getMeasurementsPool(): Pool {
       connectionString: url,
       max: 10,
       idleTimeoutMillis: 30_000,
+      connectionTimeoutMillis: 10_000,
+      options: "-c statement_timeout=60000",
+    });
+    pool.on("error", (err) => {
+      logger.warn("[MeasurementsDB] Erro inesperado no pool Postgres.", {
+        error: err.message,
+      });
     });
   }
   return pool;

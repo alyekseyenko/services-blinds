@@ -2,12 +2,14 @@
 
 Executar **apenas no servidor** (`/opt/demo-fieldops`). Não commitar dumps.
 
+Ponto de restauro completo (app + medições + Twenty DB): [FULL_RESTORE_POINT.md](./FULL_RESTORE_POINT.md).
+
 ## O que fazer backup
 
 | Dado | Como |
 |------|------|
 | Medições (Postgres) | `docker exec technician-measurements-db pg_dump -U measurements measurements` |
-| Dados da app (outbox, cache) | volume Docker `technician-app-data` → tar |
+| Dados da app (outbox, cache) | volume montado em `/app/data` (nome efectivo tipo `demo-fieldops_technician-app-data`) → tar |
 | Twenty CRM | já documentado em [DEPLOY_HETZNER.md](./DEPLOY_HETZNER.md) (`twenty-db`) |
 
 ## Cron diário (exemplo 03:15)
@@ -24,8 +26,9 @@ mkdir -p "$DEST"
 docker exec technician-measurements-db pg_dump -U measurements measurements \
   | gzip -9 > "$DEST/measurements-$STAMP.sql.gz"
 
+APP_DATA_VOL=$(docker inspect technician-app --format '{{range .Mounts}}{{if eq .Destination "/app/data"}}{{.Name}}{{end}}{{end}}')
 docker run --rm \
-  -v technician-app-data:/data:ro \
+  -v "${APP_DATA_VOL}:/data:ro" \
   -v "$DEST":/backup \
   alpine tar -czf "/backup/app-data-$STAMP.tar.gz" -C /data .
 

@@ -15,6 +15,21 @@ import { isPermanentSyncFailure } from "@/lib/sync/syncQueuePolicy";
 import { newClientRequestId, withSyncQueueLock } from "@/lib/sync/syncQueueRuntime";
 import type { RepairPaymentNote } from "@/lib/visits/repairPayment";
 import { resolveVisitArrivedAtMs } from "@/lib/visits/offlineStatusSync";
+import {
+  purgeMeasurementsQueueAfterOnlineSuccess,
+  purgeStatusUpdateQueueAfterOnlineSuccess,
+  purgeVisitServiceQueueAfterOnlineSuccess,
+} from "@/lib/sync/syncQueuePurge";
+import { shouldReplacePendingStatusUpdate } from "@/lib/sync/syncQueueStatusCoalesce";
+
+async function hasPendingCreateVisitService(taskId: string): Promise<boolean> {
+  const count = await db.syncQueue
+    .where("taskId")
+    .equals(taskId)
+    .filter((i) => i.action === "CREATE_VISIT_SERVICE" && i.status === "pending")
+    .count();
+  return count > 0;
+}
 
 export type SyncQueueEnqueueContext = {
   technicianId?: string;
@@ -56,6 +71,7 @@ export async function enqueueStatusUpdateOp(
   });
   const buildItem = (occurredAt: number, visitArrivedAt?: number): SyncQueueItem => ({
     taskId,
+    technicianId: ctx.technicianId,
     action: "UPDATE_STATUS",
     payload: buildPayload(occurredAt, visitArrivedAt),
     timestamp: occurredAt,
@@ -84,6 +100,7 @@ export async function enqueueStatusUpdateOp(
         throw new Error(direct.error || "Falha ao atualizar o estado da visita.");
       }
       markOwnAgendaChange();
+      await purgeStatusUpdateQueueAfterOnlineSuccess(taskId);
       await ctx.refreshCounts();
       return { success: true, queued: false };
     } catch (error) {
@@ -108,7 +125,8 @@ export async function enqueueStatusUpdateOp(
     occurredAt
   );
 
-  if (existing?.id) {
+  const visitServicePending = await hasPendingCreateVisitService(taskId);
+  if (existing?.id && shouldReplacePendingStatusUpdate(visitServicePending)) {
     await db.syncQueue.delete(existing.id);
   }
   await db.syncQueue.add(buildItem(occurredAt, visitArrivedAt));
@@ -141,7 +159,6 @@ export async function enqueueMeasurementsSaveOp(
         }
         throw new Error(result.error || "Falha ao guardar medições.");
       }
-      await ctx.refreshCounts();
       if (ctx.technicianId) {
         const scope = getNotificationScope("technician", ctx.technicianId);
         void recordMeasurementsAgendaTimeline(scope, {
@@ -150,6 +167,8 @@ export async function enqueueMeasurementsSaveOp(
           synced: true,
         });
       }
+      await purgeMeasurementsQueueAfterOnlineSuccess(taskId, opportunityId);
+      await ctx.refreshCounts();
       return { success: true, queued: false };
     } catch (error) {
       const message = error instanceof Error ? error.message : "";
@@ -162,6 +181,7 @@ export async function enqueueMeasurementsSaveOp(
 
   const item: SyncQueueItem = {
     taskId,
+    technicianId: ctx.technicianId,
     action: "SAVE_MEASUREMENTS",
     payload: { taskId, opportunityId, data, clientRequestId },
     timestamp: Date.now(),
@@ -228,6 +248,7 @@ export async function enqueueVisitServiceOp(
         const oppId = result.data?.opportunityId;
         if (oppId) markLocalAgendaChange(scope, oppId, [...kinds]);
       }
+      await purgeVisitServiceQueueAfterOnlineSuccess(taskId, clientRequestId);
       await ctx.refreshCounts();
       return { success: true, queued: false, opportunityId: result.data?.opportunityId };
     } catch (error) {
@@ -241,6 +262,7 @@ export async function enqueueVisitServiceOp(
 
   const item: SyncQueueItem = {
     taskId,
+    technicianId: ctx.technicianId,
     action: "CREATE_VISIT_SERVICE",
     payload: enrichedPayload,
     timestamp: Date.now(),
@@ -310,6 +332,7 @@ export async function enqueueNoteOp(
 
   const item: SyncQueueItem = {
     taskId: taskId || opportunityId,
+    technicianId: ctx.technicianId,
     action: "ADD_NOTE",
     payload: {
       opportunityId,

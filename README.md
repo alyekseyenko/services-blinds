@@ -3,7 +3,7 @@
 [![CI](https://github.com/alyekseyenko/services-blinds/actions/workflows/ci.yml/badge.svg)](https://github.com/alyekseyenko/services-blinds/actions/workflows/ci.yml)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=next.js)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript)
-![Tests](https://img.shields.io/badge/unit%20tests-640%2B-brightgreen)
+![Tests](https://img.shields.io/badge/unit%20tests-770%2B-brightgreen)
 ![PWA](https://img.shields.io/badge/offline--first-PWA-0ea5e9)
 
 **Production software** (sanitized public copy). A multi-role PWA that runs the **field day** — agenda, millimetre measurements, warehouse prep, visit close — on top of **Twenty CRM**, even when the van has no signal.
@@ -67,7 +67,7 @@ Not a tutorial CRUD app. A **modular monolith** I designed, shipped, and operate
 | **Maintainability** | Domain folders + **600-line CI ratchet** — **zero god files** in `src/` |
 | **Judgement** | Microservices were rejected on purpose (team size, deploy risk). ADRs document why. |
 
-**Stack:** Next.js 16 · React 19 · TypeScript · Zod · Tailwind v4 · Dexie · NextAuth · Postgres (measurements) · Redis (optional) · Docker · Vitest (640+) · Playwright · GitHub Actions.
+**Stack:** Next.js 16 · React 19 · TypeScript · Zod · Tailwind v4 · Dexie · NextAuth · Postgres (measurements) · Redis (optional) · Docker · Vitest (770+) · Playwright · GitHub Actions.
 
 ---
 
@@ -201,6 +201,41 @@ There is **no public live demo** (real customers). Review CI + this README + the
 
 ---
 
+## Recent updates (sanitized)
+
+Production ships an **in-app “Atualizações”** panel (`src/lib/changelog/entries.ts`) for the team. This table is a **public, English summary** of what changed recently — no customer names, no production URLs, no secrets. Full copy in the app stays pt-PT.
+
+### December 2026
+
+| Date | Area | What changed |
+|------|------|----------------|
+| 2026-12-04 | Admin | **Print CRM note** with a job header (service ref, contact fields, note body) for warehouse / incomplete visits — office roles only, browser print/PDF. |
+| 2026-12-04 | App | **Responsive pass** on technician PWA, admin, CEO, and measurement sheets (safe areas, map overlays, hybrid max-width on desktop). |
+| 2026-12-04 | CEO | Executive dashboard width, tabular KPIs, contrast fixes on commercial table. |
+| 2026-12-04 | Map | Pin popup clarifies **last tech who visited** vs **scheduled** visit. |
+| 2026-12-04 | Admin | History grid density (1–4 cards per row on large screens). |
+| 2026-12-04 | UI | Denser filter bars (history, measurements, in-app updates). |
+| 2026-12-04 | App | In-app updates timeline grouped by **month → day**. |
+| 2026-12-04 | CEO | Visit duration metrics **exclude** visits closed the day after (fairer averages). |
+| 2026-12-03 | Measurements | **General project notes** on sheets; export to PDF/XLSX; draft indicator on device. |
+| 2026-12-03 | PWA | Team visits: **master + assistants**, read-only extra services for assistants. |
+| 2026-12-03 | Visits | **Late closure** detection, history badges, admin/CEO metric hygiene. |
+
+### November 2026 (highlights)
+
+| Theme | What changed |
+|-------|----------------|
+| **Offline & sync** | Queue policy tweaks, sync telemetry, visit photo ledger hardening. |
+| **Measurements** | Postgres-backed sheets, admin review, print state, warehouse prep linkage. |
+| **Agenda** | In-app bell (not browser push) for schedule diffs; admin CRM feed. |
+| **CEO** | CRM-sourced metrics, fleet km stats, commercial rankings, repair payment rollups. |
+| **Integrations** | Outbox → n8n routing checks; optional **quoting** ingest bridge (separate product writes CRM). |
+| **Public portals** | HMAC **rating** and **cancellation** links without login. |
+
+Older entries remain in `entriesArchive.ts` inside the repo (still anonymized product copy).
+
+---
+
 ## More depth (optional)
 
 | Doc | When to open it |
@@ -219,6 +254,7 @@ There is **no public live demo** (real customers). Review CI + this README + the
 - Never commit `.env.local`, keys, or production URLs.
 - This GitHub copy uses placeholders (`yourcompany.com`). Deploy scripts stay gitignored.
 - Internal ops notes are not a live incident log.
+- Untracked `docs/n8n/` may contain production hostnames — keep it local; do not publish real domains in commits.
 
 ## License
 

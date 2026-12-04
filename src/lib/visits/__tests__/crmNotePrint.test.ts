@@ -10,7 +10,7 @@ const baseOpp = {
   twentyId: "tw-1",
   title: "Instalação estores",
   client: "Cliente Exemplo",
-  address: "Rua do Exemplo 1",
+  address: "Morada exemplo, Cidade",
   coordinates: null,
   stage: "INCOMPLETE",
   status: "INCOMPLETE",

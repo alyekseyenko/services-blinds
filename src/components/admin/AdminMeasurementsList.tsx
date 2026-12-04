@@ -263,7 +263,7 @@ export default function AdminMeasurementsList() {
       </header>
 
       <main className={adminFullBleedShell.scrollMain} data-tour="admin-medicoes-list">
-        <div className={cn(adminFullBleedShell.content, "mx-auto max-w-[100rem]")}>
+        <div className={adminFullBleedShell.content}>
           {loading ? (
             <div className="flex min-h-32 items-center justify-center gap-2 text-sm font-medium text-muted-foreground">
               <Loader2 className="h-5 w-5 animate-spin" aria-hidden />

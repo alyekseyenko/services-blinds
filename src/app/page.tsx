@@ -17,6 +17,7 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { Marquee } from "@/components/ui/Marquee";
 import { DisplayHeading } from "@/components/ui/DisplayHeading";
 import { LoginSceneBackdrop } from "@/components/login/LoginSceneBackdrop";
+import { PrivacyFooterLink } from "@/components/ui/PrivacyFooterLink";
 
 export default function Login() {
   const router = useRouter();
@@ -214,6 +215,9 @@ export default function Login() {
               )}
             </button>
           </form>
+          <p className="mt-6 text-center">
+            <PrivacyFooterLink />
+          </p>
         </div>
       </div>
     </div>

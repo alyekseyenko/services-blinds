@@ -43,6 +43,7 @@ import {
 } from "./checks/publicPortals";
 import { evaluationLinkApiCheck } from "./checks/evaluationLinkApi";
 import { changelogDigestApiCheck } from "./checks/changelogDigestApi";
+import { cspReportApiCheck } from "./checks/cspReportApi";
 import { schedulingContractCheck } from "./checks/schedulingContract";
 import { urgentSchedulingCheck } from "./checks/urgentScheduling";
 import {
@@ -85,6 +86,7 @@ export const E2E_CHECK_REGISTRY: E2ECheckDefinition[] = [
   publicEvaluationTokenCheck,
   evaluationLinkApiCheck,
   changelogDigestApiCheck,
+  cspReportApiCheck,
 
   // n8n configuration (generated per OUTBOX_EVENT_TYPE + routing helpers)
   schedulingEnvCheck,

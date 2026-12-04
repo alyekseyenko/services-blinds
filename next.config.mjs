@@ -1,3 +1,7 @@
+import { buildContentSecurityPolicy, cspHeaderName } from './src/lib/security/cspPolicy.mjs';
+
+const cspEnforce = process.env.CSP_ENFORCE === 'true';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: 'standalone',
@@ -59,9 +63,8 @@ const nextConfig = {
             value: 'camera=(self), geolocation=(self), microphone=(self)',
           },
           {
-            key: 'Content-Security-Policy-Report-Only',
-            value:
-              "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'",
+            key: cspHeaderName(cspEnforce),
+            value: buildContentSecurityPolicy({ reportUri: '/api/csp-report' }),
           },
         ],
       },

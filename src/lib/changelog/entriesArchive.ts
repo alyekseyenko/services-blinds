@@ -3,6 +3,23 @@ import type { ChangelogEntry } from "./schema";
 /** Arquivo (out/2026 e anteriores). Continua a ordem de `entries.ts` — mais recente primeiro. */
 export const CHANGELOG_ENTRIES_ARCHIVE: ChangelogEntry[] = [
   {
+    id: "2026-11-20-updates-v3-horarios-tempo-medio-sos",
+    date: "2026-11-20",
+    system: "both",
+    category: "novidade",
+    audience: ["todos", "tecnicos", "admin"],
+    title: "V3: Hora de início/fim, tempo médio, som e medidas SOS",
+    summary:
+      "Agendamentos com hora de fim opcional e aviso de sobreposição, tempo médio realista por tipo de serviço, alertas com som/vibração e inserção manual de medidas pelo admin.",
+    highlights: [
+      "Primeiro feedback real de clientes via e-mail de avaliação após conclusão do serviço.",
+      "Tempo médio por tipo de serviço visível no agendamento e em visitas concluídas.",
+      "Hora de início e fim opcional (também no agendamento de rotas em massa) com aviso de conflitos.",
+      "Preferências de Som e Vibração para notificações na app.",
+      "Admin pode inserir medidas manualmente (modo SOS) e trocar o tipo de serviço já agendado em tempo real.",
+    ],
+  },
+  {
     id: "2026-11-20-correcao-v3-versoes-medicoes",
     date: "2026-11-20",
     system: "app",

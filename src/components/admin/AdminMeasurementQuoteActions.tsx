@@ -17,7 +17,13 @@ export function formatQuoteStatusLabel(item: MeasurementSheetListEntry): string 
   return `${item.quoteBudgetNumber}${stale}`;
 }
 
-export function AdminMeasurementQuoteActions({ item }: { item: MeasurementSheetListEntry }) {
+export function AdminMeasurementQuoteActions({
+  item,
+  compact = false,
+}: {
+  item: MeasurementSheetListEntry;
+  compact?: boolean;
+}) {
   const base = quotePublicBase();
   if (!base) return null;
 
@@ -26,16 +32,22 @@ export function AdminMeasurementQuoteActions({ item }: { item: MeasurementSheetL
     : `${base}/?measurement_sheet_id=${encodeURIComponent(item.sheetId)}`;
 
   const hasBudget = Boolean(item.quoteBudgetId);
+  const label = hasBudget ? "Abrir orçamento" : "Orçamentar";
 
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex min-h-12 items-center gap-2 rounded-xl border-2 border-primary bg-primary/10 px-3 text-xs font-black uppercase tracking-wide text-primary-ink"
+      title={label}
+      className={
+        compact
+          ? "inline-flex min-h-12 max-w-[9.5rem] items-center justify-center gap-1.5 truncate rounded-xl border-2 border-primary bg-primary/10 px-2.5 text-xs font-black uppercase tracking-wide text-primary-ink"
+          : "inline-flex min-h-12 items-center gap-2 rounded-xl border-2 border-primary bg-primary/10 px-3 text-xs font-black uppercase tracking-wide text-primary-ink"
+      }
     >
-      <ExternalLink className="h-4 w-4" aria-hidden />
-      {hasBudget ? "Abrir orçamento" : "Orçamentar"}
+      <ExternalLink className="h-4 w-4 shrink-0" aria-hidden />
+      <span className="truncate">{label}</span>
     </a>
   );
 }

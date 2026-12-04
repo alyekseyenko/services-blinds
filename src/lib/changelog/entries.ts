@@ -5,6 +5,20 @@ import { CHANGELOG_ENTRIES_ARCHIVE } from "./entriesArchive";
 /** Mais recente primeiro. Validado em `changelog.test.ts`. */
 const CHANGELOG_ENTRIES_RECENT: ChangelogEntry[] = [
   {
+    id: "2026-12-04-csp-enforce",
+    date: "2026-12-04",
+    system: "app",
+    category: "melhoria",
+    audience: ["admin", "ceo"],
+    title: "Segurança: política CSP em modo bloqueio",
+    summary:
+      "A Content-Security-Policy passou de «só relatório» para bloquear recursos não autorizados; o mapa (Google) continua permitido.",
+    highlights: [
+      "Relatórios em /api/csp-report mantêm-se para afinar origens se aparecerem avisos novos.",
+      "Sem alteração visível no dia a dia — reforço contra scripts externos maliciosos.",
+    ],
+  },
+  {
     id: "2026-12-04-privacidade-csp-backups",
     date: "2026-12-04",
     system: "app",
@@ -560,23 +574,6 @@ const CHANGELOG_ENTRIES_RECENT: ChangelogEntry[] = [
       "Corrigido o bug em que cada clique em Guardar nas medições criava uma nova versão (v1, v2, v3…).",
     highlights: [
       "Guardar medidas durante a mesma visita atualiza a mesma versão (uma versão por visita).",
-    ],
-  },
-  {
-    id: "2026-11-16-updates-v2-validacao-anexos-lembretes",
-    date: "2026-11-16",
-    system: "both",
-    category: "melhoria",
-    audience: ["todos", "tecnicos", "admin"],
-    title: "V2: Validações, ficheiros na ficha e lembretes automáticos (n8n)",
-    summary:
-      "Melhorias na validação de formulários, acesso dos técnicos a anexos/fotos no serviço e automações n8n de follow-up, lembretes diários e pagamentos pendentes.",
-    highlights: [
-      "Automações n8n: lembretes diários de follow-up/proposta (48h) e resumo consolidado por responsável.",
-      "Validação «Dados por corrigir» mais clara ao criar cliente ou serviço.",
-      "Fotos e ficheiros anexados no CRM/App passam a ficar acessíveis ao técnico na ficha.",
-      "E-mail automático (n8n) e vista de Pagamentos Pendentes com tabela de pedidos com vários serviços.",
-      "Visualização de fotos nos detalhes do serviço melhorada.",
     ],
   },
 ];

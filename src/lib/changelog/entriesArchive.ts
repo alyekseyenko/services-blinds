@@ -3,6 +3,23 @@ import type { ChangelogEntry } from "./schema";
 /** Arquivo (out/2026 e anteriores). Continua a ordem de `entries.ts` — mais recente primeiro. */
 export const CHANGELOG_ENTRIES_ARCHIVE: ChangelogEntry[] = [
   {
+    id: "2026-11-16-updates-v2-validacao-anexos-lembretes",
+    date: "2026-11-16",
+    system: "both",
+    category: "melhoria",
+    audience: ["todos", "tecnicos", "admin"],
+    title: "V2: Validações, ficheiros na ficha e lembretes automáticos (n8n)",
+    summary:
+      "Melhorias na validação de formulários, acesso dos técnicos a anexos/fotos no serviço e automações n8n de follow-up, lembretes diários e pagamentos pendentes.",
+    highlights: [
+      "Automações n8n: lembretes diários de follow-up/proposta (48h) e resumo consolidado por responsável.",
+      "Validação «Dados por corrigir» mais clara ao criar cliente ou serviço.",
+      "Fotos e ficheiros anexos no CRM/App passam a ficar acessíveis ao técnico na ficha.",
+      "E-mail automático (n8n) e vista de Pagamentos Pendentes com tabela de pedidos com vários serviços.",
+      "Visualização de fotos nos detalhes do serviço melhorada.",
+    ],
+  },
+  {
     id: "2026-11-12-updates-v1-streetview-medicoes-notas",
     date: "2026-11-12",
     system: "both",

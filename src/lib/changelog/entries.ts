@@ -16,7 +16,7 @@ const CHANGELOG_ENTRIES_RECENT: ChangelogEntry[] = [
     highlights: [
       "Só no painel de escritório (Member, CEO e Admin); os técnicos na PWA não veem este botão.",
       "Podes guardar em PDF pelo diálogo de impressão do browser.",
-      "Se o pop-up for bloqueado, o browser pede permissão para este site.",
+      "A impressão abre o diálogo normal do browser (também «Guardar em PDF»), sem janela nova.",
     ],
   },
   {

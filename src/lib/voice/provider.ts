@@ -7,6 +7,11 @@ import type { SpeechProvider } from "./types";
 
 export type VoiceProviderId = "openai" | "google";
 
+/** Nome para copy RGPD (ditada). */
+export function voiceProviderDisplayName(): string {
+  return resolveVoiceProviderId() === "google" ? "Google Cloud" : "OpenAI";
+}
+
 export function resolveVoiceProviderId(): VoiceProviderId {
   const raw = process.env.VOICE_PROVIDER?.trim().toLowerCase();
   if (raw === "google") return "google";

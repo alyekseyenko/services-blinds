@@ -55,10 +55,15 @@ systemctl enable --now docker
 ```
 
 ### 3.3. Clonar o Repositório
+
+**Caminho recomendado em produção (único):** `/opt/demo-fieldops` — é o usado nos deploys abaixo e em `docs/PRODUCTION_ENV.md`.
+
 ```bash
 git clone <URL_DO_SEU_REPOSITORIO> /opt/demo-fieldops
 cd /opt/demo-fieldops
 ```
+
+> Instalações antigas em `/opt/demo-fieldops` podem migrar com `git -C /opt/demo-fieldops remote -v` e novo clone em `/opt/demo-fieldops`, preservando `.env.local` e volumes Docker.
 
 ---
 

@@ -5,6 +5,12 @@ type Bucket = { count: number; windowStart: number };
 
 const buckets = new Map<string, Bucket>();
 
+function bucketKey(email: string, clientIp?: string): string {
+  const normalizedEmail = email.trim().toLowerCase();
+  const ip = (clientIp?.trim() || "unknown").toLowerCase();
+  return `${normalizedEmail}|${ip}`;
+}
+
 function pruneBuckets(now: number) {
   if (buckets.size < 500) return;
   for (const [key, bucket] of buckets) {
@@ -12,9 +18,9 @@ function pruneBuckets(now: number) {
   }
 }
 
-export function isLoginRateLimited(email: string): boolean {
-  const key = email.trim().toLowerCase();
-  if (!key) return false;
+export function isLoginRateLimited(email: string, clientIp?: string): boolean {
+  const key = bucketKey(email, clientIp);
+  if (!email.trim()) return false;
   const now = Date.now();
   pruneBuckets(now);
   const bucket = buckets.get(key);
@@ -24,9 +30,9 @@ export function isLoginRateLimited(email: string): boolean {
   return bucket.count >= MAX_ATTEMPTS;
 }
 
-export function recordFailedLoginAttempt(email: string): void {
-  const key = email.trim().toLowerCase();
-  if (!key) return;
+export function recordFailedLoginAttempt(email: string, clientIp?: string): void {
+  const key = bucketKey(email, clientIp);
+  if (!email.trim()) return;
   const now = Date.now();
   const bucket = buckets.get(key);
   if (!bucket || now - bucket.windowStart > WINDOW_MS) {
@@ -36,6 +42,6 @@ export function recordFailedLoginAttempt(email: string): void {
   bucket.count += 1;
 }
 
-export function clearLoginAttempts(email: string): void {
-  buckets.delete(email.trim().toLowerCase());
+export function clearLoginAttempts(email: string, clientIp?: string): void {
+  buckets.delete(bucketKey(email, clientIp));
 }

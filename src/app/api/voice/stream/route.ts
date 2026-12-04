@@ -13,6 +13,7 @@ import {
   resolveVoiceProviderId,
 } from "@/lib/voice/provider";
 import { googleStreamingErrorMessage } from "@/lib/voice/streamingErrors";
+import { apiRouteErrorMessage } from "@/lib/server/apiRouteError";
 import { consumeVoiceRateLimit } from "@/lib/voice/rateLimit";
 
 async function requireTechnician() {
@@ -118,10 +119,7 @@ export async function POST(req: NextRequest) {
       { status: 400 }
     );
   } catch (error: unknown) {
-    const raw =
-      error instanceof Error && error.message
-        ? error.message
-        : "Não foi possível processar a ditada.";
+    const raw = apiRouteErrorMessage(error, "Não foi possível processar a ditada.");
     const message = googleStreamingErrorMessage(raw);
     const status = message.includes("indisponível") ? 503 : 500;
     return NextResponse.json({ success: false, error: message }, { status });

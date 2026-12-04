@@ -3,6 +3,7 @@ import { isAdminRole, isStrictAdminRole, technicianIdMatchesSession } from "@/li
 import { getAppSession } from '@/lib/auth/session.server';
 import { SyncTelemetryReportSchema } from "@/lib/schemas/syncTelemetry";
 import { syncTelemetryStore } from "@/lib/syncTelemetryStore";
+import { apiRouteErrorMessage } from "@/lib/server/apiRouteError";
 
 export async function POST(request: NextRequest) {
   try {
@@ -30,8 +31,10 @@ export async function POST(request: NextRequest) {
     const saved = syncTelemetryStore.upsert(parsed.data);
     return NextResponse.json({ success: true, data: saved });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Erro ao registar telemetria.";
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
+    return NextResponse.json(
+      { success: false, error: apiRouteErrorMessage(error, "Erro ao registar telemetria.") },
+      { status: 500 }
+    );
   }
 }
 
@@ -45,7 +48,9 @@ export async function GET() {
     const summary = syncTelemetryStore.getSummary();
     return NextResponse.json({ success: true, data: summary });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Erro ao obter telemetria.";
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
+    return NextResponse.json(
+      { success: false, error: apiRouteErrorMessage(error, "Erro ao obter telemetria.") },
+      { status: 500 }
+    );
   }
 }

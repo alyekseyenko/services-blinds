@@ -20,7 +20,11 @@ import {
   patchMeasurementLinePrices,
   fetchAdminMeasurementsDashboardStats,
 } from "@/lib/measurements/repo";
-import { stripMeasurementSheetPrices } from "@/lib/measurements/publicSheet";
+import {
+  stripMeasurementPayloadPrices,
+  stripMeasurementSheetPrices,
+} from "@/lib/measurements/publicSheet";
+import { isTechnicianRole } from "@/lib/auth/rbac";
 import { searchPipelineServicesForMeasurements } from "@/lib/measurements/adminPipelineSearch";
 import { resolveOpportunityMeasurementTask } from "@/lib/crm/measurements";
 import { AdminMeasurementsDashboardStatsSchema } from "@/lib/schemas/adminDashboard";
@@ -163,12 +167,18 @@ export async function getMeasurementsPayloadForOpportunityAction(
       return { success: false, error: access.error };
     }
 
+    const ctx = await getAppSession();
     const payload = await fetchMeasurementsPayloadForOpportunity(opportunityId);
     if (!payload?.groups?.length) {
       return { success: false, error: "Sem medições registadas." };
     }
 
-    return { success: true, data: payload };
+    const data =
+      ctx?.user.role && isTechnicianRole(ctx.user.role)
+        ? stripMeasurementPayloadPrices(payload)
+        : payload;
+
+    return { success: true, data };
   } catch (error: unknown) {
     const message = toUserMessage(error, "Não foi possível carregar as medições.");
     return { success: false, error: message };
@@ -229,9 +239,14 @@ export async function getServiceItemsByOpportunityAction(
       return { success: false, error: access.error };
     }
 
+    const ctx = await getAppSession();
     const payload = await fetchMeasurementsPayloadForOpportunity(opportunityId);
     if (payload?.groups?.length) {
-      return { success: true, data: payload.groups };
+      const groups =
+        ctx?.user.role && isTechnicianRole(ctx.user.role)
+          ? stripMeasurementPayloadPrices(payload).groups
+          : payload.groups;
+      return { success: true, data: groups };
     }
 
     return { success: true, data: [] };

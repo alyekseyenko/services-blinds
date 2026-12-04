@@ -18,6 +18,10 @@ import {
 } from "@/lib/crm/notes";
 import { WarehouseItemStatusSchema } from "@/lib/warehouse/schemas";
 import type { WarehouseService } from "@/lib/warehouse/types";
+import {
+  assertOpportunityInWarehousePreparation,
+  assertWarehouseMeasurementLineAccess,
+} from "@/lib/warehouse/preparationScope";
 
 async function requireWarehouseRole() {
   const ctx = await getAppSession();
@@ -52,6 +56,11 @@ export async function fetchWarehouseOpportunityNotesAction(
       return { success: false, error: "ID da oportunidade em falta." };
     }
 
+    const scope = await assertOpportunityInWarehousePreparation(opportunityId);
+    if (!scope.ok) {
+      return { success: false, error: scope.error };
+    }
+
     const notes = await fetchOpportunityNotes(opportunityId);
     return { success: true, data: notes };
   } catch (error: unknown) {
@@ -75,6 +84,11 @@ export async function createWarehouseOpportunityNoteAction(
     }
     if (!bodyMarkdown?.trim()) {
       return { success: false, error: "O texto da nota não pode estar vazio." };
+    }
+
+    const scope = await assertOpportunityInWarehousePreparation(opportunityId);
+    if (!scope.ok) {
+      return { success: false, error: scope.error };
     }
 
     const note = await createOpportunityNote(
@@ -104,6 +118,11 @@ export async function updateWarehouseItemStatusAction(
       return { success: false, error: "ID do artigo de serviço inválido." };
     }
 
+    const lineAccess = await assertWarehouseMeasurementLineAccess(itemId);
+    if (!lineAccess.ok) {
+      return { success: false, error: lineAccess.error };
+    }
+
     const parsed = WarehouseItemStatusSchema.safeParse(warehouseStatus);
     if (!parsed.success) {
       return { success: false, error: `Estado de armazém inválido: «${warehouseStatus}»` };
@@ -128,6 +147,11 @@ export async function completeWarehouseOrderAction(
 
     if (!opportunityId) {
       return { success: false, error: "ID da oportunidade em falta." };
+    }
+
+    const scope = await assertOpportunityInWarehousePreparation(opportunityId);
+    if (!scope.ok) {
+      return { success: false, error: scope.error };
     }
 
     const stageResult = await applyOpportunityStageTransition(

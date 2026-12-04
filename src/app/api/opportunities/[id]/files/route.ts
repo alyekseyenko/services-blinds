@@ -4,6 +4,7 @@ import { isOnboardingDemoId } from "@/lib/demo/demoIds";
 import { VisitServiceFilesListResponseSchema } from "@/lib/schemas/visitServiceFiles";
 import { mapCrmAttachmentsToList } from "@/lib/visits/visitServiceFiles";
 import { assertVisitServiceFilesAccess } from "@/lib/visits/visitServiceFilesAccess";
+import { apiRouteErrorMessage } from "@/lib/server/apiRouteError";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -30,8 +31,10 @@ export async function GET(request: NextRequest, context: RouteContext) {
     const payload = VisitServiceFilesListResponseSchema.parse({ files });
     return NextResponse.json(payload);
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Erro desconhecido";
     console.error("[opportunities/files] Error:", error);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json(
+      { error: apiRouteErrorMessage(error, "Não foi possível listar ficheiros.") },
+      { status: 500 }
+    );
   }
 }

@@ -5,6 +5,7 @@ import { VOICE_MAX_AUDIO_BYTES } from "@/lib/voice/limits";
 import { consumeVoiceRateLimit } from "@/lib/voice/rateLimit";
 import { getSpeechProvider, isSpeechProviderConfigured } from "@/lib/voice/provider";
 import { mapVoiceTranscribeUserMessage } from "@/lib/voice/streamingErrors";
+import { apiRouteErrorMessage } from "@/lib/server/apiRouteError";
 
 export const maxDuration = 120;
 
@@ -76,10 +77,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true, data: { text } });
   } catch (error: unknown) {
-    const raw =
-      error instanceof Error && error.message
-        ? error.message
-        : "Não foi possível transcrever o áudio.";
+    const raw = apiRouteErrorMessage(error, "Não foi possível transcrever o áudio.");
     const message = mapVoiceTranscribeUserMessage(raw);
     const status = message.includes("indisponível") ? 503 : 500;
     console.error("[voice/transcribe]", raw);

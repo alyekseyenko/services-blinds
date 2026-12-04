@@ -12,8 +12,8 @@ import {
 import { appendMeasurementSheetDeParam } from "@/lib/measurements/sheetPageBack";
 import { cn } from "@/lib/cn";
 import {
-  AdminMeasurementQuoteActions,
   formatQuoteStatusLabel,
+  measurementQuoteActionLink,
 } from "@/components/admin/AdminMeasurementQuoteActions";
 import { useBackToClose } from "@/hooks/useBackToClose";
 
@@ -37,6 +37,8 @@ function RowActionsMenu(props: {
   clientName: string;
   sheetHref?: string;
   mapHref?: string;
+  quoteHref?: string;
+  quoteLabel?: string;
   destructiveLabel: string;
   destructive: boolean;
   onDestructive: () => void;
@@ -79,6 +81,21 @@ function RowActionsMenu(props: {
                   <ExternalLink className="h-4 w-4" aria-hidden />
                   Abrir ficha
                 </Link>
+              </li>
+            ) : null}
+            {props.quoteHref && props.quoteLabel ? (
+              <li role="none">
+                <a
+                  role="menuitem"
+                  href={props.quoteHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-h-12 items-center gap-2 px-3 text-sm font-bold text-primary-ink hover:bg-muted"
+                  onClick={() => setOpen(false)}
+                >
+                  <ExternalLink className="h-4 w-4" aria-hidden />
+                  {props.quoteLabel}
+                </a>
               </li>
             ) : null}
             {props.mapHref ? (
@@ -135,7 +152,7 @@ export function AdminMeasurementsTableHeader({
   onToggleAllVisible: (checked: boolean) => void;
 }) {
   return (
-    <div className="hidden border-b border-border bg-muted/50 px-3 py-2 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1.1fr)_minmax(0,1fr)_5rem_6.5rem_minmax(0,10rem)] lg:items-center lg:gap-3">
+    <div className="hidden border-b border-border bg-muted/50 px-3 py-2 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1.1fr)_minmax(0,1fr)_5rem_6.5rem_4rem] lg:items-center lg:gap-3">
       <span className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-muted-foreground">
         {selectionMode ? (
           <label className="flex min-h-12 min-w-12 shrink-0 items-center justify-center">
@@ -177,6 +194,7 @@ export function AdminMeasurementRow(props: {
       ? buildAgendaNotificationDeepLink("admin", { opportunityId: item.opportunityId })
       : undefined;
   const purgeDays = daysUntilPurge(item.deletedAt);
+  const quoteAction = mode === "ativas" ? measurementQuoteActionLink(item) : null;
 
   const obraMeta = [
     item.nsi ? `NSI ${item.nsi}` : "Sem NSI",
@@ -192,7 +210,7 @@ export function AdminMeasurementRow(props: {
   const content = (
     <div
       className={cn(
-        "grid grid-cols-1 gap-3 px-3 py-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1.1fr)_minmax(0,1fr)_5rem_6.5rem_minmax(0,10rem)] lg:items-center lg:gap-3",
+        "grid grid-cols-1 gap-3 px-3 py-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1.1fr)_minmax(0,1fr)_5rem_6.5rem_4rem] lg:items-center lg:gap-3",
         props.checked && "bg-primary-surface/30"
       )}
     >
@@ -252,12 +270,13 @@ export function AdminMeasurementRow(props: {
         {item.totalPriceEur != null ? formatMeasurementTotalPriceEur(item.totalPriceEur) : "—"}
       </p>
 
-      <div className="flex flex-wrap items-center justify-end gap-2 lg:col-start-6">
-        {mode === "ativas" ? <AdminMeasurementQuoteActions item={item} compact /> : null}
+      <div className="flex items-center justify-end lg:col-start-6">
         <RowActionsMenu
           clientName={item.clientName}
           sheetHref={sheetHref}
           mapHref={mapHref}
+          quoteHref={quoteAction?.href}
+          quoteLabel={quoteAction?.label}
           destructive={mode !== "apagadas"}
           destructiveLabel={mode === "apagadas" ? "Recuperar" : "Apagar medições"}
           destructivePending={props.deletePending}

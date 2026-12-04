@@ -75,7 +75,7 @@ docker compose up -d --build
 
 Then open `/admin/observabilidade` → reprocess failed outbox events, or run **Complete E2E Suite** (depth `full`).
 
-Full catalog: [N8N_SETUP.md](../N8N_SETUP.md).
+Full catalog: [N8N_SETUP.md](./N8N_SETUP.md).
 
 ## Voice (ditada / resumo)
 

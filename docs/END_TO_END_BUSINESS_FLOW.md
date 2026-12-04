@@ -747,9 +747,9 @@ Used in `ceoMetrics.ts` — example: `ENTRADA` 15% → `PROPOSTA` 50% → `PREPA
 
 | Document | Topic |
 |----------|-------|
-| [ARCHITECTURE_MASTER_BLUEPRINT.md](../ARCHITECTURE_MASTER_BLUEPRINT.md) | Full system architecture, outbox, offline sync |
-| [ESTUDO_ARQUITETURA.md](../ESTUDO_ARQUITETURA.md) | Architecture study (PT) |
-| [N8N_SETUP.md](../N8N_SETUP.md) | Webhook configuration |
+| [ARCHITECTURE_MASTER_BLUEPRINT.md](./ARCHITECTURE_MASTER_BLUEPRINT.md) | Full system architecture, outbox, offline sync |
+| [ESTUDO_ARQUITETURA.md](./ESTUDO_ARQUITETURA.md) | Architecture study (PT) |
+| [N8N_SETUP.md](./N8N_SETUP.md) | Webhook configuration |
 | [docs/adrs/001-em-curso-pipeline.md](./adrs/001-em-curso-pipeline.md) | `EM_CURSO` does not move pipeline |
 | [docs/adrs/002-offline-queue.md](./adrs/002-offline-queue.md) | IndexedDB sync queue |
 | [docs/adrs/003-public-portal-tokens.md](./adrs/003-public-portal-tokens.md) | HMAC public links |

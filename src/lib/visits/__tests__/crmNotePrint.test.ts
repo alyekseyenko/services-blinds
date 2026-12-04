@@ -9,8 +9,8 @@ const baseOpp = {
   id: "1",
   twentyId: "tw-1",
   title: "Instalação estores",
-  client: "Martina Banis",
-  address: "Rua Exemplo 1, Lisboa",
+  client: "Cliente Exemplo",
+  address: "Morada exemplo, Cidade",
   coordinates: null,
   stage: "INCOMPLETE",
   status: "INCOMPLETE",
@@ -21,7 +21,7 @@ const baseOpp = {
   taskId: "task-1",
   serviceNumber: "236",
   nsi: "NSI-99",
-  pointOfContactEmail: "Martina.banis@web.de",
+  pointOfContactEmail: "cliente@example.com",
   pointOfContactPhones: ["+351900000000"],
   clientNif: "123456789",
 } satisfies Opportunity;
@@ -36,8 +36,8 @@ describe("crmNotePrint", () => {
     });
 
     expect(html).toContain("N.º 236");
-    expect(html).toContain("Martina Banis");
-    expect(html).toContain("Martina.banis@web.de");
+    expect(html).toContain("Cliente Exemplo");
+    expect(html).toContain("cliente@example.com");
     expect(html).toContain("+351900000000");
     expect(html).toContain("Necessário trocar réguas.");
     expect(html).toContain("Contacto +351900000000");

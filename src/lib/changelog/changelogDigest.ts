@@ -1,3 +1,4 @@
+import { APP_SHORT_NAME, COMPANY_LABEL } from "@/lib/branding";
 import { isCeoExclusiveAudience } from "@/lib/changelog/changelogAudience";
 import { CHANGELOG_ENTRIES } from "@/lib/changelog/entries";
 import type { ChangelogEntry } from "@/lib/changelog/schema";
@@ -117,11 +118,12 @@ export function buildChangelogDigest(options: {
   const entries = sortChangelogForTimeline(filterChangelogEntriesForEmailDigest(inRange));
   const periodLabel = formatPeriodLabelPt(options.range);
   const appUrl = (options.appBaseUrl ?? "https://technicians.example.com").replace(/\/$/, "");
+  const digestLabel = COMPANY_LABEL || APP_SHORT_NAME;
 
   const subject =
     entries.length > 0
-      ? `Blinds Technical Services — Atualizações App & CRM (${periodLabel})`
-      : `Blinds Technical Services — Sem novidades registadas (${periodLabel})`;
+      ? `${digestLabel} — Atualizações App & CRM (${periodLabel})`
+      : `${digestLabel} — Sem novidades registadas (${periodLabel})`;
 
   const intro =
     entries.length > 0

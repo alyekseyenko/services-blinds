@@ -1,0 +1,20 @@
+/**
+ * Variáveis NEXT_PUBLIC_* embutidas no `next build` da imagem Docker.
+ * Manter alinhado com `Dockerfile`, `docker-compose.yml` e o job CI `docker-production`.
+ */
+export const DOCKER_NEXT_PUBLIC_BUILD_ARGS = [
+  "NEXT_PUBLIC_APP_URL",
+  "NEXT_PUBLIC_APP_NAME",
+  "NEXT_PUBLIC_APP_SHORT_NAME",
+  "NEXT_PUBLIC_COMPANY_WEBSITE",
+  "NEXT_PUBLIC_COMPANY_LABEL",
+  "NEXT_PUBLIC_LOGIN_EMAIL_PLACEHOLDER",
+  "NEXT_PUBLIC_HQ_LABEL",
+  "NEXT_PUBLIC_HQ_ADDRESS",
+  "NEXT_PUBLIC_HQ_LAT",
+  "NEXT_PUBLIC_HQ_LNG",
+  "NEXT_PUBLIC_MAP_HQ_TITLE",
+  "NEXT_PUBLIC_GOOGLE_MAPS_API_KEY",
+  "NEXT_PUBLIC_MEASUREMENT_SHEET_EXPORT_BYLINE",
+  "NEXT_PUBLIC_QUOTING_URL",
+] as const;

@@ -2,6 +2,8 @@
 export const CLIENT_PREF_KEYS = {
   PUSH_OPT_IN: "push_opt_in",
   LOCATION_SHARING: "location_sharing_consent",
+  /** Ditada por microfone — áudio processado no servidor (fornecedor configurado). */
+  VOICE_DICTATION: "voice_dictation_consent",
   PWA_INSTALL_STATUS: "pwa_install_status",
   PWA_INSTALL_DISMISSED_AT: "pwa_install_dismissed_at",
   COLOR_THEME: "app_color_theme",
@@ -24,6 +26,7 @@ export type NavProviderPreference = "google" | "waze";
 const PRESERVED_ON_LOGOUT: string[] = [
   CLIENT_PREF_KEYS.PUSH_OPT_IN,
   CLIENT_PREF_KEYS.LOCATION_SHARING,
+  CLIENT_PREF_KEYS.VOICE_DICTATION,
   CLIENT_PREF_KEYS.PWA_INSTALL_STATUS,
   CLIENT_PREF_KEYS.PWA_INSTALL_DISMISSED_AT,
   CLIENT_PREF_KEYS.COLOR_THEME,

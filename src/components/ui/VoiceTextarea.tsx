@@ -16,6 +16,11 @@ import {
   type WebSpeechPreviewHandle,
 } from "@/lib/voice/webSpeechPreview";
 import { hapticTap } from "@/lib/haptics";
+import {
+  hasVoiceDictationConsent,
+  setVoiceDictationConsent,
+} from "@/lib/voice/dictationConsent";
+import { VoiceDictationConsentDialog } from "@/components/ui/VoiceDictationConsentDialog";
 
 function appendTranscription(current: string, fragment: string): string {
   const piece = fragment.trim();
@@ -54,6 +59,8 @@ export function VoiceTextarea({
   const [transcribing, setTranscribing] = useState(false);
   const [livePreview, setLivePreview] = useState("");
   const [previewActive, setPreviewActive] = useState(false);
+  const [consentOpen, setConsentOpen] = useState(false);
+  const [voiceProviderName, setVoiceProviderName] = useState("o fornecedor de voz");
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const chunksRef = useRef<BlobPart[]>([]);
@@ -77,9 +84,12 @@ export function VoiceTextarea({
       }
       const json = (await res.json()) as {
         success?: boolean;
-        data?: { available?: boolean };
+        data?: { available?: boolean; providerDisplayName?: string | null };
       };
       setVoiceAvailable(Boolean(json.success && json.data?.available));
+      if (json.data?.providerDisplayName) {
+        setVoiceProviderName(json.data.providerDisplayName);
+      }
     } catch {
       setVoiceAvailable(false);
     }
@@ -194,7 +204,7 @@ export function VoiceTextarea({
     setRecording(false);
   }, [stopSpeechPreview]);
 
-  const startRecording = useCallback(async () => {
+  const beginRecordingAfterConsent = useCallback(async () => {
     if (disabled || transcribing || !voiceAvailable) return;
     if (!navigator.mediaDevices?.getUserMedia) {
       toast.error("Ditada", "O microfone não está disponível neste dispositivo.");
@@ -289,6 +299,18 @@ export function VoiceTextarea({
     voiceAvailable,
   ]);
 
+  const requestRecording = useCallback(() => {
+    if (recording) {
+      stopRecording();
+      return;
+    }
+    if (!hasVoiceDictationConsent()) {
+      setConsentOpen(true);
+      return;
+    }
+    void beginRecordingAfterConsent();
+  }, [beginRecordingAfterConsent, recording, stopRecording]);
+
   const micDisabled =
     disabled || transcribing || !voiceAvailable || typeof window === "undefined";
 
@@ -315,10 +337,7 @@ export function VoiceTextarea({
             aria-label={recording ? "Parar gravação" : "Ditar texto"}
             aria-pressed={recording}
             disabled={micDisabled && !recording}
-            onClick={() => {
-              if (recording) stopRecording();
-              else void startRecording();
-            }}
+            onClick={requestRecording}
             className={`flex h-12 min-h-12 w-12 min-w-12 shrink-0 items-center justify-center rounded-xl border-2 border-border bg-card transition-colors disabled:opacity-40 ${
               recording
                 ? "border-danger-border bg-danger-surface text-danger-fg"
@@ -345,6 +364,20 @@ export function VoiceTextarea({
           <p className="text-xs font-medium text-foreground">{statusLine}</p>
         </div>
       ) : null}
+      <VoiceDictationConsentDialog
+        open={consentOpen}
+        providerDisplayName={voiceProviderName}
+        onDecline={() => {
+          setVoiceDictationConsent(false);
+          setConsentOpen(false);
+          toast.info("Ditada", "Pode escrever o texto manualmente.");
+        }}
+        onAccept={() => {
+          setVoiceDictationConsent(true);
+          setConsentOpen(false);
+          void beginRecordingAfterConsent();
+        }}
+      />
     </div>
   );
 }

@@ -14,6 +14,18 @@ export interface LogRecord {
   context?: LogContext;
 }
 
+/** Combina contexto com Error sem apagar `context.error` quando o 3.º argumento falta. */
+export function mergeErrorLogContext(
+  context?: LogContext,
+  error?: Error
+): LogContext | undefined {
+  const errorDetails = error
+    ? { name: error.name, message: error.message, stack: error.stack }
+    : undefined;
+  if (!context && !errorDetails) return undefined;
+  return { ...context, error: errorDetails ?? context?.error };
+}
+
 class Logger {
   private isProduction = process.env.NODE_ENV === 'production';
   private ringBuffer: LogRecord[] = [];
@@ -146,13 +158,7 @@ class Logger {
   }
 
   error(message: string, context?: LogContext, error?: Error) {
-    const errorDetails = error ? {
-      name: error.name,
-      message: error.message,
-      stack: error.stack
-    } : undefined;
-
-    const fullContext = { ...context, error: errorDetails };
+    const fullContext = mergeErrorLogContext(context, error);
     this.recordLog('error', message, fullContext);
     console.error(this.formatMessage('error', message, fullContext));
   }

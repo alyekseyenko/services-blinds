@@ -55,10 +55,15 @@ systemctl enable --now docker
 ```
 
 ### 3.3. Clonar o Repositório
+
+**Caminho recomendado em produção (único):** `/root/app-tecnicos` — é o usado nos deploys abaixo e em `docs/PRODUCTION_ENV.md`.
+
 ```bash
-git clone <URL_DO_SEU_REPOSITORIO> /app/app-tecnicos
-cd /app/app-tecnicos
+git clone <URL_DO_SEU_REPOSITORIO> /root/app-tecnicos
+cd /root/app-tecnicos
 ```
+
+> Instalações antigas em `/app/app-tecnicos` podem migrar com `git -C /app/app-tecnicos remote -v` e novo clone em `/root/app-tecnicos`, preservando `.env.local` e volumes Docker.
 
 ---
 

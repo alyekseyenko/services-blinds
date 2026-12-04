@@ -170,6 +170,11 @@ Do in this order; **everyone must log out and log in** after auth/CRM key change
 4. Google Maps / n8n secrets as needed → rebuild when `NEXT_PUBLIC_*` changes. (Web push/VAPID removidos — agenda usa sininho in-app.)
 5. Re-run `/admin/observabilidade` E2E (depth `full`) and `curl -sS http://127.0.0.1:3005/api/health`.
 
+### Observabilidade e branding no build Docker
+
+- **`OBSERVABILITY_ALERT_WEBHOOK_URL`** (opcional): webhook n8n/Slack quando a suite automática SRE fica **CRITICAL** (cron no contentor).
+- Todas as **`NEXT_PUBLIC_*`** usadas na UI devem estar no `.env.local` **antes** do `docker compose build` — são passadas como `build.args` em `docker-compose.yml` (ver `src/lib/server/dockerPublicBuildArgs.ts`).
+
 ### Redis on `twenty_default`
 
 App must use `REDIS_URL=redis://technician-cache:6379` (service `technician-cache`, container `technician-redis`). Never use hostname `redis` in this app — that name points at Twenty’s Redis on the shared network.

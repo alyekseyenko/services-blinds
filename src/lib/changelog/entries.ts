@@ -5,6 +5,20 @@ import { CHANGELOG_ENTRIES_ARCHIVE } from "./entriesArchive";
 /** Mais recente primeiro. Validado em `changelog.test.ts`. */
 const CHANGELOG_ENTRIES_RECENT: ChangelogEntry[] = [
   {
+    id: "2026-12-04-ditada-consentimento-rgpd",
+    date: "2026-12-04",
+    system: "app",
+    category: "melhoria",
+    audience: ["tecnicos"],
+    title: "Ditada: pedido de consentimento na primeira utilização",
+    summary:
+      "Antes de gravar notas ou medições por voz, a app explica que o áudio vai para o servidor e para o fornecedor de transcrição (Google ou OpenAI, conforme configurado).",
+    highlights: [
+      "Pode recusar e continuar a escrever à mão.",
+      "A escolha fica guardada neste telemóvel.",
+    ],
+  },
+  {
     id: "2026-12-04-mapa-gps-nao-reaparece",
     date: "2026-12-04",
     system: "app",

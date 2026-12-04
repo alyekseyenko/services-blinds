@@ -46,3 +46,19 @@ chmod 700 /root/backup-technician-app.sh
 ```
 
 Garantir `MEASUREMENTS_DB_PASSWORD` em `.env.local` antes de `docker compose up`.
+
+## Registo de restore (trimestral)
+
+Manter **no servidor** (não commitar dumps), ficheiro `/root/backups/RESTORE_LOG.md`:
+
+```markdown
+| Data       | Operador | Origem do backup      | Medições OK | App-data OK | Notas |
+|------------|----------|-------------------------|-------------|-------------|-------|
+| YYYY-MM-DD | nome     | measurements-....sql.gz | sim         | sim         |       |
+```
+
+**Procedimento de prova (≈30 min):** em staging ou contentor temporário, `gunzip -c measurements-*.sql.gz | docker exec -i technician-measurements-db psql …` numa DB de teste; extrair um `app-data-*.tar.gz` para pasta vazia e confirmar `outbox_events.json` legível. Apagar artefactos de teste. Documentar linha na tabela.
+
+## Histórico Git com PII (D-32)
+
+Repo privado: aceitar risco ou correr `git filter-repo` offline com a equipa. **Não** commitar `docs/LINHA_DO_TEMPO_ATUALIZACOES.md` (já no `.gitignore`).

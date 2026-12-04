@@ -14,7 +14,7 @@ export default defineConfig({
   projects: [
     {
       name: 'smoke',
-      testMatch: /(login|smoke|a11y-public)\.spec\.ts/,
+      testMatch: /(login|smoke|a11y-public|offline-shell)\.spec\.ts/,
       use: { ...devices['Desktop Chrome'] },
     },
     {

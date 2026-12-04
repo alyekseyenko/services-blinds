@@ -36,6 +36,33 @@ describe("preservePricesForTechnicianSubmit", () => {
     expect(out.groups[0].measurements[0].price).toBeUndefined();
   });
 
+  it("preserva preço pela linha id quando a primeira linha é removida", () => {
+    const lineB = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+    const incoming = {
+      groups: [
+        {
+          type: "ESTORE_EXTERIOR",
+          measurements: [
+            { id: lineB, qty: 1, width: 200, height: 200, price: "1" },
+          ],
+        },
+      ],
+    };
+    const existing = {
+      groups: [
+        {
+          type: "ESTORE_EXTERIOR",
+          measurements: [
+            { id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", qty: 1, width: 100, height: 100, price: "10" },
+            { id: lineB, qty: 1, width: 200, height: 200, price: "99" },
+          ],
+        },
+      ],
+    };
+    const out = preservePricesForTechnicianSubmit(incoming, existing);
+    expect(out.groups[0].measurements[0].price).toBe("99");
+  });
+
   it("mantém as notas gerais da obra ao gravar pelo técnico", () => {
     const incoming = {
       generalNotes: "Acesso pela garagem.",

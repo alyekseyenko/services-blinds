@@ -13,7 +13,7 @@ export const HQ_LAT = parseCoord(process.env.NEXT_PUBLIC_HQ_LAT, DEFAULT_LAT);
 export const HQ_LNG = parseCoord(process.env.NEXT_PUBLIC_HQ_LNG, DEFAULT_LNG);
 export const HQ_COORDINATES: [number, number] = [HQ_LAT, HQ_LNG];
 export const HQ_ADDRESS =
-  process.env.NEXT_PUBLIC_HQ_ADDRESS || "Headquarters, Example City";
+  process.env.NEXT_PUBLIC_HQ_ADDRESS || "Rua do Exemplo 1, Cidade Demo";
 
 export interface HqLocation {
   address: string;

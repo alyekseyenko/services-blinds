@@ -15,7 +15,7 @@ describe("canonicalTechnicianName", () => {
 });
 
 describe("mergeCountsByCanonicalTechnicianName", () => {
-  it("junta fichas antigas do Maneiro com as do Monteiro", () => {
+  it("junta fichas antigas do nome antigo com as do nome atual", () => {
     expect(
       mergeCountsByCanonicalTechnicianName([
         { name: "Alex Antigo", count: 4 },

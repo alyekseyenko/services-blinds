@@ -42,7 +42,7 @@ describe("opportunityMatchesSearch", () => {
     const o = opp({});
     expect(opportunityMatchesSearch(o, "NSI-2024")).toBe(true);
     expect(opportunityMatchesSearch(o, "alpha")).toBe(true);
-    expect(opportunityMatchesSearch(o, "flores")).toBe(true);
+    expect(opportunityMatchesSearch(o, "exemplo")).toBe(true);
     expect(opportunityMatchesSearch(o, "inexistente")).toBe(false);
   });
 });
@@ -53,9 +53,9 @@ describe("searchOpportunities", () => {
       opp({ id: "nsi", nsi: "9999", client: "Outro", title: "Instalação" }),
       opp({ id: "cliente", nsi: "1111", client: "Empresa Exemplo", title: "Manutenção" }),
     ];
-    const results = searchOpportunities(list, "silva", 5);
+    const results = searchOpportunities(list, "empresa", 5);
     expect(results[0]?.id).toBe("cliente");
-    expect(scoreOpportunitySearchMatch(list[1], "silva")).toBeGreaterThan(50);
+    expect(scoreOpportunitySearchMatch(list[1], "empresa")).toBeGreaterThan(50);
     expect(scoreOpportunitySearchMatch(list[0], "9999")).toBeLessThan(40);
   });
 

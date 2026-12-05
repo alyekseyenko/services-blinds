@@ -23,7 +23,7 @@ describe("mapAgendaFeedTaskNode", () => {
                 name: "Serviço principal",
                 nsi: 42,
                 pointOfContact: {
-                  name: { firstName: "Maria", lastName: "Silva" },
+                  name: { firstName: "Cliente", lastName: "Exemplo" },
                 },
               },
             },

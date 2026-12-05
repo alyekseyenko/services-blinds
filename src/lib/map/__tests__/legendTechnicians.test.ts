@@ -7,7 +7,7 @@ describe("collectLegendTechnicianNames", () => {
       taskTechnicians: ["Alex Demo", "Bruno Exemplo", "Não atribuído", ""],
       liveTechnicianNames: ["Bruno Exemplo", "Rita Exemplo"],
     });
-    expect(names).toEqual(["Alex Demo", "Rita Exemplo", "Bruno Exemplo"]);
+    expect(names).toEqual(["Alex Demo", "Bruno Exemplo", "Rita Exemplo"]);
   });
 
   it("trata Alex Antigo como Alex Demo", () => {

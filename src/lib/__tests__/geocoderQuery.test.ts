@@ -21,18 +21,18 @@ describe("buildGeocodeQuery", () => {
 
   it("ignora um ponto aproximado e fica com o da porta", () => {
     const coords = pickPreciseGoogleLocation([
-      { geometry: { location_type: "APPROXIMATE", location: { lat: 39.5, lng: -9.1 } } },
-      { geometry: { location_type: "ROOFTOP", location: { lat: 39.51, lng: -9.13 } } },
+      { geometry: { location_type: "APPROXIMATE", location: { lat: 39.5, lng: -8.1 } } },
+      { geometry: { location_type: "ROOFTOP", location: { lat: 39.51, lng: -8.13 } } },
     ]);
-    expect(coords).toEqual([39.51, -9.13]);
+    expect(coords).toEqual([39.51, -8.13]);
   });
 
   it("se a porta não existe, usa o centro da rua e não o da vila", () => {
     const coords = pickPreciseGoogleLocation([
-      { geometry: { location_type: "APPROXIMATE", location: { lat: 39.5, lng: -9.1 } } },
-      { geometry: { location_type: "GEOMETRIC_CENTER", location: { lat: 39.511, lng: -9.133 } } },
+      { geometry: { location_type: "APPROXIMATE", location: { lat: 39.5, lng: -8.1 } } },
+      { geometry: { location_type: "GEOMETRIC_CENTER", location: { lat: 39.511, lng: -8.133 } } },
     ]);
-    expect(coords).toEqual([39.511, -9.133]);
+    expect(coords).toEqual([39.511, -8.133]);
     expect(stripTrailingDoorNumber("Rua 1º de Exemplo 1, Cidade Demo, 1000-002, Portugal")).toBe(
       "Rua 1º de Exemplo, Cidade Demo, 1000-002, Portugal"
     );

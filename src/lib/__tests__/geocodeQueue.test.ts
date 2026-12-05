@@ -18,7 +18,7 @@ describe("geocodeQueue", () => {
   it("trata coordenadas incompletas como sem GPS", () => {
     expect(isMissingGps(null)).toBe(true);
     expect(isMissingGps(undefined)).toBe(true);
-    expect(isMissingGps([39.4, -9.13])).toBe(false);
+    expect(isMissingGps([39.5, -8.0])).toBe(false);
   });
 
   it("mete serviços sem GPS à frente do lote", () => {

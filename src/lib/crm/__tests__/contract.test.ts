@@ -185,7 +185,7 @@ describe('CRM Contract Layer', () => {
 
     it('ao fechar visita, título «Tirar medidas» força medição mesmo com oportunidade em REPARACAO', () => {
       const taskTitle =
-        "Visita Técnica - Tirar medidas apartamento praia — Porto Ficticio (24 Set mapa)";
+        "Visita Técnica - Tirar medidas apartamento exemplo — Cidade Demo (mapa)";
       expect(
         classifyOpportunityWorkflowOnTaskClose(
           CRM_STAGES.REPARACAO,

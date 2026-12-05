@@ -14,7 +14,7 @@ describe("technicianDayItinerary", () => {
         {
           id: "done",
           technician: "Bruno Exemplo",
-          coordinates: [39.4, -9.1],
+          coordinates: [39.5, -8.0],
           scheduledAt: null,
           historyAt: "2026-11-19T09:00:00.000Z",
           taskStatus: "CONCLUIDO",
@@ -22,14 +22,14 @@ describe("technicianDayItinerary", () => {
         {
           id: "next",
           technician: "Bruno Exemplo",
-          coordinates: [39.41, -9.12],
+          coordinates: [39.51, -8.01],
           scheduledAt: "2026-11-19T11:00:00.000Z",
           taskStatus: "AGENDADO",
         },
         {
           id: "other-day",
           technician: "Bruno Exemplo",
-          coordinates: [39.4, -9.1],
+          coordinates: [39.5, -8.0],
           historyAt: "2026-11-18T09:00:00.000Z",
           taskStatus: "CONCLUIDO",
         },

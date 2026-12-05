@@ -1,6 +1,6 @@
 # Backup VPS → Hetzner Object Storage (teste e upload)
 
-**Não commitar credenciais.** Correr na VPS como `root`. Bucket exemplo: `demo-blinds-bucket`, endpoint `nbg1`.
+**Não commitar credenciais.** Correr na VPS como `root`. Bucket exemplo: `demo-blinds-bucket`, endpoint `example`.
 
 ## 1. Instalar AWS CLI (uma vez)
 
@@ -63,5 +63,5 @@ aws s3 cp "$DEST/app-data-$STAMP.tar.gz" \
 
 ## 4. Notas Hetzner
 
-- Bucket em **nbg1** → endpoint `https://s3.example.com` (mesmo que a VPS esteja noutra região).
+- Bucket de exemplo → endpoint `https://s3.example.com` (mesmo que a VPS esteja noutra região).
 - Incidentes HEL/NBG no [status Hetzner](https://status.hetzner.com) podem afetar latência pontual; não invalidam as keys.

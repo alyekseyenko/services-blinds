@@ -1,7 +1,7 @@
 {
   "name": "blinds-technical-services",
   "version": "0.1.0",
-  "description": "Offline-first field operations platform for blinds installation companies — CRM sync, routing, measurements, CEO analytics.",
+  "description": "Anonymized demo of an offline-first field operations PWA built for a flooring and blinds company group.",
   "private": true,
   "engines": {
     "node": ">=22 <23"

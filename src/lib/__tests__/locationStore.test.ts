@@ -12,8 +12,8 @@ describe('LocationStore Module', () => {
     const loc: TechnicianLocation = {
       technicianId: 'tech-001',
       technicianName: 'Alex Exemplo',
-      lat: 39.50000,
-      lng: -8.00000,
+      lat: 39.5,
+      lng: -8.0,
       lastUpdate: new Date().toISOString(),
       accuracy: 10
     };
@@ -24,7 +24,7 @@ describe('LocationStore Module', () => {
     expect(active.length).toBe(1);
     expect(active[0].technicianId).toBe('tech-001');
     expect(active[0].technicianName).toBe('Alex Exemplo');
-    expect(active[0].lat).toBe(39.50000);
+    expect(active[0].lat).toBe(39.5);
   });
 
   it('should filter out stale locations', async () => {

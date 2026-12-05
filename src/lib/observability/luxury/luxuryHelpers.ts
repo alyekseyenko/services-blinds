@@ -38,8 +38,8 @@ export const BRAZIL_SERVICE_TEMPLATES: BrazilServiceTemplate[] = [
     state: "SP",
     street: "Rua do Exemplo, 1",
     postcode: "00000-001",
-    lat: -23.561414,
-    lng: -46.655881,
+    lat: -23.5,
+    lng: -46.6,
   },
   {
     key: "repair",
@@ -50,8 +50,8 @@ export const BRAZIL_SERVICE_TEMPLATES: BrazilServiceTemplate[] = [
     state: "RJ",
     street: "Rua do Exemplo, 2",
     postcode: "00000-002",
-    lat: -22.9838,
-    lng: -43.2096,
+    lat: -22.9,
+    lng: -43.2,
   },
   {
     key: "maintenance",
@@ -62,8 +62,8 @@ export const BRAZIL_SERVICE_TEMPLATES: BrazilServiceTemplate[] = [
     state: "BA",
     street: "Rua do Exemplo, 3",
     postcode: "00000-003",
-    lat: -12.977749,
-    lng: -38.501629,
+    lat: -12.9,
+    lng: -38.5,
   },
   {
     key: "installation",
@@ -74,8 +74,8 @@ export const BRAZIL_SERVICE_TEMPLATES: BrazilServiceTemplate[] = [
     state: "DF",
     street: "Quadra Exemplo, 1",
     postcode: "00000-004",
-    lat: -15.7801,
-    lng: -47.9292,
+    lat: -15.8,
+    lng: -47.9,
   },
   {
     key: "unscheduled",
@@ -86,8 +86,8 @@ export const BRAZIL_SERVICE_TEMPLATES: BrazilServiceTemplate[] = [
     state: "PR",
     street: "Rua do Exemplo, 5",
     postcode: "00000-005",
-    lat: -25.4284,
-    lng: -49.2733,
+    lat: -25.4,
+    lng: -49.2,
   },
 ];
 

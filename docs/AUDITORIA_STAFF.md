@@ -1,4 +1,4 @@
-# Auditoria Staff — App Técnicos (FieldOps)
+# Auditoria Staff — App Técnicos (Acme Blinds)
 
 **Data:** 2026-12-04  
 **Âmbito:** PWA offline-first, ~20 utilizadores, 1 instância VPS, Twenty CRM + Postgres medições + n8n  
@@ -181,7 +181,7 @@ Escala: **Impacto** 1–5, **Probabilidade** 1–5, **Score** = I×P (ordenaçã
 
 ---
 
-## 7. Perguntas que só o Operador Exemplo pode responder
+## 7. Perguntas que só o operador pode responder
 
 1. **Postgres medições em produção:** o contentor `technician-measures-db` está ativo e `MEASUREMENTS_DATABASE_URL` preenchido na VPS? Houve deploy após ADR 013 sem verificar migrações na image?
 2. **Backups:** existe cron para `pg_dump` + tarball `/app/data`? Quando foi o último **restore testado**?

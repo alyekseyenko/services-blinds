@@ -63,7 +63,7 @@ git clone <URL_DO_SEU_REPOSITORIO> /opt/demo-fieldops
 cd /opt/demo-fieldops
 ```
 
-> Instalações antigas em `/opt/demo-fieldops` podem migrar com `git -C /opt/demo-fieldops remote -v` e novo clone em `/opt/demo-fieldops`, preservando `.env.local` e volumes Docker.
+> Instalações antigas em `/app/demo-fieldops` podem migrar com `git -C /app/demo-fieldops remote -v` e novo clone em `/opt/demo-fieldops`, preservando `.env.local` e volumes Docker.
 
 ---
 

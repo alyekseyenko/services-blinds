@@ -25,12 +25,12 @@ export async function GET(request) {
     {
       id: 'task-1',
       title: 'Visita Técnica - Medidas Estores',
-      clientName: 'Ana Exemplo',
+      clientName: 'Cliente Exemplo',
       address: 'Rua do Exemplo 1, Cidade Demo',
       status: 'Agendado',
       dueDate: new Date().toISOString(),
       coordinates: { lat: 39.5, lng: -8.0 },
-      technicianEmail: 'tecnico@empresa.com',
+      technicianEmail: 'tecnico@example.com',
       report: ''
     },
     {
@@ -40,8 +40,8 @@ export async function GET(request) {
       address: 'Rua do Exemplo 2, Cidade Demo',
       status: 'Agendado',
       dueDate: new Date(Date.now() + 2*60*60*1000).toISOString(),
-      coordinates: { lat: 38.7200, lng: -9.1450 },
-      technicianEmail: 'tecnico@empresa.com',
+      coordinates: { lat: 39.51, lng: -8.01 },
+      technicianEmail: 'tecnico@example.com',
       report: ''
     }
   ];

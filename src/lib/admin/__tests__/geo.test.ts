@@ -24,8 +24,8 @@ describe("geo city helpers", () => {
     ).toEqual({ key: "lisboa", display: "Lisboa" });
 
     expect(
-      resolveCityKeyFromOpportunity({ address: "Rua A, Porto Ficticio, Portugal" })
-    ).toEqual({ key: "porto", display: "Porto Ficticio" });
+      resolveCityKeyFromOpportunity({ address: "Rua A, Árvore, Portugal" })
+    ).toEqual({ key: "arvore", display: "Árvore" });
   });
 
   it("title-cases display names", () => {

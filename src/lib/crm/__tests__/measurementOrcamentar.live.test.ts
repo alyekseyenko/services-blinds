@@ -27,7 +27,7 @@ const RUN_LIVE = process.env.SMOKE_LIVE_CRM === "1";
 
 describe.runIf(RUN_LIVE)("live CRM: medição → ORCAMENTAR", () => {
   it(
-    "agenda visita urgente (título Nazaré) e conclui com oportunidade tipo reparação",
+    "agenda visita urgente (título Cidade Demo) e conclui com oportunidade tipo reparação",
     async () => {
       loadEnvLocal();
       if (process.env.TWENTY_API_URL_OVERRIDE) {
@@ -68,18 +68,18 @@ describe.runIf(RUN_LIVE)("live CRM: medição → ORCAMENTAR", () => {
             pointOfContactId: personId,
             stage: CRM_STAGES.ENTRADA,
             moradaDeServico: {
-              addressStreet1: "Apartamento praia — Nazaré (smoke)",
-              addressCity: "Nazaré",
+              addressStreet1: "Apartamento exemplo — Cidade Demo (smoke)",
+              addressCity: "Cidade Demo",
               addressCountry: "Portugal",
-              addressLat: 39.6029,
-              addressLng: -9.0701,
+              addressLat: 39.50000,
+              addressLng: -8.00000,
             },
           },
         }
       );
       const opportunityId = oppRes.createOpportunity.id;
 
-      const taskTitle = `Visita Técnica - Tirar medidas apartamento praia — Nazaré (${suffix} smoke)`;
+      const taskTitle = `Visita Técnica - Tirar medidas apartamento exemplo — Cidade Demo (${suffix} smoke)`;
       const scheduled = await scheduleVisitCore({
         title: taskTitle,
         dueAt: new Date(Date.now() + 2 * 60 * 60 * 1000),
@@ -93,11 +93,11 @@ describe.runIf(RUN_LIVE)("live CRM: medição → ORCAMENTAR", () => {
         scheduledByMemberId: tech.id,
         urgent: true,
         morada: {
-          addressStreet1: "Apartamento praia — Nazaré",
-          addressCity: "Nazaré",
+          addressStreet1: "Apartamento exemplo — Cidade Demo",
+          addressCity: "Cidade Demo",
           addressCountry: "Portugal",
-          addressLat: 39.6029,
-          addressLng: -9.0701,
+          addressLat: 39.50000,
+          addressLng: -8.00000,
         },
       });
 

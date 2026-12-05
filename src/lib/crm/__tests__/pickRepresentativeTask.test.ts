@@ -77,7 +77,7 @@ describe("resolveOpportunityTechnician", () => {
       id: "done",
       status: CRM_TASK_STATUS.CONCLUIDO,
       dueAt: "2026-11-19T09:00:00.000Z",
-      technicianName: "Hugo Lança",
+      technicianName: "Bruno Exemplo",
       assigneeId: "hugo",
     };
     const leftover = {
@@ -86,7 +86,7 @@ describe("resolveOpportunityTechnician", () => {
       dueAt: "2026-11-20T09:00:00.000Z",
     };
     expect(resolveOpportunityTechnician(leftover, [done, leftover])).toEqual({
-      technician: "Hugo Lança",
+      technician: "Bruno Exemplo",
       technicianId: "hugo",
       scheduledBy: undefined,
     });
@@ -96,11 +96,11 @@ describe("resolveOpportunityTechnician", () => {
     const active = {
       id: "active",
       status: CRM_TASK_STATUS.AGENDADO,
-      technicianName: "David Monteiro",
+      technicianName: "Alex Demo",
       assigneeId: "david",
     };
     expect(resolveOpportunityTechnician(active, [active])).toEqual({
-      technician: "David Monteiro",
+      technician: "Alex Demo",
       technicianId: "david",
       scheduledBy: undefined,
     });

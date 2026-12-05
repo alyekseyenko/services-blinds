@@ -8,11 +8,11 @@ describe("measurementExportByline", () => {
 
   it("usa o técnico da ficha quando não há env", () => {
     vi.stubEnv("NEXT_PUBLIC_MEASUREMENT_SHEET_EXPORT_BYLINE", "");
-    expect(measurementExportByline("João Silva")).toBe("João Silva");
+    expect(measurementExportByline("Técnico Exemplo")).toBe("Técnico Exemplo");
   });
 
   it("prefere NEXT_PUBLIC_MEASUREMENT_SHEET_EXPORT_BYLINE", () => {
-    vi.stubEnv("NEXT_PUBLIC_MEASUREMENT_SHEET_EXPORT_BYLINE", "Maria Costa");
-    expect(measurementExportByline("João Silva")).toBe("Maria Costa");
+    vi.stubEnv("NEXT_PUBLIC_MEASUREMENT_SHEET_EXPORT_BYLINE", "Técnico Dois");
+    expect(measurementExportByline("Técnico Exemplo")).toBe("Técnico Dois");
   });
 });

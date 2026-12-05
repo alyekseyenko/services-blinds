@@ -25,23 +25,23 @@ export async function GET(request) {
     {
       id: 'task-1',
       title: 'Visita Técnica - Medidas Estores',
-      clientName: 'Ana Ferreira',
-      address: 'Rua Augusta, 100, Lisboa',
+      clientName: 'Cliente Exemplo',
+      address: 'Rua do Exemplo 1, Cidade Demo',
       status: 'Agendado',
       dueDate: new Date().toISOString(),
-      coordinates: { lat: 38.7100, lng: -9.1368 },
-      technicianEmail: 'tecnico@empresa.com',
+      coordinates: { lat: 39.5, lng: -8.0 },
+      technicianEmail: 'tecnico@example.com',
       report: ''
     },
     {
       id: 'task-2', 
       title: 'Reparação de Fechadura',
-      clientName: 'João Silva',
-      address: 'Avenida da Liberdade, Lisboa',
+      clientName: 'Técnico Exemplo',
+      address: 'Rua do Exemplo 2, Cidade Demo',
       status: 'Agendado',
       dueDate: new Date(Date.now() + 2*60*60*1000).toISOString(),
-      coordinates: { lat: 38.7200, lng: -9.1450 },
-      technicianEmail: 'tecnico@empresa.com',
+      coordinates: { lat: 39.51, lng: -8.01 },
+      technicianEmail: 'tecnico@example.com',
       report: ''
     }
   ];

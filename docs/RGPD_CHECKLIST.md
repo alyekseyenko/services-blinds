@@ -11,7 +11,7 @@ Complementa a página pública `/privacidade` e o [ADR 018](./adrs/018-field-rgp
 | Morada | `PRIVACY_CONTROLLER_ADDRESS` |
 | E-mail privacidade | `PRIVACY_CONTACT_EMAIL` |
 
-**Modelo preenchido (Estores Rainha):** ver [RGPD_REGISTO_ART30_ESTORES_RAINHA.md](./RGPD_REGISTO_ART30_ESTORES_RAINHA.md).
+**Modelo preenchido (Acme Blinds):** ver [RGPD_REGISTO_ART30.md](./RGPD_REGISTO_ART30.md).
 
 Sem estas variáveis, a página usa fallbacks genéricos — preencher antes de comunicar o link aos clientes.
 

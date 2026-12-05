@@ -8,13 +8,13 @@ import {
 
 describe("geo city helpers", () => {
   it("normalizes accents and case", () => {
-    expect(normalizeLocationKey("Óbidos")).toBe("obidos");
+    expect(normalizeLocationKey("Árvore")).toBe("arvore");
     expect(normalizeLocationKey("LISBOA")).toBe("lisboa");
   });
 
   it("matches cities regardless of formatting", () => {
     expect(citiesMatch("Lisboa", "lisboa")).toBe(true);
-    expect(citiesMatch("Óbidos", "obidos")).toBe(true);
+    expect(citiesMatch("Árvore", "arvore")).toBe(true);
     expect(citiesMatch("Porto", "Lisboa")).toBe(false);
   });
 
@@ -24,14 +24,14 @@ describe("geo city helpers", () => {
     ).toEqual({ key: "lisboa", display: "Lisboa" });
 
     expect(
-      resolveCityKeyFromOpportunity({ address: "Rua A, Nazaré, Portugal" })
-    ).toEqual({ key: "nazare", display: "Nazaré" });
+      resolveCityKeyFromOpportunity({ address: "Rua A, Árvore, Portugal" })
+    ).toEqual({ key: "arvore", display: "Árvore" });
   });
 
   it("title-cases display names", () => {
-    expect(resolveCityKeyFromRaw("sao martinho do porto")).toEqual({
-      key: "sao martinho do porto",
-      display: "Sao Martinho Do Porto",
+    expect(resolveCityKeyFromRaw("vila demo norte")).toEqual({
+      key: "vila demo norte",
+      display: "Vila Demo Norte",
     });
   });
 });

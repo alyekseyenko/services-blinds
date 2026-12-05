@@ -114,10 +114,10 @@ describe("diffAgendaSnapshots", () => {
         id: "1",
         dueAt: "2026-01-01T10:00:00Z",
         status: "AGENDADO",
-        label: "Maria Silva · NSI 1",
+        label: "Cliente Exemplo · NSI 1",
       },
     ];
-    const next = [{ id: "1", dueAt: "", status: "AGENDADO", label: "Maria Silva · NSI 1" }];
+    const next = [{ id: "1", dueAt: "", status: "AGENDADO", label: "Cliente Exemplo · NSI 1" }];
     expect(diffAgendaSnapshots(prev, next)[0].kind).toBe("cancelada");
   });
 
@@ -134,15 +134,15 @@ describe("diffAgendaSnapshots", () => {
         dueAt: "2026-01-01T10:00:00Z",
         status: "EM_CURSO",
         label: "Cliente A",
-        technicianName: "João Silva",
+        technicianName: "Técnico Exemplo",
       },
     ];
     const events = diffAgendaSnapshots(prev, next);
     expect(events[0].kind).toBe("em_curso");
-    expect(events[0].detail).toBe("João Silva chegou ao local.");
+    expect(events[0].detail).toBe("Técnico Exemplo chegou ao local.");
     const copy = formatAgendaDiffToast(events[0]);
     expect(copy.title).toBe("Visita em curso");
-    expect(copy.description).toContain("João Silva");
+    expect(copy.description).toContain("Técnico Exemplo");
   });
 
   it("concluída não reutiliza nota de chegada do CRM", () => {
@@ -156,12 +156,12 @@ describe("diffAgendaSnapshots", () => {
         dueAt: dueIso,
         status: "CONCLUIDO",
         label: "A",
-        technicianName: "João Silva",
+        technicianName: "Técnico Exemplo",
         statusNote: "Técnico chegou ao local.",
       },
     ];
     const ev = diffAgendaSnapshots(prev, next).find((e) => e.kind === "concluida");
-    expect(ev?.detail).toBe("João Silva terminou o serviço e saiu do local.");
+    expect(ev?.detail).toBe("Técnico Exemplo terminou o serviço e saiu do local.");
   });
 
   it("detecta visita concluída", () => {
@@ -284,7 +284,7 @@ describe("diffAgendaSnapshots", () => {
   it("com now, tarefa antiga reentrada não emite nova", () => {
     const today = new Date("2026-06-20T12:00:00.000Z");
     const oldDue = "2026-06-17T10:00:00.000Z";
-    const next = [{ id: "1", dueAt: oldDue, status: "AGENDADO", label: "David · NSI 14362" }];
+    const next = [{ id: "1", dueAt: oldDue, status: "AGENDADO", label: "Alex Demo · NSI-DEMO-1" }];
     const events = diffAgendaSnapshots([], next, { now: today });
     expect(events.filter((e) => e.kind === "nova")).toHaveLength(0);
   });
@@ -324,7 +324,7 @@ describe("diffAgendaSnapshots", () => {
       id: "1",
       dueAt: "2026-06-15T14:30:00.000Z",
       status: "CANCELADO",
-      client: "Maria Silva",
+      client: "Cliente Exemplo",
       nsi: "12345",
       visitTitle: "Medição estores",
     });
@@ -335,7 +335,7 @@ describe("diffAgendaSnapshots", () => {
       dueAt: item.dueAt,
     });
     expect(copy.title).toBe("Visita cancelada");
-    expect(copy.description).toContain("Maria Silva");
+    expect(copy.description).toContain("Cliente Exemplo");
     expect(copy.description).toContain("NSI 12345");
     expect(copy.description).toContain("Medição");
     expect(item.label).toContain("NSI 12345");
@@ -347,7 +347,7 @@ describe("diffAgendaSnapshots", () => {
       id: "1",
       dueAt: "2026-06-15T14:30:00.000Z",
       status: "AGENDADO",
-      client: "Maria Silva",
+      client: "Cliente Exemplo",
       nsi: "12345",
       serviceNumber: "71",
       visitTitle: "Medição estores",

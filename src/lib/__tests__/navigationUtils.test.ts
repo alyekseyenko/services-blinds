@@ -15,11 +15,11 @@ describe("navigationUtils", () => {
   });
 
   it("falls back to address when coords missing", () => {
-    const urls = buildNavigationUrls("Av. da Liberdade, Lisboa", null);
-    expect(urls.googleMaps).toContain("destination=Av.%20da%20Liberdade%2C%20Lisboa");
+    const urls = buildNavigationUrls("Rua do Exemplo, Cidade Demo", null);
+    expect(urls.googleMaps).toContain("destination=Rua%20do%20Exemplo%2C%20Cidade%20Demo");
     expect(urls.googleMaps).toContain("travelmode=driving");
-    expect(urls.waze).toContain("q=Av.%20da%20Liberdade%2C%20Lisboa");
-    expect(urls.wazeWeb).toContain("q=Av.%20da%20Liberdade%2C%20Lisboa");
+    expect(urls.waze).toContain("q=Rua%20do%20Exemplo%2C%20Cidade%20Demo");
+    expect(urls.wazeWeb).toContain("q=Rua%20do%20Exemplo%2C%20Cidade%20Demo");
   });
 
   it("handles empty address gracefully", () => {

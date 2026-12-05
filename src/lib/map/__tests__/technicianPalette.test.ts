@@ -13,7 +13,7 @@ describe("technicianPalette", () => {
   });
 
   it("dá uma cor diferente a cada técnico da lista", () => {
-    const names = ["Ana Ribeiro", "Bruno Costa", "Carla Dias", "David Monteiro"];
+    const names = ["Ana Exemplo", "Carlos Exemplo", "Carla Exemplo", "Alex Demo"];
     syncTechnicianColorRoster(names);
     const colors = names.map((name) => getTechnicianColor(name));
     expect(new Set(colors).size).toBe(names.length);

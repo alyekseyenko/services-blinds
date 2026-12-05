@@ -1,6 +1,6 @@
-# Blinds Technical Services - Design System & Ergonomic Guidelines
+# Acme Blinds - Design System & Ergonomic Guidelines
 
-Este documento serve como a **Fonte Única de Verdade (Single Source of Truth)** para a identidade visual, padrões de UI e design system do ecossistema **Blinds Technical Services** (nome configurável via `NEXT_PUBLIC_APP_NAME` em produção). 
+Este documento serve como a **Fonte Única de Verdade (Single Source of Truth)** para a identidade visual, padrões de UI e design system do ecossistema **Acme Blinds** (nome configurável via `NEXT_PUBLIC_APP_NAME` em produção). 
 Todas as futuras alterações, novos ecrãs, componentes ou agentes de IA devem seguir estas diretrizes com rigor absoluto.
 
 ---

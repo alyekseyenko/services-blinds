@@ -3,8 +3,8 @@
  * Keep this map tiny — only confirmed identity changes (same person, new last name).
  */
 const TECHNICIAN_NAME_ALIASES: Record<string, string> = {
-  "david maneiro": "David Monteiro",
-  "david manteiro": "David Monteiro",
+  "alex antigo": "Alex Demo",
+  "alex antigoo": "Alex Demo",
 };
 
 export function canonicalTechnicianName(name: string | null | undefined): string {

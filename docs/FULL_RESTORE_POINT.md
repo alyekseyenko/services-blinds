@@ -7,7 +7,7 @@ Backup de referência criado em **2026-12-04** antes de mudanças de fiabilidade
 | Local | Caminho |
 |-------|---------|
 | **VPS** | `/root/backups/full-restore-20261204-125323/` |
-| **Hetzner Object Storage** | `s3://estoresrainha/backups/full-restore/20261204-125323/` (endpoint `https://nbg1.your-objectstorage.com`) |
+| **Hetzner Object Storage** | `s3://demo-blinds-bucket/backups/full-restore/20261204-125323/` (endpoint `https://s3.example.com`) |
 
 ## Conteúdo
 
@@ -16,16 +16,16 @@ Backup de referência criado em **2026-12-04** antes de mudanças de fiabilidade
 | `measurements.sql.gz` | Postgres das medições (`technician-measurements-db`) |
 | `app-data.tar.gz` | Volume `/app/data` (outbox, logs, cache GPS, ledger de fotos) |
 | `twenty-crm.sql.gz` | Postgres do Twenty CRM (`twenty-db-1`) |
-| `app-tecnicos.env.local` | Cópia do `.env.local` da VPS (**segredos** — tratar como credencial) |
+| `demo-fieldops.env.local` | Cópia do `.env.local` da VPS (**segredos** — tratar como credencial) |
 | `manifest.txt` | Estado dos contentores no momento do backup |
 
-**Anexos do Twenty** (ficheiros em campos FILES) continuam no bucket `estoresrainha`; este backup não copia o bucket inteiro — só o prefixo `backups/full-restore/…`. Depois de restaurar a base Twenty, os objectos S3 existentes mantêm-se ligados desde que o bucket e as keys de storage no `.env` do Twenty não mudem.
+**Anexos do Twenty** (ficheiros em campos FILES) continuam no bucket `demo-blinds-bucket`; este backup não copia o bucket inteiro — só o prefixo `backups/full-restore/…`. Depois de restaurar a base Twenty, os objectos S3 existentes mantêm-se ligados desde que o bucket e as keys de storage no `.env` do Twenty não mudem.
 
-**Código da app:** o repositório Git (`/root/app-tecnicos` ou o teu PC). Este snapshot é **dados + env**, não imagem Docker.
+**Código da app:** o repositório Git (`/opt/demo-fieldops` ou o teu PC). Este snapshot é **dados + env**, não imagem Docker.
 
 ### Volume correto da app
 
-O contentor `technician-app` monta o volume com nome Compose **`app-tecnicos_technician-app-data`**, não o volume órfão `technician-app-data` (vazio). Sempre resolver com:
+O contentor `technician-app` monta o volume com nome Compose **`demo-fieldops_technician-app-data`**, não o volume órfão `technician-app-data` (vazio). Sempre resolver com:
 
 ```bash
 APP_DATA_VOL=$(docker inspect technician-app --format '{{range .Mounts}}{{if eq .Destination "/app/data"}}{{.Name}}{{end}}{{end}}')
@@ -39,8 +39,8 @@ Credenciais S3: painel Hetzner Object Storage ou variáveis `STORAGE_S3_*` no co
 STAMP=20261204-125323
 DEST=/root/backups/full-restore-$STAMP
 mkdir -p "$DEST"
-ENDPOINT="https://nbg1.your-objectstorage.com"
-PREFIX="s3://estoresrainha/backups/full-restore/$STAMP"
+ENDPOINT="https://s3.example.com"
+PREFIX="s3://demo-blinds-bucket/backups/full-restore/$STAMP"
 
 aws s3 sync "$PREFIX" "$DEST" --endpoint-url "$ENDPOINT"
 ls -lh "$DEST"
@@ -53,7 +53,7 @@ Parar escritas antes de importar (janela de manutenção).
 1. **Parar serviços que escrevem**
 
 ```bash
-cd /root/app-tecnicos
+cd /opt/demo-fieldops
 docker compose stop technician-app
 # Twenty: parar API/worker se fores repor a DB
 docker stop twenty-server-1 twenty-worker-1 2>/dev/null || true
@@ -87,14 +87,14 @@ Confirma o nome da base (`twenty` vs `default`) no teu `docker-compose` do Twent
 5. **Variáveis de ambiente da app**
 
 ```bash
-cp "$DEST/app-tecnicos.env.local" /root/app-tecnicos/.env.local
-chmod 600 /root/app-tecnicos/.env.local
+cp "$DEST/demo-fieldops.env.local" /opt/demo-fieldops/.env.local
+chmod 600 /opt/demo-fieldops/.env.local
 ```
 
 6. **Relevar**
 
 ```bash
-cd /root/app-tecnicos
+cd /opt/demo-fieldops
 docker compose up -d --build
 docker start twenty-server-1 twenty-worker-1 2>/dev/null || true
 ```
@@ -107,7 +107,7 @@ docker start twenty-server-1 twenty-worker-1 2>/dev/null || true
 
 ## Segurança
 
-- `app-tecnicos.env.local` no S3 contém **segredos**. Preferir: manter só cópia em `/root/backups/…` com `chmod 600` e **apagar** o objeto S3 depois de confirmares outra cópia segura (password manager / cofre).
+- `demo-fieldops.env.local` no S3 contém **segredos**. Preferir: manter só cópia em `/root/backups/…` com `chmod 600` e **apagar** o objeto S3 depois de confirmares outra cópia segura (password manager / cofre).
 - Roda **password root VPS**, **keys S3** e **segredos do `.env`** se foram expostos em chats ou logs.
 - Não partilhar o prefixo S3 publicamente.
 

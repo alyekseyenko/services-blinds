@@ -8,7 +8,7 @@ import type { Opportunity, WorkspaceMember } from "@/types/admin";
 
 const member: WorkspaceMember = {
   id: "mem-1",
-  name: "João Silva",
+  name: "Técnico Exemplo",
   isWorkspaceMember: true,
 };
 
@@ -26,7 +26,7 @@ function opp(partial: Partial<Opportunity>): Opportunity {
     hasScheduledTask: true,
     taskId: "task-1",
     technicianId: "mem-1",
-    technician: "João Silva",
+    technician: "Técnico Exemplo",
     ...partial,
   } as Opportunity;
 }

@@ -4,7 +4,7 @@
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
 <!-- END:nextjs-agent-rules -->
 
-# Agent Guidelines — Blinds Technical Services
+# Agent Guidelines — Acme Blinds
 
 This document is the **single source of truth** for AI agents and developers working on this repository. Follow it strictly.
 
@@ -12,7 +12,7 @@ This document is the **single source of truth** for AI agents and developers wor
 
 ## Project overview
 
-**Blinds Technical Services** is an offline-first field-operations PWA for blinds installation companies. It syncs with **Twenty CRM** (GraphQL) and serves multiple roles:
+**Acme Blinds** is an offline-first field-operations PWA for blinds installation companies. It syncs with **Twenty CRM** (GraphQL) and serves multiple roles:
 
 | Role | Route | Purpose |
 |------|-------|---------|
@@ -197,7 +197,7 @@ Legacy tour demo IDs (`onboarding-demo-*`) remain in `src/lib/demo/demoIds.ts` �
 ### Deploy (when requested)
 
 - Deploy from the server with `docker compose up -d --build` after updating `.env.local`.
-- Server path: `/root/app-tecnicos`. Container: `technician-app` on port **3005**.
+- Server path: `/opt/demo-fieldops`. Container: `technician-app` on port **3005**.
 - `NEXT_PUBLIC_*` vars are baked at Docker build time — update env on the server and rebuild the Docker image.
 - Ops helpers (deploy, backup, VPS tuning) stay **local or on the server only** — never commit them to Git.
 - Only commit when the user explicitly asks.

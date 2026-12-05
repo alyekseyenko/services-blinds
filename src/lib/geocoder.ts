@@ -48,7 +48,7 @@ export function pickPreciseGoogleLocation(
   return null;
 }
 
-/** "Rua 1º de Maio 1" fica "Rua 1º de Maio" quando o número da porta não existe no mapa. */
+/** "Rua 1º de Exemplo 1" fica "Rua 1º de Exemplo" quando o número da porta não existe no mapa. */
 export function stripTrailingDoorNumber(address: string): string {
   return address.replace(/\s+\d+[a-zA-Z]?\s*(?=,|$)/, "").replace(/\s+,/g, ",").replace(/\s{2,}/g, " ").trim();
 }

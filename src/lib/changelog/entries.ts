@@ -5,6 +5,20 @@ import { CHANGELOG_ENTRIES_ARCHIVE } from "./entriesArchive";
 /** Mais recente primeiro. Validado em `changelog.test.ts`. */
 const CHANGELOG_ENTRIES_RECENT: ChangelogEntry[] = [
   {
+    id: "2026-12-05-marca-demonstracao",
+    date: "2026-12-05",
+    system: "app",
+    category: "melhoria",
+    audience: ["todos"],
+    title: "Marca de demonstração",
+    summary:
+      "A cópia de demonstração usa a marca fictícia Acme Blinds, dados de exemplo e um ícone genérico.",
+    highlights: [
+      "Nomes, moradas e contactos de exemplo são fictícios.",
+      "A sede por omissão no mapa deixa de usar uma morada real.",
+    ],
+  },
+  {
     id: "2026-12-04-medicoes-lista-ficha-ui",
     date: "2026-12-04",
     system: "app",
@@ -499,14 +513,14 @@ const CHANGELOG_ENTRIES_RECENT: ChangelogEntry[] = [
     ],
   },
   {
-    id: "2026-11-27-correcoes-v6-cancelamento-david",
+    id: "2026-11-27-correcoes-v6-cancelamento-tecnico",
     date: "2026-11-27",
     system: "both",
     category: "correcao",
     audience: ["admin", "tecnicos"],
     title: "V6: Correção cancelamento de medições e nomes de técnicos",
     summary:
-      "Corrigidos bugs no cancelamento de Tirar Medidas / Retificação e unificado o nome do técnico David com os serviços anteriores.",
+      "Corrigidos bugs no cancelamento de Tirar Medidas / Retificação e unificado o nome de um técnico com os serviços anteriores.",
     highlights: [
       "Pedidos de Tirar Medidas ou Retificação cancelados já voltam a aparecer no mapa.",
       "Corrigido o nome duplicado de técnico e associados os serviços antigos ao registo certo.",

@@ -28,12 +28,12 @@ describe("formatCrmVisitTitleDetail", () => {
 describe("buildTechVisitDrawerHeader", () => {
   it("usa o cliente como título principal sem repetir morada", () => {
     const { heading, detail } = buildTechVisitDrawerHeader({
-      client: "Maria Silva",
+      client: "Cliente Exemplo",
       title: "Visita Técnica - Tirar Medidas - Rua do Parque",
       address: "Rua do Parque, Lisboa",
       omitServiceLabels: ["Tirar Medidas"],
     });
-    expect(heading).toBe("Maria Silva");
+    expect(heading).toBe("Cliente Exemplo");
     expect(detail).toBe("");
   });
 });
@@ -43,7 +43,7 @@ describe("isVisitDetailRedundantWithAddress", () => {
     expect(
       isVisitDetailRedundantWithAddress(
         "Rua do Parque",
-        "Rua do Parque, Caldas da Rainha, 2500-001"
+        "Rua do Parque, Cidade Demo, 1000-003"
       )
     ).toBe(true);
   });
@@ -55,7 +55,7 @@ describe("formatVisitServiceSupplementaryName", () => {
       formatVisitServiceSupplementaryName({
         rawName: "Visita Técnica - Tirar Medidas - Rua do Parque",
         serviceLabel: "Tirar Medidas",
-        address: "Rua do Parque, Caldas da Rainha, 2500-001",
+        address: "Rua do Parque, Cidade Demo, 1000-003",
       })
     ).toBe("");
   });

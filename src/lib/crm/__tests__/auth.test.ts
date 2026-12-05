@@ -26,14 +26,14 @@ describe('validateUserCredentials', () => {
     vi.mocked(authenticateWithTwenty).mockResolvedValue({
       id: 'member-1',
       userId: 'user-1',
-      name: 'Ana Ferreira',
+      name: 'Ana Exemplo',
       email: 'ana@example.com',
       role: 'admin',
       twentyRoleLabel: 'Admin',
     });
 
     const user = await validateUserCredentials('ana@example.com', 'secret');
-    expect(user?.name).toBe('Ana Ferreira');
+    expect(user?.name).toBe('Ana Exemplo');
     expect(user?.role).toBe('admin');
   });
 

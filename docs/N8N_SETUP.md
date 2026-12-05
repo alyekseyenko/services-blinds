@@ -77,8 +77,8 @@ N8N_FORM_CONFIRM_URL=https://n8n.yourcompany.com/form/confirm-technical-visit
 | Step | Action |
 |------|--------|
 | 1 | Create matching webhook workflows in n8n (POST, JSON body) |
-| 2 | Paste URLs into `/root/app-tecnicos/.env.local` |
-| 3 | `docker compose up -d --build` in `/root/app-tecnicos` |
+| 2 | Paste URLs into `/opt/demo-fieldops/.env.local` |
+| 3 | `docker compose up -d --build` in `/opt/demo-fieldops` |
 | 4 | Fix `technician-nginx` if needed (`docker compose restart nginx`) |
 | 5 | `/admin/observabilidade` → reprocess outbox + run E2E suite (depth `full`) |
 

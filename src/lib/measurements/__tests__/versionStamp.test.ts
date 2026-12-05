@@ -14,6 +14,6 @@ describe("measurementVersionButtonLabel", () => {
   });
 
   it("mostra quem editou a versão", () => {
-    expect(measurementVersionButtonLabel(13, null, "Óscar")).toBe("v13 · Editado por Óscar");
+    expect(measurementVersionButtonLabel(13, null, "Operador Exemplo")).toBe("v13 · Editado por Operador Exemplo");
   });
 });

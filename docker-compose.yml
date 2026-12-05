@@ -1,7 +1,7 @@
-name: app-tecnicos
+name: demo-fieldops
 
 services:
-  app-tecnicos:
+  demo-fieldops:
     build:
       context: .
       dockerfile: Dockerfile
@@ -152,7 +152,7 @@ services:
     networks:
       - app-network
     depends_on:
-      - app-tecnicos
+      - demo-fieldops
 
 networks:
   app-network:

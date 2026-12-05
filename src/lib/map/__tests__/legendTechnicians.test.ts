@@ -4,17 +4,17 @@ import { collectLegendTechnicianNames } from "@/lib/map/legendTechnicians";
 describe("collectLegendTechnicianNames", () => {
   it("lista nomes únicos ordenados e ignora não atribuído", () => {
     const names = collectLegendTechnicianNames({
-      taskTechnicians: ["David Monteiro", "Hugo Lança", "Não atribuído", ""],
-      liveTechnicianNames: ["Hugo Lança", "Elsa Brito"],
+      taskTechnicians: ["Alex Demo", "Bruno Exemplo", "Não atribuído", ""],
+      liveTechnicianNames: ["Bruno Exemplo", "Rita Exemplo"],
     });
-    expect(names).toEqual(["David Monteiro", "Elsa Brito", "Hugo Lança"]);
+    expect(names).toEqual(["Alex Demo", "Bruno Exemplo", "Rita Exemplo"]);
   });
 
-  it("trata David Maneiro como David Monteiro", () => {
+  it("trata Alex Antigo como Alex Demo", () => {
     const names = collectLegendTechnicianNames({
-      taskTechnicians: ["David Manteiro", "David Monteiro"],
-      liveTechnicianNames: ["David Maneiro"],
+      taskTechnicians: ["Alex Antigoo", "Alex Demo"],
+      liveTechnicianNames: ["Alex Antigo"],
     });
-    expect(names).toEqual(["David Monteiro"]);
+    expect(names).toEqual(["Alex Demo"]);
   });
 });

@@ -56,14 +56,14 @@ systemctl enable --now docker
 
 ### 3.3. Clonar o Repositório
 
-**Caminho recomendado em produção (único):** `/root/app-tecnicos` — é o usado nos deploys abaixo e em `docs/PRODUCTION_ENV.md`.
+**Caminho recomendado em produção (único):** `/opt/demo-fieldops` — é o usado nos deploys abaixo e em `docs/PRODUCTION_ENV.md`.
 
 ```bash
-git clone <URL_DO_SEU_REPOSITORIO> /root/app-tecnicos
-cd /root/app-tecnicos
+git clone <URL_DO_SEU_REPOSITORIO> /opt/demo-fieldops
+cd /opt/demo-fieldops
 ```
 
-> Instalações antigas em `/app/app-tecnicos` podem migrar com `git -C /app/app-tecnicos remote -v` e novo clone em `/root/app-tecnicos`, preservando `.env.local` e volumes Docker.
+> Instalações antigas em `/app/demo-fieldops` podem migrar com `git -C /app/demo-fieldops remote -v` e novo clone em `/opt/demo-fieldops`, preservando `.env.local` e volumes Docker.
 
 ---
 
@@ -80,14 +80,14 @@ cp .env.example .env.local
 docker compose up -d --build
 ```
 
-O projeto Docker tem `name: app-tecnicos` em `docker-compose.yml` para preservar o volume `technician-app-data` entre deploys.
+O projeto Docker tem `name: demo-fieldops` em `docker-compose.yml` para preservar o volume `technician-app-data` entre deploys.
 
 ### Deploy de atualizações (recomendado com git)
 
 No servidor, use um clone git (não uma cópia manual de ficheiros):
 
 ```bash
-cd /root/app-tecnicos
+cd /opt/demo-fieldops
 git pull origin master
 docker compose --env-file .env.local up -d --build
 curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:3005/api/health
@@ -108,13 +108,13 @@ DEPLOY_SSH_PASSWORD=sua-password
 Depois:
 
 ```powershell
-cd C:\caminho\para\app-tecnicos
+cd C:\caminho\para\demo-fieldops
 .\.cursor-deploy.ps1
 ```
 
 Upload completo (tarball + rebuild): `python .cursor-deploy-ssh.py` — usa o mesmo `.cursor-deploy.local.env`.
 
-Opcional: `$env:DEPLOY_SSH_USER = "root"` (default), `$env:DEPLOY_REMOTE_DIR = "/root/app-tecnicos"`.
+Opcional: `$env:DEPLOY_SSH_USER = "root"` (default), `$env:DEPLOY_REMOTE_DIR = "/opt/demo-fieldops"`.
 
 One-liner (mesma sessão, depois de definir `DEPLOY_SSH_HOST` e `DEPLOY_SSH_PASSWORD`):
 
@@ -122,7 +122,7 @@ One-liner (mesma sessão, depois de definir `DEPLOY_SSH_HOST` e `DEPLOY_SSH_PASS
 $env:DEPLOY_SSH_HOST="SEU_IP"; $env:DEPLOY_SSH_PASSWORD="..."; .\.cursor-deploy.ps1
 ```
 
-Migração a partir de cópia manual: clone para `/root/app-tecnicos-git`, copie apenas `.env.local`, confirme health, renomeie o diretório antigo para `/root/archive/app-tecnicos-YYYYMMDD` e renomeie o clone para `/root/app-tecnicos`. Mova `backups/`, `.docx` e fotos pessoais para `/root/archive` (chmod 700).
+Migração a partir de cópia manual: clone para `/opt/demo-fieldops-git`, copie apenas `.env.local`, confirme health, renomeie o diretório antigo para `/root/archive/demo-fieldops-YYYYMMDD` e renomeie o clone para `/opt/demo-fieldops`. Mova `backups/`, `.docx` e fotos pessoais para `/root/archive` (chmod 700).
 
 ### Segurança SSH (obrigatório em produção)
 

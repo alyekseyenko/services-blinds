@@ -85,10 +85,10 @@ describe("historyFilters", () => {
   it("o filtro de técnico no Histórico inclui a equipa toda e os nomes das visitas", () => {
     expect(
       historyTechnicianFilterOptions(
-        ["Hugo Lança", "Não Atribuído"],
-        [{ technician: "Hugo Lança" }],
-        ["David Monteiro", "Hugo Lança"]
+        ["Bruno Exemplo", "Não Atribuído"],
+        [{ technician: "Bruno Exemplo" }],
+        ["Alex Demo", "Bruno Exemplo"]
       )
-    ).toEqual(["David Monteiro", "Hugo Lança", "Não Atribuído"]);
+    ).toEqual(["Alex Demo", "Bruno Exemplo", "Não Atribuído"]);
   });
 });

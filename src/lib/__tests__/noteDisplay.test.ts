@@ -6,9 +6,9 @@ describe("noteDisplay", () => {
     expect(formatNoteTitleForDisplay("Technician left site")).toBe("Saída do local do cliente");
     expect(
       formatNoteBodyForDisplay(
-        "Hugo Lança left the client site. Visit closed as: Completed."
+        "Bruno Exemplo left the client site. Visit closed as: Completed."
       )
-    ).toBe("Hugo Lança saiu do local do cliente. Visita encerrada como: Concluída.");
+    ).toBe("Bruno Exemplo saiu do local do cliente. Visita encerrada como: Concluída.");
   });
 
   it("remove marcador NOTE_SYNC do corpo", () => {

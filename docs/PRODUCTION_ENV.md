@@ -35,15 +35,15 @@ NEXT_PUBLIC_COMPANY_LABEL=Your Company Name
 NEXT_PUBLIC_LOGIN_EMAIL_PLACEHOLDER=user@yourcompany.com
 NEXT_PUBLIC_HQ_LABEL=Your HQ Name
 NEXT_PUBLIC_HQ_ADDRESS=Your full HQ address
-NEXT_PUBLIC_HQ_LAT=39.41595
-NEXT_PUBLIC_HQ_LNG=-9.13266
+NEXT_PUBLIC_HQ_LAT=39.50000
+NEXT_PUBLIC_HQ_LNG=-8.00000
 
 # Why HQ moved after anonymization?
 # The public Git repo uses generic Lisbon defaults in src/lib/hq.ts.
 # Production MUST set the variables above in .env.local and rebuild Docker
 # (NEXT_PUBLIC_* are baked in at build time).
 # After changing NEXT_PUBLIC_* vars, rebuild on the server:
-# cd /root/app-tecnicos && docker compose up -d --build
+# cd /opt/demo-fieldops && docker compose up -d --build
 ```
 
 ## n8n webhooks (production)
@@ -69,7 +69,7 @@ N8N_FORM_CONFIRM_URL=https://n8n.your-real-domain.com/form/confirm-technical-vis
 After updating n8n env vars:
 
 ```bash
-cd /root/app-tecnicos
+cd /opt/demo-fieldops
 docker compose up -d --build
 ```
 
@@ -102,7 +102,7 @@ After changing voice vars, `docker compose --env-file .env.local up -d --build` 
 After editing `.env.local` on the VPS:
 
 ```bash
-cd /root/app-tecnicos
+cd /opt/demo-fieldops
 docker compose up -d --build
 curl -sS http://127.0.0.1:3005/api/health
 ```

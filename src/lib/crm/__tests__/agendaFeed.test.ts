@@ -23,7 +23,7 @@ describe("mapAgendaFeedTaskNode", () => {
                 name: "Serviço principal",
                 nsi: 42,
                 pointOfContact: {
-                  name: { firstName: "Maria", lastName: "Silva" },
+                  name: { firstName: "Cliente", lastName: "Exemplo" },
                 },
               },
             },
@@ -34,7 +34,7 @@ describe("mapAgendaFeedTaskNode", () => {
 
     expect(mapped.id).toBe("task-1");
     expect(mapped.opportunityId).toBe("opp-main");
-    expect(mapped.client).toBe("Maria Silva");
+    expect(mapped.client).toBe("Cliente Exemplo");
     expect(mapped.onSiteOpportunityIds).toEqual(["opp-extra"]);
     expect(mapped.onSiteServices?.[0]).toMatchObject({
       opportunityId: "opp-extra",

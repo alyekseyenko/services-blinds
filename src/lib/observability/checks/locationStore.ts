@@ -15,8 +15,8 @@ export const locationStoreRoundtripCheck = defineE2ECheck({
     const testLocation = {
       technicianId: PROBE_TECH_ID,
       technicianName: "Sonda E2E",
-      lat: 38.7223,
-      lng: -9.1393,
+      lat: 39.5,
+      lng: -8.0,
       lastUpdate: new Date().toISOString(),
       accuracy: 10,
     };

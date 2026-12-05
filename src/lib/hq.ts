@@ -6,14 +6,14 @@ function parseCoord(value: string | undefined, fallback: number): number {
 }
 
 /** Default HQ coordinates for demos — override via NEXT_PUBLIC_HQ_* on the server. */
-const DEFAULT_LAT = 39.41595;
-const DEFAULT_LNG = -9.13266;
+const DEFAULT_LAT = 39.50000;
+const DEFAULT_LNG = -8.00000;
 
 export const HQ_LAT = parseCoord(process.env.NEXT_PUBLIC_HQ_LAT, DEFAULT_LAT);
 export const HQ_LNG = parseCoord(process.env.NEXT_PUBLIC_HQ_LNG, DEFAULT_LNG);
 export const HQ_COORDINATES: [number, number] = [HQ_LAT, HQ_LNG];
 export const HQ_ADDRESS =
-  process.env.NEXT_PUBLIC_HQ_ADDRESS || "Headquarters, Example City";
+  process.env.NEXT_PUBLIC_HQ_ADDRESS || "Rua do Exemplo 1, Cidade Demo";
 
 export interface HqLocation {
   address: string;

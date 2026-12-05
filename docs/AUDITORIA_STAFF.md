@@ -1,4 +1,4 @@
-# Auditoria Staff — App Técnicos (FieldOps)
+# Auditoria Staff — App Técnicos (Acme Blinds)
 
 **Data:** 2026-12-04  
 **Âmbito:** PWA offline-first, ~20 utilizadores, 1 instância VPS, Twenty CRM + Postgres medições + n8n  
@@ -68,7 +68,7 @@ Escala: **Impacto** 1–5, **Probabilidade** 1–5, **Score** = I×P (ordenaçã
 | **D-33** | 4 | Ditada voz sem aviso RGPD | `VoiceTextarea.tsx`, `google.ts`, `openai.ts` | Áudio para Google/OpenAI | CONFIRMADO | Média | Modal consentimento primeiro uso | S | Copy test |
 | **D-34** | 4 | `logger.error` apaga `context.error` | `logger.ts:155` | Migração falha logada sem mensagem | REPRODUZIDO | Baixa | `error: context?.error ?? errorDetails` | S | Teste já descrito |
 | **D-35** | 3 | `pruneStalePending` sem mutex | `outboxQueue.ts:291-299,367` | `getStats` race com enqueue | CONFIRMADO | Média | Mutex como `writeOutbox` | S | Teste concorrente ficheiro |
-| **D-36** | 3 | Documentação deploy paths inconsistentes | `DEPLOY_HETZNER.md:59 vs 85` | Operador no path errado | CONFIRMADO | Baixa | Unificar path `/root/app-tecnicos` | S | — |
+| **D-36** | 3 | Documentação deploy paths inconsistentes | `DEPLOY_HETZNER.md:59 vs 85` | Operador no path errado | CONFIRMADO | Baixa | Unificar path `/opt/demo-fieldops` | S | — |
 | **D-37** | 3 | `@google-cloud/speech` pesado, streaming off | `package.json`, `googleStreaming.ts` | Imagem maior, CVE surface | CONFIRMADO | Baixa | Remover pacote se streaming desativado | S | — |
 | **D-38** | 2 | E2E offline→online inexistente | `e2e/*.spec.ts` | Regressão PWA não captada | CONFIRMADO | Média | Playwright `setOffline` + fila | L | 1 spec CI |
 | **D-39** | 2 | Health live não inclui migrações | `health/route.ts`, `Dockerfile:81` | Unhealthy DB mas live 200 | CONFIRMADO | Baixa | Readiness com migrações + PG | S | Probe test |
@@ -181,7 +181,7 @@ Escala: **Impacto** 1–5, **Probabilidade** 1–5, **Score** = I×P (ordenaçã
 
 ---
 
-## 7. Perguntas que só o Óscar pode responder
+## 7. Perguntas que só o operador pode responder
 
 1. **Postgres medições em produção:** o contentor `technician-measures-db` está ativo e `MEASUREMENTS_DATABASE_URL` preenchido na VPS? Houve deploy após ADR 013 sem verificar migrações na image?
 2. **Backups:** existe cron para `pg_dump` + tarball `/app/data`? Quando foi o último **restore testado**?

@@ -1,6 +1,6 @@
 # Backup VPS → Hetzner Object Storage (teste e upload)
 
-**Não commitar credenciais.** Correr na VPS como `root`. Bucket exemplo: `estoresrainha`, endpoint `nbg1`.
+**Não commitar credenciais.** Correr na VPS como `root`. Bucket exemplo: `demo-blinds-bucket`, endpoint `example`.
 
 ## 1. Instalar AWS CLI (uma vez)
 
@@ -15,7 +15,7 @@ export AWS_ACCESS_KEY_ID='COLOCAR_ACCESS_KEY_AQUI'
 export AWS_SECRET_ACCESS_KEY='COLOCAR_SECRET_AQUI'
 export AWS_DEFAULT_REGION='us-east-1'
 
-aws s3 ls "s3://estoresrainha" --endpoint-url "https://nbg1.your-objectstorage.com"
+aws s3 ls "s3://demo-blinds-bucket" --endpoint-url "https://s3.example.com"
 ```
 
 - Lista objetos ou pasta vazia → **OK**
@@ -26,10 +26,10 @@ Upload de teste:
 
 ```bash
 echo "backup-test $(date -Is)" > /tmp/s3-ping.txt
-aws s3 cp /tmp/s3-ping.txt "s3://estoresrainha/backups/technician-app/_ping.txt" \
-  --endpoint-url "https://nbg1.your-objectstorage.com"
-aws s3 ls "s3://estoresrainha/backups/technician-app/" \
-  --endpoint-url "https://nbg1.your-objectstorage.com"
+aws s3 cp /tmp/s3-ping.txt "s3://demo-blinds-bucket/backups/technician-app/_ping.txt" \
+  --endpoint-url "https://s3.example.com"
+aws s3 ls "s3://demo-blinds-bucket/backups/technician-app/" \
+  --endpoint-url "https://s3.example.com"
 ```
 
 ## 3. Dump app (medições + /app/data) e enviar
@@ -49,12 +49,12 @@ docker run --rm \
   alpine tar -czf "/backup/app-data-$STAMP.tar.gz" -C /data .
 
 aws s3 cp "$DEST/measurements-$STAMP.sql.gz" \
-  "s3://estoresrainha/backups/technician-app/measurements-$STAMP.sql.gz" \
-  --endpoint-url "https://nbg1.your-objectstorage.com"
+  "s3://demo-blinds-bucket/backups/technician-app/measurements-$STAMP.sql.gz" \
+  --endpoint-url "https://s3.example.com"
 
 aws s3 cp "$DEST/app-data-$STAMP.tar.gz" \
-  "s3://estoresrainha/backups/technician-app/app-data-$STAMP.tar.gz" \
-  --endpoint-url "https://nbg1.your-objectstorage.com"
+  "s3://demo-blinds-bucket/backups/technician-app/app-data-$STAMP.tar.gz" \
+  --endpoint-url "https://s3.example.com"
 ```
 
 **Retenção:** o script oficial em [SERVER_BACKUPS.md](./SERVER_BACKUPS.md) envia cada corrida para `…/snapshots/<STAMP>/` e **mantém só 5 snapshots** no S3 (apaga os mais antigos). Na VPS ficam ~14 dias em `/root/backups/technician-app/`.
@@ -63,5 +63,5 @@ aws s3 cp "$DEST/app-data-$STAMP.tar.gz" \
 
 ## 4. Notas Hetzner
 
-- Bucket em **nbg1** → endpoint `https://nbg1.your-objectstorage.com` (mesmo que a VPS esteja noutra região).
+- Bucket de exemplo → endpoint `https://s3.example.com` (mesmo que a VPS esteja noutra região).
 - Incidentes HEL/NBG no [status Hetzner](https://status.hetzner.com) podem afetar latência pontual; não invalidam as keys.

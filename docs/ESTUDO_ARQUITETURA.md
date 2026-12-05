@@ -1,12 +1,12 @@
-# Estudo de Arquitetura: Blinds Technical Services
+# Estudo de Arquitetura: Acme Blinds
 
-Este documento apresenta uma análise profunda de ponta a ponta (A a Z) da arquitetura, fluxo de dados, segurança, integridade e resiliência offline do sistema **Blinds Technical Services**.
+Este documento apresenta uma análise profunda de ponta a ponta (A a Z) da arquitetura, fluxo de dados, segurança, integridade e resiliência offline do sistema **Acme Blinds**.
 
 ---
 
 ## 1. Visão Geral do Sistema
 
-O **Blinds Technical Services** é um sistema avançado de Gestão Técnica e Logística desenhado para dispositivos móveis (PWA) e desktops, com foco em técnicos de campo, gestores de armazém e administradores.
+O **Acme Blinds** é um sistema avançado de Gestão Técnica e Logística desenhado para dispositivos móveis (PWA) e desktops, com foco em técnicos de campo, gestores de armazém e administradores.
 
 Os pilares fundamentais do sistema são:
 1. **Fidelidade de Dados Real**: Integração direta com o **Twenty CRM** via GraphQL/REST, eliminando mocks.
@@ -121,7 +121,7 @@ Estes fluxos tratam de:
 ## 7. Estrutura do Repositório (A a Z)
 
 ```ini
-app-tecnicos/
+demo-fieldops/
 ├── .next/                         # Pasta de build e cache do Next.js
 ├── e2e/                           # Testes End-to-End com Playwright
 ├── public/                        # Ativos estáticos e manifesto PWA

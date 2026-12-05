@@ -1,4 +1,4 @@
--- Measurements bounded context (app-tecnicos)
+-- Measurements bounded context (demo-fieldops)
 
 CREATE TABLE IF NOT EXISTS measurement_sheet (
   id UUID PRIMARY KEY,

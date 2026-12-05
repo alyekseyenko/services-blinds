@@ -3,16 +3,16 @@
  * Production overrides via .env.local on the server (never commit real values).
  */
 export const APP_NAME =
-  process.env.NEXT_PUBLIC_APP_NAME || "Blinds Technical Services";
+  process.env.NEXT_PUBLIC_APP_NAME || "Acme Blinds";
 export const APP_SHORT_NAME =
-  process.env.NEXT_PUBLIC_APP_SHORT_NAME || "FieldOps";
+  process.env.NEXT_PUBLIC_APP_SHORT_NAME || "Acme";
 /** Generic app logo — UI, map HQ, tab favicon via generated icons. */
 export const APP_LOGO_PATH = "/logo.png";
 export const COMPANY_WEBSITE =
   process.env.NEXT_PUBLIC_COMPANY_WEBSITE || "https://example.com";
 export const COMPANY_LABEL =
-  process.env.NEXT_PUBLIC_COMPANY_LABEL || "Blinds Technical Services";
+  process.env.NEXT_PUBLIC_COMPANY_LABEL || "Acme Blinds";
 export const LOGIN_EMAIL_PLACEHOLDER =
   process.env.NEXT_PUBLIC_LOGIN_EMAIL_PLACEHOLDER || "user@yourcompany.com";
-export const HQ_LABEL = process.env.NEXT_PUBLIC_HQ_LABEL || "Headquarters";
+export const HQ_LABEL = process.env.NEXT_PUBLIC_HQ_LABEL || "Sede demo";
 export const MAP_HQ_TITLE = process.env.NEXT_PUBLIC_MAP_HQ_TITLE || "Sede";

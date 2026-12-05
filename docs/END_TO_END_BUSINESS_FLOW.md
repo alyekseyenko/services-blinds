@@ -1,4 +1,4 @@
-# End-to-End Business Flow — Blinds Technical Services
+# End-to-End Business Flow — Acme Blinds
 
 Complete reference from **client intake** through **pipeline completion or cancellation**, including commercial follow-ups, notifications, intelligence layers, and CEO analytics.
 
@@ -30,7 +30,7 @@ Complete reference from **client intake** through **pipeline completion or cance
 
 A customer request becomes an **Opportunity** in Twenty CRM and moves through a **15-stage commercial/operational pipeline** until it reaches **`CONCLUIDO`** (won) or **`CANCELADO`** (lost).
 
-The **Blinds Technical Services PWA** orchestrates field operations:
+The **Acme Blinds PWA** orchestrates field operations:
 
 | Layer | Role |
 |-------|------|
@@ -58,7 +58,7 @@ flowchart LR
 
     subgraph Platforms
         CRM[(Twenty CRM)]
-        APP[Blinds Technical Services PWA]
+        APP[Acme Blinds PWA]
         N8N[n8n Automations]
         MAPS[Google Maps / Nominatim]
     end

@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test('login page loads and has correct title', async ({ page }) => {
   await page.goto('/');
-  await expect(page).toHaveTitle(/Blinds Technical Services/i);
+  await expect(page).toHaveTitle(/Acme Blinds/i);
 });
 
 test('shows login form', async ({ page }) => {

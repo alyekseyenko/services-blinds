@@ -6,7 +6,7 @@ describe("formatAdminClientSearchSubtitle", () => {
   it("junta telefone, NIF e localização", () => {
     const hit: AdminClientSearchHit = {
       id: "1",
-      displayName: "Maria Silva",
+      displayName: "Cliente Exemplo",
       phone: "+351 912345678",
       email: "maria@example.com",
       nif: "123456789",

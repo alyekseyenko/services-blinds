@@ -51,17 +51,17 @@ describe("computeCeoFieldEfficiencyAndRankings", () => {
     const tasks = [
       {
         status: "CONCLUIDO",
-        technicianName: "David Monteiro",
+        technicianName: "Alex Demo",
       },
       {
         status: "CONCLUIDO",
-        technicianName: "Hugo Lança",
+        technicianName: "Bruno Exemplo",
         equipaAuxiliarIds: "uuid-1",
-        equipaAuxiliarNomes: "David Monteiro",
+        equipaAuxiliarNomes: "Alex Demo",
       },
     ];
     const { technicianRankings } = computeCeoFieldEfficiencyAndRankings(tasks, []);
-    const david = technicianRankings.find((row) => row.name === "David Monteiro");
+    const david = technicianRankings.find((row) => row.name === "Alex Demo");
     expect(david?.teamSupportVisits).toBe(1);
   });
 });

@@ -4,7 +4,7 @@
 Aceite
 
 ## Contexto
-O produto integra **Twenty CRM**, **app-tecnicos (Next.js)** e **n8n**. A equipa é pequena; o deploy é um monólito Docker com volume `APP_DATA_DIR` para outbox e estado em ficheiro.
+O produto integra **Twenty CRM**, **demo-fieldops (Next.js)** e **n8n**. A equipa é pequena; o deploy é um monólito Docker com volume `APP_DATA_DIR` para outbox e estado em ficheiro.
 
 ## Características priorizadas (ordem)
 1. **Disponibilidade em terreno** — offline-first (IndexedDB), UI utilizável sem rede.
@@ -23,7 +23,7 @@ O produto integra **Twenty CRM**, **app-tecnicos (Next.js)** e **n8n**. A equipa
 | Sistema | Dono de |
 |---------|---------|
 | Twenty CRM | Dados, funil comercial, proposta/pagamento/encomenda |
-| app-tecnicos | Agendamento operacional, terreno, armazém, CEO read models, portais HMAC |
+| demo-fieldops | Agendamento operacional, terreno, armazém, CEO read models, portais HMAC |
 | n8n | Email, WhatsApp, PDF, Drive, campanhas |
 
 ## Limitações aceites

@@ -16,10 +16,10 @@ describe("adminSheetUseCases", () => {
   it("buildAdminEditNoteBody formata intro e trunca alterações", () => {
     const changes = Array.from({ length: 35 }, (_, i) => `alteração ${i + 1}`);
     const body = buildAdminEditNoteBody(
-      "Óscar",
+      "Operador Exemplo",
       3,
       changes,
-      "Óscar criou a versão v{version}."
+      "Operador Exemplo criou a versão v{version}."
     );
     expect(body).toContain("versão v3");
     expect(body).toContain("… e mais 5 alterações.");

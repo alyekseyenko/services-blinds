@@ -1,6 +1,6 @@
 # Backups no servidor (VPS)
 
-Executar **apenas no servidor** (`/root/app-tecnicos`). Não commitar dumps nem ficheiros com Access Keys.
+Executar **apenas no servidor** (`/opt/demo-fieldops`). Não commitar dumps nem ficheiros com Access Keys.
 
 Ponto de restauro completo (app + medições + Twenty CRM): [FULL_RESTORE_POINT.md](./FULL_RESTORE_POINT.md).  
 Upload S3 (Hetzner Object Storage): [BACKUP_HETZNER_S3_VPS.md](./BACKUP_HETZNER_S3_VPS.md).
@@ -10,7 +10,7 @@ Upload S3 (Hetzner Object Storage): [BACKUP_HETZNER_S3_VPS.md](./BACKUP_HETZNER_
 | Dado | Como |
 |------|------|
 | Medições (Postgres) | `docker exec technician-measurements-db pg_dump -U measurements measurements` |
-| Dados da app (outbox, cache) | volume montado em `/app/data` (nome efectivo tipo `app-tecnicos_technician-app-data`) → tar |
+| Dados da app (outbox, cache) | volume montado em `/app/data` (nome efectivo tipo `demo-fieldops_technician-app-data`) → tar |
 | Twenty CRM | já documentado em [DEPLOY_HETZNER.md](./DEPLOY_HETZNER.md) (`twenty-db`) |
 
 ## Política de retenção (recomendada)
@@ -22,15 +22,15 @@ Upload S3 (Hetzner Object Storage): [BACKUP_HETZNER_S3_VPS.md](./BACKUP_HETZNER_
 
 ## Configuração S3 (uma vez na VPS)
 
-Ficheiro `/root/.backup-technician-app.env` (`chmod 600`), **nunca** no Git. **Não** pões isto em `/root/app-tecnicos/.env.local` — a app não precisa de keys S3; só o script de backup.
+Ficheiro `/root/.backup-technician-app.env` (`chmod 600`), **nunca** no Git. **Não** pões isto em `/opt/demo-fieldops/.env.local` — a app não precisa de keys S3; só o script de backup.
 
 O script faz `set -a` antes de `source` deste ficheiro para o `aws` CLI herdar credenciais (sem `set -a`, o upload falha com «Unable to locate credentials»).
 
 ### Opção A — Painel Hetzner (keys novas só para backup)
 
 ```bash
-S3_BUCKET=estoresrainha
-S3_ENDPOINT=https://nbg1.your-objectstorage.com
+S3_BUCKET=demo-blinds-bucket
+S3_ENDPOINT=https://s3.example.com
 S3_PREFIX=backups/technician-app/snapshots
 S3_SNAPSHOT_KEEP=5
 AWS_ACCESS_KEY_ID=COLOCAR_ACCESS_KEY

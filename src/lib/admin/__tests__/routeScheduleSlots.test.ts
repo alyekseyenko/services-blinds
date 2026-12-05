@@ -13,7 +13,7 @@ function makeOpp(overrides: Partial<ConflictCheckOpportunity> = {}): ConflictChe
     title: "Existing visit",
     status: "Open",
     scheduledAt: new Date("2026-09-25T10:00:00"),
-    technician: "João Silva",
+    technician: "Técnico Exemplo",
     ...overrides,
   };
 }
@@ -76,7 +76,7 @@ describe("findScheduleConflicts", () => {
     const conflicts = findScheduleConflicts(
       [{ title: "New stop", dueAt: new Date("2026-09-25T10:00:00") }],
       [makeOpp({ technicianId: "tech-joao" })],
-      "João Silva",
+      "Técnico Exemplo",
       { technicianId: "tech-joao" }
     );
 
@@ -88,7 +88,7 @@ describe("findScheduleConflicts", () => {
     const conflicts = findScheduleConflicts(
       [{ title: "New stop", dueAt: new Date("2026-09-25T10:30:00") }],
       [makeOpp({ technicianId: "tech-joao" })],
-      "João Silva",
+      "Técnico Exemplo",
       { technicianId: "tech-joao" }
     );
 
@@ -99,7 +99,7 @@ describe("findScheduleConflicts", () => {
     const conflicts = findScheduleConflicts(
       [{ title: "New stop", dueAt: new Date("2026-09-25T11:00:00") }],
       [makeOpp({ technicianId: "tech-joao" })],
-      "João Silva",
+      "Técnico Exemplo",
       { technicianId: "tech-joao" }
     );
 
@@ -122,7 +122,7 @@ describe("findScheduleConflicts", () => {
           scheduledEndAt: new Date("2026-09-25T13:00:00"),
         }),
       ],
-      "João Silva",
+      "Técnico Exemplo",
       { technicianId: "tech-joao" }
     );
 
@@ -132,8 +132,8 @@ describe("findScheduleConflicts", () => {
   it("ignores the same hour when the technician is different", () => {
     const conflicts = findScheduleConflicts(
       [{ title: "New stop", dueAt: new Date("2026-09-25T10:00:00") }],
-      [makeOpp({ technician: "João Silva", technicianId: "tech-maria" })],
-      "João Silva",
+      [makeOpp({ technician: "Técnico Exemplo", technicianId: "tech-maria" })],
+      "Técnico Exemplo",
       { technicianId: "tech-joao" }
     );
 
@@ -143,8 +143,8 @@ describe("findScheduleConflicts", () => {
   it("ignores visits assigned to other technicians", () => {
     const conflicts = findScheduleConflicts(
       [{ title: "New stop", dueAt: new Date("2026-09-25T10:00:00") }],
-      [makeOpp({ technician: "Maria Costa" })],
-      "João Silva"
+      [makeOpp({ technician: "Técnico Dois" })],
+      "Técnico Exemplo"
     );
 
     expect(conflicts).toHaveLength(0);
@@ -168,7 +168,7 @@ describe("findScheduleConflicts", () => {
           scheduledAt: new Date("2026-09-25T10:15:00"),
         }),
       ],
-      "João Silva",
+      "Técnico Exemplo",
       { excludeOpportunityIds: ["opp-a", "opp-b"] }
     );
 
